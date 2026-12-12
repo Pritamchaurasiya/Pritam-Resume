@@ -1,0 +1,71 @@
+{
+  "info": {
+    "name": "Pritam Resume \u2022 Production checks",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Readiness",
+      "request": {
+        "method": "GET",
+        "url": "https://pritam-resume-api.onrender.com/readyz/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Valid response\", function () {",
+              "pm.response.to.have.status(200);",
+              "pm.expect(pm.response.json().database.ok).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API health",
+      "request": {
+        "method": "GET",
+        "url": "https://pritam-resume-api.onrender.com/healthz/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Valid response\", function () {",
+              "pm.response.to.have.status(200);",
+              "pm.expect(pm.response.json().status).to.eql(\"ok\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "R\u00e9sum\u00e9",
+      "request": {
+        "method": "GET",
+        "url": "https://pritam-resume-api.onrender.com/api/v1/resume/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Valid response\", function () {",
+              "pm.response.to.have.status(200);",
+              "pm.expect(pm.response.json().identity.fullName).to.eql(\"Pritam Chaurasiya\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

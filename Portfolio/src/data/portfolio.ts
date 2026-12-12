@@ -336,9 +336,9 @@ export const portfolio: PortfolioConfig = {
       id: "pritam-portfolio",
       slug: "pritam-portfolio",
       title: "Editorial Portfolio & Résumé",
-      tagline: "Next.js 16 App Router, 2.5D GSAP + Lenis, Theme Studio & Interactive CV",
+      tagline: "Next.js 16 App Router, Canvas + Lenis, Theme Studio & Interactive CV",
       description:
-        "Story-driven developer portfolio combining a 2.5D intro, cmdk palette, Theme Studio, Playground utilities, Pi Rush arcade, and interactive A4 résumé.",
+        "Story-driven developer portfolio combining an interactive knot sculpture, cmdk palette, Theme Studio, Playground utilities, Pi Rush arcade, and interactive A4 résumé.",
       longDescription:
         "Built from a centralized strict TypeScript schema without fabricated metrics. Combines warm editorial paper tokens, Theme Studio accessibility presets, MDX notes, static RSS, 4 lazy-loaded mini-games, and an interactive scrollable web résumé.",
       category: "open-source",
@@ -356,10 +356,10 @@ export const portfolio: PortfolioConfig = {
       ],
       githubUrl: "https://github.com/Pritamchaurasiya",
       image: "/images/portfolio-system.svg",
-      imageAlt: "Preview of Pritam editorial portfolio, 2.5D intro, and Command Palette architecture",
+      imageAlt: "Preview of Pritam editorial portfolio, interactive sculpture, and Command Palette architecture",
       highlights: {
         implemented: [
-          "2.5D sticky scroll intro synced cleanly with Lenis + GSAP ScrollTrigger",
+          "Canvas sculpture with pointer input, pause controls and reduced motion",
           "cmdk Command Palette (⌘K), Theme Studio (Shift+T), and Portfolio Guide (N)",
           "Interactive Web Résumé (/resume/) with scroll-spy, skill spotlight, Markdown copy & A4 print CSS",
           "Playground utilities, 4-game arcade (Pi Rush + Canvas Orbit Dodge), /letter/, /now/, /notes/, /uses/",
@@ -655,7 +655,7 @@ export const portfolio: PortfolioConfig = {
       {
         layer: "Interaction",
         choice: "GSAP ScrollTrigger, Lenis, Framer Motion, cmdk",
-        rationale: "Choreographed 2.5D intro parallax, smooth wheel ticker sync, cmdk palette, and optional Web Audio ticks.",
+        rationale: "Choreographed interactive sculpture parallax, smooth wheel ticker sync, cmdk palette, and optional Web Audio ticks.",
       },
     ],
     palette: [

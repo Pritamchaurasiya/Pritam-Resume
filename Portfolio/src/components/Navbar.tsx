@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { Menu, Moon, Palette, Sun, Volume2, VolumeX, X } from "lucide-react";
+import { Search, MessageSquare, Menu, Moon, Palette, Sun, Volume2, VolumeX, X } from "lucide-react";
 import { primaryNav } from "@/data/navigation";
 import { portfolio } from "@/data/portfolio";
 import { usePortfolioUI } from "@/components/providers/PortfolioProviders";
@@ -125,7 +125,7 @@ export function Navbar() {
               title="Command palette (⌘K)"
               className="inline-flex h-9 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 font-mono text-xs text-[var(--text)] transition hover:border-[var(--accent)]"
             >
-              <span>⌘K</span>
+              <Search className="sm:hidden" aria-hidden="true" size={16} /><span className="hidden sm:inline">⌘K</span>
             </button>
 
             <button
@@ -133,13 +133,13 @@ export function Navbar() {
               onClick={() => setAssistantOpen(true)}
               aria-label="Talk to Guide (Press N)"
               title="Portfolio Guide (N)"
-              className="hidden h-9 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent)] sm:inline-flex"
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 sm:px-3.5 text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
             >
-              <span className="relative flex h-2 w-2" aria-hidden="true">
+              <MessageSquare className="sm:hidden" aria-hidden="true" size={16} /><span className="relative hidden sm:flex h-2 w-2" aria-hidden="true">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
               </span>
-              <span>Talk to Guide</span>
+              <span className="hidden sm:inline">Talk to Guide</span>
             </button>
 
             <button

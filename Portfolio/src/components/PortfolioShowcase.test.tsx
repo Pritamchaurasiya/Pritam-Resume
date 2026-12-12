@@ -86,20 +86,37 @@ describe("Editorial interactive portfolio components", () => {
     expect(mockScrollTo).toHaveBeenCalledWith("#hero", { offset: -64 });
   });
 
+  it("explains a wrong answer and resets the next question", () => {
+    render(<ReelShowcase />);
+    fireEvent.click(screen.getByRole("button", {name:"Stack"}));
+    expect(screen.getByRole("status")).toHaveTextContent("Answer: Queue");
+    fireEvent.click(screen.getByRole("button",{name:"Next question"}));
+    expect(screen.getByRole("button",{name:"GET"})).toBeEnabled();
+  });
+
+  it("supports keyboard selection and early taps in the arcade demo", () => {
+    render(<ReelShowcase />);
+    fireEvent.keyDown(screen.getByRole("tab",{name:"LearningHub"}),{key:"ArrowLeft"});
+    expect(screen.getByRole("tab",{name:"Arcade"})).toHaveFocus();
+    fireEvent.click(screen.getByRole("button",{name:"Start"}));
+    fireEvent.click(screen.getByRole("button",{name:"Wait…"}));
+    expect(screen.getByRole("status")).toHaveTextContent("Too early");
+  });
+
   it("switches preview tabs in ReelShowcase cleanly", async () => {
     render(
       <MotionConfig reducedMotion="always">
         <ReelShowcase />
       </MotionConfig>,
     );
-    expect(screen.getByText("From raw problems to verifiable engineering.")).toBeInTheDocument();
+    expect(screen.getByText("Which data structure is first in, first out?")).toBeInTheDocument();
 
     act(() => {
-      fireEvent.click(screen.getByRole("tab", { name: "LearningHub" }));
+      fireEvent.click(screen.getByRole("tab", { name: "Backend" }));
     });
     await waitFor(() => {
       expect(
-        screen.getByText("Structured courses, ebooks, tests, and AI study support."),
+        screen.getByText("GET /readyz/"),
       ).toBeInTheDocument();
     });
   });

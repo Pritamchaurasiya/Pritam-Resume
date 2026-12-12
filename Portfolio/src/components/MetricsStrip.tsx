@@ -16,7 +16,7 @@ export function MetricsStrip() {
           <div className="max-w-3xl">
             <p className="section-eyebrow">Engineering Depth</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-[-0.025em] text-[var(--text)] sm:text-4xl">
-              Built from real repositories — documented with zero guesswork.
+              How I build software.
             </h2>
           </div>
         </Reveal>

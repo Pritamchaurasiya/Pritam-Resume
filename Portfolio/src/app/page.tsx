@@ -4,7 +4,6 @@ import { portfolio, getVisibleTestimonials } from "@/data/portfolio";
 import { HeroSection } from "@/components/HeroSection";
 import { ReelShowcase } from "@/components/ReelShowcase";
 import { MetricsStrip } from "@/components/MetricsStrip";
-import { WorkCarousel } from "@/components/WorkCarousel";
 import { ApproachSection } from "@/components/ApproachSection";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { Reveal } from "@/components/motion/Reveal";
@@ -24,9 +23,7 @@ export default function HomePage() {
 
       {/* 2. Hero Section */}
       <HeroSection />
-      <WorkCarousel projects={portfolio.projects} />
 
-      {/* 3. Launch Film & Project Reels */}
       <ReelShowcase />
 
       {/* 4. Engineering Proof Strip */}

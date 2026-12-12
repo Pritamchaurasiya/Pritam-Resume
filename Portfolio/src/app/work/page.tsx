@@ -27,10 +27,10 @@ export default function WorkPage() {
           <div className="max-w-3xl">
             <p className="section-eyebrow">Work &amp; Projects</p>
             <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">
-              Real builds, honestly documented.
+              Projects and case studies.
             </h1>
             <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)]">
-              Every system listed here maps directly to inspectable repositories and separates what is implemented from what is actively in progress or planned.
+              Explore the interfaces, APIs and design decisions behind my projects.
             </p>
           </div>
 

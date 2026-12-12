@@ -18,7 +18,7 @@ export function HeroSection() {
             Pritam Chaurasiya · Student developer
           </Link>
           <h1>I build tools<br/>for <em>learning.</em></h1>
-          <p>From study planners to interactive games, I design interfaces and build the APIs behind them.</p>
+          <p>I’m Pritam. I build study tools, browser games and the APIs that connect them.</p>
           <div className="actions">
             <button onClick={() => {
               if (location.hash !== "#work") history.pushState(null, "", "#work");
