@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <rect width="1200" height="750" fill="#0B0C10" />
+  <rect x="44" y="44" width="1112" height="662" rx="28" fill="#13151B" stroke="#2D313D" stroke-width="2" />
+  <text x="88" y="102" font-family="ui-monospace, monospace" font-size="16" letter-spacing="2" fill="#E7644C">INTERACTIVE BROWSER SYSTEMS · /GAMES &amp; /COLOPHON</text>
+  <rect x="88" y="138" width="490" height="494" rx="20" fill="#0B0C10" stroke="#2D313D" stroke-width="2" />
+  <circle cx="333" cy="360" r="118" fill="none" stroke="#2D313D" stroke-width="3" />
+  <circle cx="333" cy="360" r="78" fill="none" stroke="#E7644C" stroke-width="2" stroke-dasharray="10 8" />
+  <circle cx="445" cy="360" r="14" fill="#E7644C" />
+  <circle cx="240" cy="306" r="10" fill="#F4F2ED" />
+  <text x="122" y="186" font-family="ui-monospace, monospace" font-size="15" fill="#F4F2ED">03 · ORBIT DODGE CANVAS</text>
+  <text x="122" y="596" font-family="ui-monospace, monospace" font-size="14" fill="#A19D95">Reaction Timer · Memory Match · Orbit Dodge</text>
+  <rect x="612" y="138" width="500" height="494" rx="20" fill="#0B0C10" stroke="#2D313D" stroke-width="2" />
+  <text x="646" y="186" font-family="ui-monospace, monospace" font-size="15" fill="#E7644C">$ pritam@portfolio:~ inspector</text>
+  <text x="646" y="242" font-family="ui-monospace, monospace" font-size="15" fill="#F4F2ED">$ whoami</text>
+  <text x="646" y="276" font-family="ui-monospace, monospace" font-size="14" fill="#A19D95">Pritam Chaurasiya — Student Developer</text>
+  <text x="646" y="330" font-family="ui-monospace, monospace" font-size="15" fill="#F4F2ED">$ stack</text>
+  <text x="646" y="364" font-family="ui-monospace, monospace" font-size="14" fill="#A19D95">TypeScript · Next.js · Django · Postgres</text>
+  <text x="646" y="420" font-family="ui-monospace, monospace" font-size="15" fill="#F4F2ED">$ learninghub</text>
+  <text x="646" y="454" font-family="ui-monospace, monospace" font-size="14" fill="#A19D95">Live Demo: learninghub-385.pages.dev</text>
+  <text x="646" y="596" font-family="ui-monospace, monospace" font-size="14" fill="#A19D95">Tab autocomplete · ↑/↓ history</text>
+</svg>

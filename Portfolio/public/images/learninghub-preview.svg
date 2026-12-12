@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <rect width="1200" height="720" rx="24" fill="#F7F5F0"/>
+  <rect x="28" y="28" width="1144" height="664" rx="18" fill="#FFFEFC" stroke="#E6E0D8" stroke-width="2"/>
+  <!-- Top browser chrome -->
+  <rect x="28" y="28" width="1144" height="52" rx="18" fill="#F0ECE4"/>
+  <rect x="28" y="64" width="1144" height="16" fill="#F0ECE4"/>
+  <line x1="28" y1="80" x2="1172" y2="80" stroke="#E6E0D8" stroke-width="1.5"/>
+  <circle cx="60" cy="54" r="6" fill="#D95B32"/>
+  <circle cx="82" cy="54" r="6" fill="#D6CFC6"/>
+  <circle cx="104" cy="54" r="6" fill="#D6CFC6"/>
+  <rect x="400" y="40" width="400" height="28" rx="14" fill="#FFFEFC" stroke="#E6E0D8" stroke-width="1.5"/>
+  <text x="600" y="59" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" fill="#77716A">learninghub-385.pages.dev</text>
+
+  <!-- Left sidebar -->
+  <rect x="52" y="104" width="230" height="564" rx="14" fill="#F7F5F0" stroke="#E6E0D8" stroke-width="1.5"/>
+  <text x="74" y="138" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700" font-size="18" fill="#24211D">LearningHub</text>
+  <text x="74" y="158" font-family="ui-monospace, monospace" font-size="11" fill="#77716A">WORKSPACE · MODULAR</text>
+  <rect x="70" y="182" width="194" height="40" rx="10" fill="#F6E8DF" stroke="#D95B32" stroke-opacity="0.35"/>
+  <text x="88" y="207" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600" font-size="13" fill="#24211D">01 · Courses &amp; Paths</text>
+  <rect x="70" y="234" width="194" height="40" rx="10" fill="#FFFEFC" stroke="#E6E0D8"/>
+  <text x="88" y="259" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#77716A">02 · Interactive Ebooks</text>
+  <rect x="70" y="286" width="194" height="40" rx="10" fill="#FFFEFC" stroke="#E6E0D8"/>
+  <text x="88" y="311" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#77716A">03 · Test Engine</text>
+  <rect x="70" y="338" width="194" height="40" rx="10" fill="#FFFEFC" stroke="#E6E0D8"/>
+  <text x="88" y="363" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#77716A">04 · AI Tutor Chat</text>
+  <rect x="70" y="390" width="194" height="40" rx="10" fill="#FFFEFC" stroke="#E6E0D8"/>
+  <text x="88" y="415" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#77716A">05 · Coding Lab</text>
+
+  <!-- Bottom status badge in sidebar -->
+  <rect x="70" y="574" width="194" height="74" rx="12" fill="#25221F"/>
+  <text x="88" y="601" font-family="ui-monospace, monospace" font-size="11" fill="#E6E0D8">BACKEND MODULES</text>
+  <text x="88" y="624" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600" font-size="14" fill="#FFFEFC">DRF · Channels · Celery</text>
+
+  <!-- Main workspace area -->
+  <text x="314" y="136" font-family="ui-monospace, monospace" font-size="12" letter-spacing="1.4" fill="#D95B32">FEATURED PROJECT · IN PROGRESS</text>
+  <text x="314" y="176" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700" font-size="32" fill="#24211D">Structured Study &amp; AI Tutoring</text>
+  <text x="314" y="206" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#77716A">Unified learning flow connecting lessons, practice tests, reading highlights, and tutor prompts.</text>
+
+  <!-- Three architectural cards -->
+  <rect x="314" y="236" width="268" height="190" rx="14" fill="#F7F5F0" stroke="#E6E0D8" stroke-width="1.5"/>
+  <text x="336" y="268" font-family="ui-monospace, monospace" font-size="11" fill="#77716A">FRONTEND CLIENT</text>
+  <text x="336" y="296" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600" font-size="18" fill="#24211D">Flutter &amp; React Web</text>
+  <rect x="336" y="316" width="224" height="10" rx="5" fill="#E6E0D8"/>
+  <rect x="336" y="316" width="156" height="10" rx="5" fill="#D95B32"/>
+  <text x="336" y="356" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#77716A">Responsive lessons, problem</text>
+  <text x="336" y="376" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#77716A">practice &amp; Cloudflare demo</text>
+
+  <rect x="602" y="236" width="268" height="190" rx="14" fill="#F7F5F0" stroke="#E6E0D8" stroke-width="1.5"/>
+  <text x="624" y="268" font-family="ui-monospace, monospace" font-size="11" fill="#77716A">API &amp; REALTIME</text>
+  <text x="624" y="296" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600" font-size="18" fill="#24211D">Django REST + Channels</text>
+  <rect x="624" y="318" width="98" height="26" rx="13" fill="#FFFEFC" stroke="#E6E0D8"/>
+  <text x="673" y="335" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#24211D">tests_engine</text>
+  <rect x="730" y="318" width="84" height="26" rx="13" fill="#FFFEFC" stroke="#E6E0D8"/>
+  <text x="772" y="335" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#24211D">ai_tutor</text>
+  <rect x="624" y="354" width="78" height="26" rx="13" fill="#FFFEFC" stroke="#E6E0D8"/>
+  <text x="663" y="371" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#24211D">ebooks</text>
+  <rect x="710" y="354" width="96" height="26" rx="13" fill="#FFFEFC" stroke="#E6E0D8"/>
+  <text x="758" y="371" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#24211D">gamification</text>
+
+  <rect x="890" y="236" width="258" height="190" rx="14" fill="#F7F5F0" stroke="#E6E0D8" stroke-width="1.5"/>
+  <text x="912" y="268" font-family="ui-monospace, monospace" font-size="11" fill="#77716A">DATA &amp; WORKERS</text>
+  <text x="912" y="296" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600" font-size="18" fill="#24211D">Postgres · Redis · Celery</text>
+  <text x="912" y="334" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#77716A">Relational schema, async</text>
+  <text x="912" y="354" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#77716A">workers &amp; Docker setup</text>
+  <rect x="912" y="376" width="144" height="28" rx="14" fill="#F6E8DF"/>
+  <text x="984" y="394" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#D95B32">CI: GitHub Actions</text>
+
+  <!-- Bottom AI Tutor Preview Panel -->
+  <rect x="314" y="450" width="834" height="218" rx="16" fill="#FFFEFC" stroke="#E6E0D8" stroke-width="1.5"/>
+  <text x="342" y="486" font-family="ui-monospace, monospace" font-size="12" fill="#77716A">INTERACTIVE STUDY LOOP · REPO-VERIFIED ARCHITECTURE</text>
+  <rect x="342" y="506" width="460" height="44" rx="12" fill="#F7F5F0" stroke="#E6E0D8"/>
+  <text x="360" y="533" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#24211D">"Explain why spaced repetition reinforces weak test topics."</text>
+  <rect x="342" y="566" width="778" height="76" rx="12" fill="#F6E8DF" stroke="#D95B32" stroke-opacity="0.25"/>
+  <text x="364" y="596" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600" font-size="14" fill="#24211D">Tutor Response Context</text>
+  <text x="364" y="620" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" fill="#77716A">Links missed assessment concepts back to chapter sections and schedules follow-up review prompts.</text>
+</svg>

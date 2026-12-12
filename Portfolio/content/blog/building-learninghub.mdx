@@ -1,0 +1,42 @@
+---
+title: "Building LearningHub: Architecture & Honest Iteration"
+description: "A factual look at the modular architecture, active work in progress, and next engineering milestones in LearningHub."
+date: "2026-11-29"
+tags: ["Django", "Flutter", "React", "PostgreSQL", "LearningHub"]
+coverImage: "/images/learninghub-preview.svg"
+published: true
+---
+
+## Why LearningHub Exists
+
+**LearningHub** (`github.com/Pritamchaurasiya/Learning_Hub`) is an ongoing e-learning platform exploration focused on combining structured lessons, interactive ebooks, assessments, and AI-assisted study support inside one cohesive system.
+
+Rather than claiming every planned idea is production-complete, the project keeps a clear separation between what is implemented in the repository today and what is still actively being hardened.
+
+## Repository-Verified Architecture
+
+### Backend: Modular Django REST Apps
+
+Under `learninghub/django_backend/apps/`, the backend organizes domain responsibilities into separate Django apps:
+
+- **users**: Authentication, JWT session handling, and user profiles
+- **courses**: Structured category, course, module, and lesson models
+- **ebooks**: Chapter content, highlights, bookmarks, and reading progress models
+- **tests_engine**: Assessment definitions, attempts, and scoring workflows
+- **ai_tutor**: Study chat sessions and contextual explanation endpoints
+- **gamification**, **problems**, **social**, and **ecommerce**: Supporting domain modules
+
+### Frontend & Infrastructure
+
+- **Flutter / Dart** and **React + TypeScript** client workspaces in the repository
+- **PostgreSQL** and **Redis / Celery / Django Channels** configuration for persistence, caching, and async tasks
+- **Docker Compose** and **GitHub Actions** workflow definitions
+- Public web demo deployed separately at `learninghub-385.pages.dev`
+
+## What Is Still In Progress & Planned
+
+- Consolidating frontend and backend modules end-to-end across all study flows
+- Refining AI tutoring prompts and test-to-reading remediation loops
+- Expanding automated API/UI test coverage and performing a full accessibility audit
+
+Shipping useful software means measuring real behavior first and refining piece by piece.

@@ -1,0 +1,38 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify-backend:
+    name: Ruff, Django Check & Pytest
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Ruff lint check
+        run: ruff check .
+
+      - name: Django system & migration check
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.testing
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+
+      - name: Pytest suite
+        run: pytest -v --cov=apps --cov-report=term-missing

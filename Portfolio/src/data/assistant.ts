@@ -1,0 +1,255 @@
+import { portfolio } from "@/data/portfolio";
+
+export type AssistantLanguage = "en" | "hi";
+
+export interface SuggestedQuestion {
+  id: string;
+  labelEn: string;
+  labelHi: string;
+}
+
+export interface AssistantReply {
+  text: string;
+  links?: Array<{ label: string; href: string; external?: boolean }>;
+}
+
+export const suggestedQuestions: SuggestedQuestion[] = [
+  {
+    id: "about-pritam",
+    labelEn: "Tell me about Pritam.",
+    labelHi: "Pritam ke baare me batao.",
+  },
+  {
+    id: "what-is-learninghub",
+    labelEn: "What is LearningHub?",
+    labelHi: "LearningHub kya hai?",
+  },
+  {
+    id: "project-tech",
+    labelEn: "Which technologies are documented in his project?",
+    labelHi: "LearningHub me kaun-si technologies use hui hain?",
+  },
+  {
+    id: "contact-pritam",
+    labelEn: "How can I contact him?",
+    labelHi: "Unse contact kaise karein?",
+  },
+  {
+    id: "github-repo",
+    labelEn: "Show me the GitHub repository.",
+    labelHi: "GitHub repository dikhao.",
+  },
+];
+
+const lh = portfolio.projects[0]!;
+
+export function detectQueryLanguage(query: string, preferred: AssistantLanguage): AssistantLanguage {
+  const lower = query.toLowerCase();
+  const hinglishMarkers = [
+    "kya",
+    "kaun",
+    "kaise",
+    "batao",
+    "baare",
+    "dikhao",
+    "hai",
+    "hain",
+    "tum",
+    "mera",
+    "unse",
+    "karo",
+    "karun",
+    "karein",
+    "chahiye",
+    "kahan",
+  ];
+  if (hinglishMarkers.some((word) => new RegExp(`\\b${word}\\b`, "i").test(lower))) {
+    return "hi";
+  }
+  const englishMarkers = /\b(how|what|who|where|when|why|which|show|tell|can|do|does|is|are|the|me)\b/i;
+  if (englishMarkers.test(lower)) {
+    return "en";
+  }
+  return preferred;
+}
+
+export function getAssistantReply(rawQuery: string, preferredLang: AssistantLanguage = "en"): AssistantReply {
+  const query = rawQuery.trim();
+  const lang = detectQueryLanguage(query, preferredLang);
+  const q = query.toLowerCase();
+
+  if (!query) {
+    return {
+      text:
+        lang === "hi"
+          ? "Kuch poochho — jaise Pritam ke baare me, LearningHub, tech stack, ya contact details."
+          : "Ask me about Pritam, LearningHub, his documented tech stack, résumé, or how to get in touch.",
+    };
+  }
+
+  if (q.includes("github") || q.includes("repo") || q.includes("source code")) {
+    return {
+      text:
+        lang === "hi"
+          ? `Pritam ka GitHub profile ${portfolio.contact.githubHandle} par hai, aur featured project LearningHub ka source repository GitHub par available hai.`
+          : `Pritam's GitHub profile is at ${portfolio.contact.githubHandle}, and the LearningHub repository is public on GitHub.`,
+      links: [
+        { label: "GitHub Profile", href: portfolio.contact.githubUrl, external: true },
+        { label: "LearningHub Repo", href: lh.githubUrl ?? portfolio.contact.githubUrl, external: true },
+      ],
+    };
+  }
+
+  if (
+    q.includes("contact") ||
+    q.includes("email") ||
+    q.includes("linkedin") ||
+    q.includes("reach") ||
+    q.includes("connect") ||
+    q.includes("sampark")
+  ) {
+    return {
+      text:
+        lang === "hi"
+          ? `Aap Pritam ko direct email (${portfolio.contact.email}) bhej sakte hain, ya LinkedIn aur GitHub par connect kar sakte hain.`
+          : `You can reach Pritam directly at ${portfolio.contact.email}, or connect via LinkedIn and GitHub.`,
+      links: [
+        { label: `Email ${portfolio.contact.email}`, href: `mailto:${portfolio.contact.email}`, external: true },
+        { label: "LinkedIn", href: portfolio.contact.linkedinUrl, external: true },
+        { label: "Contact Page", href: "/contact/" },
+      ],
+    };
+  }
+
+  if (
+    q.includes("tech") ||
+    q.includes("stack") ||
+    q.includes("framework") ||
+    q.includes("language") ||
+    q.includes("django") ||
+    q.includes("flutter")
+  ) {
+    const stackList = lh.technologies.join(", ");
+    return {
+      text:
+        lang === "hi"
+          ? `LearningHub repository me yeh documented technologies hain: ${stackList}. Yeh portfolio khud Next.js 16, React, TypeScript aur Tailwind CSS me bana hai.`
+          : `Documented technologies in the LearningHub repository include: ${stackList}. This portfolio itself is built with Next.js 16 App Router, React, TypeScript, and Tailwind CSS.`,
+      links: [
+        { label: "Inspect Work Details", href: "/work/" },
+        { label: "See Colophon", href: "/colophon/" },
+      ],
+    };
+  }
+
+  if (q.includes("learninghub") || q.includes("learning hub") || q.includes("project") || q.includes("demo")) {
+    return {
+      text:
+        lang === "hi"
+          ? `LearningHub ek e-learning platform project hai jo structured courses, interactive ebooks, assessments aur AI-assisted tutoring explore karta hai. Iska live demo Cloudflare Pages par available hai aur status abhi "in-progress" rakha gaya hai taaki sab claims repository ke actual code se match karein.`
+          : `${lh.description} The repository organizes Django REST Framework domain apps (users, courses, ebooks, tests_engine, ai_tutor, gamification) alongside Flutter and React web workspaces, with a public demo on Cloudflare Pages. It is marked honestly as in-progress.`,
+      links: [
+        { label: "Live Demo", href: lh.liveUrl ?? "#", external: true },
+        { label: "Source Repository", href: lh.githubUrl ?? "#", external: true },
+        { label: "View Work Page", href: "/work/" },
+      ],
+    };
+  }
+
+  if (q.includes("blog") || q.includes("article") || q.includes("rss") || q.includes("writing")) {
+    return {
+      text:
+        lang === "hi"
+          ? "Pritam ke technical articles /blog par available hain (jaise LearningHub architecture aur workflow breakdown), aur /feed.xml RSS feed bhi export hota hai."
+          : "You can read technical articles on /blog/ (covering LearningHub architecture and workflow verification) or subscribe via the static RSS feed at /feed.xml.",
+      links: [
+        { label: "Read Blog", href: "/blog/" },
+        { label: "RSS Feed", href: "/feed.xml", external: true },
+      ],
+    };
+  }
+
+  if (q.includes("approach") || q.includes("workflow") || q.includes("cli") || q.includes("terminal") || q.includes("colophon")) {
+    return {
+      text:
+        lang === "hi"
+          ? "/approach page par 4-stage philosophy aur 19-step engineering workflow diya hai, aur /colophon par design tokens + interactive CLI inspector milta hai."
+          : "Check /approach/ for the 4-stage methodology and interactive 19-step lifecycle, or visit /colophon/ for architecture notes and the interactive CLI inspector.",
+      links: [
+        { label: "19-Step Approach", href: "/approach/" },
+        { label: "Colophon & CLI", href: "/colophon/" },
+      ],
+    };
+  }
+
+  if (q.includes("playground") || q.includes("tool") || q.includes("theme") || q.includes("pomodoro") || q.includes("contrast")) {
+    return {
+      text:
+        lang === "hi"
+          ? "/playground par client-side Pomodoro Timer, Unit Converter, WCAG Contrast Checker, JSON Formatter, terminal CLI aur live Theme Studio sab ek saath milte hain."
+          : "Visit /playground/ for browser-based tools (Pomodoro Timer, Unit Converter, WCAG Contrast Checker, JSON Formatter), the interactive terminal CLI, and live Theme Studio controls.",
+      links: [
+        { label: "Open Playground", href: "/playground/" },
+        { label: "Open Games", href: "/games/" },
+      ],
+    };
+  }
+
+  if (q.includes("letter") || q.includes("now") || q.includes("uses") || q.includes("note")) {
+    return {
+      text:
+        lang === "hi"
+          ? "Aap /letter (personal manifesto), /now (current focus), /uses (daily setup), aur /notes (short learning notes) pages explore kar sakte hain."
+          : "You can read Pritam's personal manifesto on /letter/, see current priorities on /now/, inspect daily tools on /uses/, and expand quick takeaways on /notes/.",
+      links: [
+        { label: "Letter", href: "/letter/" },
+        { label: "Now", href: "/now/" },
+        { label: "Notes", href: "/notes/" },
+        { label: "Uses", href: "/uses/" },
+      ],
+    };
+  }
+
+  if (q.includes("game") || q.includes("arcade") || q.includes("play") || q.includes("pi rush")) {
+    return {
+      text:
+        lang === "hi"
+          ? "Portfolio me /games arcade hai jahan 4 interactive games hain: featured Pi Rush (60s math/memory/tap sprint), Reaction Timer, Memory Match, aur Orbit Dodge."
+          : "The /games/ playground hosts four lazy-loaded browser games: Pi Rush (60s 3-round brain arcade), Reaction Timer, Memory Match, and Orbit Dodge (with local best scores).",
+      links: [{ label: "Open Arcade", href: "/games/" }],
+    };
+  }
+
+  if (
+    q.includes("pritam") ||
+    q.includes("who") ||
+    q.includes("about") ||
+    q.includes("student") ||
+    q.includes("education") ||
+    q.includes("resume") ||
+    q.includes("cv")
+  ) {
+    return {
+      text:
+        lang === "hi"
+          ? `${portfolio.identity.fullName} ek student developer hain jo web technologies, software engineering aur practical product development explore kar rahe hain. Unka focus readable architecture aur real applications banane par hai. Printable résumé /resume par dekha ja sakta hai.`
+          : `${portfolio.identity.aboutSupporting} Education and location fields are intentionally kept editable until confirmed, and no unverified employment is claimed.`,
+      links: [
+        { label: "About Page", href: "/about/" },
+        { label: "Online Résumé", href: "/resume/" },
+      ],
+    };
+  }
+
+  return {
+    text:
+      lang === "hi"
+        ? "Main Portfolio Guide hoon (local knowledge base — bina kisi exposed API key ke). Aap Pritam, LearningHub, tech stack, résumé, games ya contact ke baare me poochh sakte hain."
+        : "I'm Portfolio Guide, powered by a grounded local knowledge base (no model API key exposed in the browser). Ask about Pritam, LearningHub, documented technologies, his résumé, or contact options.",
+    links: [
+      { label: "Explore Work", href: "/work/" },
+      { label: "View Résumé", href: "/resume/" },
+      { label: "Contact", href: "/contact/" },
+    ],
+  };
+}

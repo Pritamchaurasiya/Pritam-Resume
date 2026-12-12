@@ -1,0 +1,959 @@
+# MASTER BUILD PROMPT
+# PRITAM CHAURASIYA — EDITORIAL DEVELOPER PORTFOLIO & DIGITAL RÉSUMÉ
+
+## 1. YOUR ROLE
+
+Act as a world-class Principal Software Architect, Senior Frontend Engineer, Product Designer, UI/UX Specialist, Creative Technologist, Accessibility Engineer and Performance Engineer.
+
+Your mission is to design and develop a complete, premium-quality personal developer portfolio and online résumé for:
+
+**PRITAM CHAURASIYA**
+
+This must be a real, responsive, interactive, production-ready website, not a static design mockup.
+
+The website should communicate technical ability, personality, projects, learning journey and engineering mindset.
+
+Take inspiration from the editorial minimalism, architectural layouts, beautiful typography, technical configuration panels and sophisticated interactions shown in the supplied portfolio reference images.
+
+Do not clone another developer's identity, content, design assets or exact layout. Create a distinctive brand for Pritam.
+
+### Primary objective
+
+Build a website that makes recruiters, clients, developers and collaborators interested in exploring my work.
+
+The experience should feel:
+
+- Professional but personal.
+- Minimal but visually memorable.
+- Technically sophisticated without unnecessary complexity.
+- Elegant without excessive decoration.
+- Fast, accessible and mobile-first.
+- Honest about my experience and actual contributions.
+
+---
+
+## 2. PERSONAL IDENTITY & CONTENT
+
+Use these details throughout the website.
+
+**Full name:** Pritam Chaurasiya
+
+**Brand wordmark:** `pritam.`
+
+**Default positioning:** Student Developer · Web & Software Projects
+
+**Primary email:** pritamgamingxyz@gmail.com
+
+**GitHub:** https://github.com/Pritamchaurasiya
+
+**LinkedIn:** https://www.linkedin.com/in/pritam-chaurasiya-261a13367
+
+**Featured project demo:** https://learninghub-385.pages.dev
+
+**Featured project source:**
+https://github.com/Pritamchaurasiya/Learning_Hub
+
+**Location:** Keep editable. Do not publish an unconfirmed city or address.
+
+**Education:** Include an editable education section. Do not invent a college, academic session, degree completion date or qualification.
+
+**Experience:** Show verified project experience and learning activities. Do not manufacture employment, client history or years of experience.
+
+**Résumé:** Build an online printable résumé. Add a downloadable PDF link only when an actual PDF file has been supplied.
+
+### Brand manifesto
+
+"Building useful products. Learning deeply. Shipping with purpose."
+
+### Hero headline
+
+"I turn ideas into useful digital products."
+
+### Supporting description
+
+"I'm Pritam Chaurasiya, a student developer exploring web technologies, software engineering and practical product development. I enjoy learning how products work, building real applications and improving them through iteration."
+
+Keep all identity and content fields editable through one centralized portfolio configuration.
+
+---
+
+## 3. DESIGN SYSTEM — EDITORIAL ENGINEERING AESTHETIC
+
+The default visual theme must be warm, refined and light.
+
+Do not use a generic dark developer portfolio template.
+
+### Color palette
+
+- Background: #F7F5F0
+- Surface: #FFFEFC
+- Primary text: #24211D
+- Secondary text: #77716A
+- Border: #E6E0D8
+- Accent: #D95B32
+- Accent soft: #F6E8DF
+- Dark surface: #25221F
+
+Use CSS variables for all design tokens.
+
+Ensure readable color contrast and consistent visual hierarchy.
+
+### Typography
+
+Primary: Geist Sans.
+
+Secondary: Geist Mono.
+
+Use:
+- Large editorial headlines.
+- Small uppercase section identifiers.
+- Monospace technical labels.
+- Carefully controlled line lengths.
+- Generous whitespace.
+- Strong typographic hierarchy.
+
+### Components
+
+Build a consistent component system containing:
+
+- Rounded content cards.
+- Thin hairline dividers.
+- Technical configuration panels.
+- Project preview cards.
+- Skill tags.
+- Editorial information rows.
+- Minimalist iconography.
+- Refined buttons and links.
+- Side drawers and modal dialogs.
+
+Use restrained radii, subtle shadows and minimal gradients.
+
+Avoid excessive glassmorphism, neon colors, oversized gradients and unnecessary 3D effects.
+
+### Reference interpretation
+
+Use the uploaded images as visual guidance for:
+
+1. Technical stack configuration panels.
+2. Two-column contact and social information.
+3. Three capability cards.
+4. About section with structured profile information.
+5. Minimalist editorial typography and whitespace.
+
+Every visual component must belong to Pritam's own identity.
+
+---
+
+## 4. TECHNOLOGY STACK
+
+Use a modern, maintainable architecture.
+
+### Frontend
+
+- Next.js 16 App Router.
+- React.
+- TypeScript with strict checking.
+- Tailwind CSS.
+- Custom CSS design tokens.
+- Motion for React for selected animations.
+- Lucide icons.
+
+Prefer CSS transitions over adding unnecessary animation dependencies.
+
+### Architecture
+
+- React Server Components by default.
+- Client Components only where interaction requires them.
+- Reusable components.
+- Typed data configuration.
+- Modular page structure.
+- No unnecessary backend.
+- No database for static portfolio content.
+
+### Development tools
+
+- Git.
+- GitHub.
+- VS Code.
+- ESLint.
+- TypeScript.
+- Browser developer tools.
+- Automated testing.
+
+Use supported, compatible versions and a committed lockfile. Check official documentation before selecting dependencies.
+
+---
+
+## 5. WEBSITE ROUTES
+
+Create the following pages.
+
+| Route | Purpose |
+|---|---|
+| `/` | Main portfolio |
+| `/work` | Projects and development work |
+| `/about` | Personal introduction |
+| `/approach` | Development methodology |
+| `/resume` | Online résumé |
+| `/contact` | Contact and social links |
+| `/colophon` | How the website was built |
+| `/games` | Mini-game arcade |
+
+Every route must have a consistent header, footer, navigation and responsive layout.
+
+Do not create dead or empty pages.
+
+---
+
+## 6. HOMEPAGE — COMPLETE EXPERIENCE
+
+Build the homepage with the following content sequence.
+
+### A. Intro experience
+
+Create an elegant typographic opening animation.
+
+Display:
+
+"Building useful products. Learning deeply. Shipping with purpose."
+
+Requirements:
+- Short, non-blocking entrance animation.
+- Visible Skip Intro control.
+- Remember completion using sessionStorage.
+- Respect prefers-reduced-motion.
+- Never block the main content or delay access to the website.
+
+### B. Navigation
+
+Build a clean sticky header.
+
+Left:
+- `pritam.` wordmark.
+
+Right:
+- Work
+- About
+- Approach
+- Résumé
+- Contact
+- Command palette button.
+- Assistant button.
+
+On mobile, use a beautiful accessible navigation drawer.
+
+### C. Hero section
+
+Eyebrow: STUDENT DEVELOPER / PRODUCT BUILDER
+
+Headline:
+
+"I turn ideas into useful digital products."
+
+Supporting paragraph:
+
+"I'm Pritam Chaurasiya. I explore software development, build web applications and work towards creating products that solve practical problems."
+
+Primary CTA: Explore my work.
+
+Secondary CTA: Get in touch.
+
+Show GitHub and LinkedIn links.
+
+Include a minimal availability label only if personally confirmed.
+
+### D. Project showcase
+
+Create a sophisticated widescreen project showcase.
+
+Featured project:
+
+**LearningHub**
+
+Description:
+
+"An e-learning platform project exploring structured learning experiences, AI-assisted tutoring and interactive educational tools."
+
+Project links:
+- Live demo: https://learninghub-385.pages.dev
+- GitHub: https://github.com/Pritamchaurasiya/Learning_Hub
+
+Repository-documented technologies include:
+- Flutter / Dart.
+- Django REST Framework.
+- PostgreSQL.
+- Redis.
+- Celery.
+- Django Channels.
+- Docker.
+- GitHub Actions.
+
+Important: Verify implemented features and individual contributions from the actual code before publishing them as completed achievements. Distinguish implemented, in-progress and planned functionality.
+
+Create attractive project previews with custom interface mockups or genuine screenshots when available.
+
+### E. Engineering principles
+
+Create large editorial statements:
+
+- Build for real people.
+- Prefer understandable architecture.
+- Keep interfaces purposeful.
+- Make software maintainable.
+- Improve through consistent iteration.
+
+Do not create fake project counts or business statistics.
+
+### F. Selected work
+
+Create a horizontally draggable project rail.
+
+Requirements:
+- Mouse drag.
+- Touch swipe.
+- Trackpad scrolling.
+- Previous and next controls.
+- Keyboard accessibility.
+- Project detail drawer.
+
+Each card should contain:
+- Project image.
+- Project title.
+- Short description.
+- Verified technology tags.
+- Project category.
+- Demo link.
+- GitHub link.
+
+Initially show LearningHub as the known featured project.
+
+Make additional project cards data-driven. Never invent projects just to fill the layout.
+
+### G. Capabilities
+
+Create three architectural capability cards.
+
+01 — Backend & Data
+
+02 — Frontend & Interface
+
+03 — Development & Deployment
+
+Show only technologies that I have personally confirmed as skills or used in projects. Clearly distinguish project stack from personal proficiency.
+
+### H. Development philosophy
+
+Section title:
+
+"How an idea becomes a product."
+
+Four steps:
+
+01. Discover
+- Understand the problem.
+- Study users.
+- Identify requirements.
+
+02. Design
+- Define the experience.
+- Plan architecture.
+- Structure information.
+
+03. Build
+- Develop interfaces.
+- Implement logic.
+- Test functionality.
+
+04. Improve
+- Evaluate results.
+- Fix problems.
+- Optimize performance.
+
+Link to `/approach`.
+
+### I. About preview
+
+Create an editorial two-column section.
+
+Left:
+- Personal introduction.
+- Education and current learning journey.
+- Interests in programming and software development.
+
+Right:
+A structured information panel containing editable fields for:
+- Location.
+- Education.
+- Current focus.
+- Technical interests.
+- GitHub.
+- LinkedIn.
+
+Use placeholders for information not yet confirmed.
+
+### J. Contact section
+
+Headline:
+
+"Have an idea? Let's build something meaningful."
+
+Include:
+- Name input.
+- Email input.
+- Message textarea.
+- Email CTA.
+- GitHub.
+- LinkedIn.
+
+Use a real email workflow or a clearly labeled mailto fallback. Never display a fake successful submission.
+
+### K. Footer
+
+Create a refined multi-column footer.
+
+Columns:
+
+Brand:
+- Pritam.
+- Short introduction.
+- Location, once confirmed.
+
+Explore:
+- Home.
+- Work.
+- About.
+- Approach.
+- Résumé.
+
+Connect:
+- GitHub.
+- LinkedIn.
+- Email.
+
+Explore more:
+- Games.
+- Colophon.
+
+Bottom:
+- Copyright with automatically updated year.
+- Back to top.
+- Website credits.
+
+---
+
+## 7. ONLINE RÉSUMÉ
+
+Create a professional résumé page at `/resume`.
+
+Sections:
+
+1. Name and professional positioning.
+2. Contact information.
+3. Professional summary.
+4. Education.
+5. Technical skills.
+6. Projects.
+7. Experience, when verified.
+8. Certifications, when verified.
+9. Achievements, when verified.
+10. Interests and ongoing learning.
+
+Provide:
+- Print résumé button.
+- Print-optimized stylesheet.
+- Save as PDF through the browser's print dialog.
+- Download PDF only when a real PDF exists.
+
+The résumé should look excellent both on screen and on A4 paper.
+
+Never invent qualifications, work experience, certifications or achievements.
+
+---
+
+## 8. INTERACTIVE PORTFOLIO ASSISTANT
+
+Build a floating assistant called:
+
+**Portfolio Guide**
+
+Display a small bottom-right floating pill:
+
+"Ask about my work"
+
+Keyboard shortcuts:
+- N: Open assistant, only when not typing in an input and when shortcuts are enabled.
+- Escape: Close assistant.
+
+Assistant functionality:
+
+- Text-based conversation.
+- Suggested questions.
+- English and Hindi/Hinglish responses.
+- Information about Pritam.
+- Information about LearningHub.
+- Technologies and documented projects.
+- Contact information.
+- Development interests.
+
+Suggested questions:
+
+1. Tell me about Pritam.
+2. What is LearningHub?
+3. Which technologies are documented in his project?
+4. How can I contact him?
+5. Show me the GitHub repository.
+
+Implement a structured, grounded portfolio knowledge base.
+
+An optional LLM-powered response system can be added later through a secure server endpoint.
+
+Do not expose API keys in browser code.
+
+When no model is configured, use transparent knowledge-based answers rather than pretending an AI model is running.
+
+### Optional voice support
+
+Use Web Speech API where supported:
+- User-initiated microphone access.
+- Speech recognition.
+- Text-to-speech.
+- Text input fallback.
+- Clear microphone permission states.
+
+Never activate the microphone automatically.
+
+---
+
+## 9. COMMAND PALETTE
+
+Build a polished command palette.
+
+Shortcut: Ctrl + K / Cmd + K.
+
+Commands:
+- Go to Home.
+- Open Work.
+- Open About.
+- Open Résumé.
+- Open Contact.
+- View GitHub.
+- View LinkedIn.
+- Copy email.
+- Open Portfolio Guide.
+- Open Games.
+- Toggle theme.
+
+Include:
+- Search.
+- Arrow-key navigation.
+- Enter selection.
+- Escape dismissal.
+- Accessible focus management.
+
+---
+
+## 10. MINI-GAME ARCADE
+
+Create a separate `/games` section.
+
+It should feel like a small creative coding playground.
+
+Build three lightweight games:
+
+01. Reaction Timer
+
+Test reaction speed using a randomized visual signal.
+
+02. Memory Match
+
+Match pairs using a simple interactive card system.
+
+03. Orbit Dodge
+
+An arcade-style game in which the player avoids moving obstacles.
+
+Requirements:
+- HTML5 Canvas or lightweight JavaScript.
+- Responsive controls.
+- Keyboard and touch input.
+- Pause and restart.
+- Score tracking.
+- Local high-score storage.
+- Mobile-friendly layouts.
+- Reduced-motion support.
+- Lazy-load game code.
+
+Keep games separate from the main portfolio bundle.
+
+Do not let the arcade distract from the résumé and project showcase.
+
+---
+
+## 11. SOUND AND MOTION
+
+Create an optional sound toggle.
+
+Default: OFF.
+
+Use Web Audio API for subtle original UI sound effects.
+
+No autoplay audio.
+
+Provide an accessible toggle and respect the user's choice.
+
+Motion design:
+- Smooth page transitions.
+- Subtle hover effects.
+- Scroll-triggered reveals.
+- Project preview transitions.
+- Carefully timed typography.
+- Reduced-motion support.
+
+Avoid excessive animation and unnecessary animation loops.
+
+---
+
+## 12. DATA-DRIVEN ARCHITECTURE
+
+Create a central configuration:
+
+`src/data/portfolio.ts`
+
+It should contain:
+
+- Personal details.
+- Branding.
+- Biography.
+- Education.
+- Skills.
+- Projects.
+- Social links.
+- Contact information.
+- Résumé content.
+- Assistant knowledge base.
+- Navigation.
+- Games metadata.
+
+Example project structure:
+
+```ts
+export interface Project {
+  id: string;
+  title: string;
+  description: string;
+  category: "product" | "experiment" | "open-source";
+  technologies: string[];
+  liveUrl?: string;
+  githubUrl?: string;
+  image?: string;
+  status: "verified" | "in-progress" | "planned";
+}
+```
+
+Do not hardcode personal content throughout multiple components.
+
+Use centralized content so future modifications are easy.
+
+Suggested folder structure:
+
+```text
+src/
+  app/
+    page.tsx
+    work/
+    about/
+    approach/
+    resume/
+    contact/
+    colophon/
+    games/
+    layout.tsx
+    globals.css
+
+  components/
+    layout/
+    navigation/
+    hero/
+    projects/
+    cards/
+    contact/
+    assistant/
+    command-palette/
+    footer/
+
+  data/
+    portfolio.ts
+    assistant.ts
+    navigation.ts
+
+  hooks/
+  lib/
+  styles/
+  types/
+
+public/
+  images/
+  icons/
+  fonts/
+  resume/
+```
+
+Adapt the structure if the framework's current conventions require it.
+
+---
+
+## 13. PERFORMANCE & SEO
+
+Performance is a core product requirement.
+
+Target:
+- Fast initial rendering.
+- Minimal JavaScript.
+- Small dependency footprint.
+- Responsive image loading.
+- Stable layouts.
+- Optimized fonts.
+- Efficient animation.
+- No unnecessary client-side rendering.
+
+Core Web Vitals goals:
+- LCP: 2.5 seconds or less.
+- INP: 200 ms or less.
+- CLS: 0.1 or less.
+
+Optimize towards these goals using real measurements, not unverified performance claims.
+
+SEO:
+- Unique page titles.
+- Meta descriptions.
+- Open Graph metadata.
+- Twitter/X sharing metadata.
+- Canonical URLs.
+- Sitemap.
+- robots.txt.
+- Structured Person and Website data.
+- Meaningful heading hierarchy.
+- Descriptive image alt text.
+
+Create attractive social-sharing images using Pritam's own visual identity.
+
+---
+
+## 14. ACCESSIBILITY & RESPONSIVENESS
+
+Follow WCAG 2.2 AA as the accessibility target.
+
+Requirements:
+- Semantic HTML.
+- Keyboard navigation.
+- Visible focus indicators.
+- Screen-reader labels.
+- Accessible dialogs.
+- Accessible forms.
+- Appropriate color contrast.
+- Reduced-motion support.
+- No keyboard traps.
+
+Dragging interfaces must also have non-drag alternatives.
+
+Responsive testing:
+- Small phones.
+- Large phones.
+- Tablets.
+- Laptops.
+- Desktop monitors.
+- Wide screens.
+
+Pay special attention to:
+- 360px mobile width.
+- Navigation drawer.
+- Project rail.
+- Typography scaling.
+- Contact form.
+- Assistant modal.
+
+---
+
+## 15. SECURITY & RELIABILITY
+
+- Never expose secrets or private API keys.
+- Validate form inputs.
+- Sanitize user-controlled content.
+- Use secure external link attributes.
+- Avoid unnecessary third-party scripts.
+- Keep dependencies maintained.
+- Do not store sensitive information in localStorage.
+- Treat local game scores as non-sensitive preferences only.
+- Add appropriate error and fallback states.
+
+No backend is necessary for the main static portfolio.
+
+---
+
+## 16. TESTING & QUALITY ASSURANCE
+
+Before calling the website complete, verify:
+
+### Functional tests
+- All internal routes work.
+- All social links work.
+- Email link works.
+- Project links are correct.
+- Contact fallback works.
+- Command palette works.
+- Assistant opens and closes.
+- Theme and sound toggles work.
+- Mobile navigation works.
+- Games work on mobile and desktop.
+- Résumé printing works.
+
+### Technical tests
+- TypeScript check.
+- ESLint.
+- Production build.
+- Responsive browser testing.
+- Lighthouse testing.
+- Accessibility testing.
+- Console error inspection.
+- Broken-link inspection.
+
+### Visual tests
+
+Compare the rendered pages against the supplied design references.
+
+Check:
+- Spacing.
+- Typography.
+- Card alignment.
+- Border consistency.
+- Mobile layouts.
+- Animation timing.
+- Visual hierarchy.
+
+Fix issues rather than merely reporting them.
+
+---
+
+## 17. DEPLOYMENT
+
+The portfolio must be deployed separately from LearningHub.
+
+Recommended initial deployment:
+- Separate GitHub repository.
+- Separate hosting project.
+- Independent environment configuration.
+- Custom domain support for future use.
+
+Prefer the simplest stable hosting model compatible with the chosen features.
+
+Do not modify:
+- Existing LearningHub project.
+- Existing production database.
+- Existing Cloudflare production deployment.
+- Existing backend services.
+- Existing DNS configuration.
+
+Do not require a custom domain before the website can work.
+
+Include a deployment guide and environment-variable documentation if needed.
+
+---
+
+## 18. DEVELOPMENT EXECUTION PLAN
+
+Work in the following order.
+
+PHASE 1 — Research and planning
+- Inspect the existing project environment.
+- Confirm the framework and version compatibility.
+- Review visual references.
+- Establish content and design tokens.
+- Prepare architecture and implementation checklist.
+
+PHASE 2 — Core foundations
+- Configure Next.js.
+- Configure TypeScript.
+- Configure Tailwind.
+- Set up global design system.
+- Implement header and footer.
+- Set up responsive layout.
+
+PHASE 3 — Main portfolio
+- Hero.
+- Featured work.
+- Projects rail.
+- Capabilities.
+- Approach.
+- About.
+- Contact.
+
+PHASE 4 — Résumé and additional pages
+- Résumé.
+- About.
+- Approach.
+- Colophon.
+- SEO metadata.
+
+PHASE 5 — Interactive features
+- Assistant.
+- Command palette.
+- Project drawers.
+- Theme toggle.
+- Sound toggle.
+
+PHASE 6 — Games
+- Build the three games.
+- Optimize their performance.
+- Implement high-score storage.
+
+PHASE 7 — Quality and deployment
+- Test all pages.
+- Test mobile layouts.
+- Fix accessibility issues.
+- Run production build.
+- Verify deployment.
+- Document maintenance.
+
+Do not sacrifice core portfolio quality to rush the optional interactive features.
+
+---
+
+## 19. FINAL ACCEPTANCE CRITERIA
+
+The final website must:
+
+1. Look like a premium custom-designed portfolio.
+2. Have a distinctive identity for Pritam Chaurasiya.
+3. Work across desktop, tablet and mobile.
+4. Include a complete project showcase.
+5. Include an online printable résumé.
+6. Include working contact and social links.
+7. Have usable keyboard interactions.
+8. Have an optional portfolio assistant.
+9. Include the separate mini-game arcade.
+10. Be maintainable and data-driven.
+11. Follow accessibility and security practices.
+12. Pass production build and functional checks.
+13. Be independently deployable.
+14. Never fabricate personal achievements or project metrics.
+
+### FINAL INSTRUCTION
+
+Think like a senior engineering team, design like an experienced digital studio and implement like a professional product development organization.
+
+Prioritize quality, clarity, originality, performance, usability and factual accuracy.
+
+Do not stop after generating a landing-page mockup.
+
+Deliver a complete, working website with all requested routes, interactions, responsive behavior and documentation.
+
+At completion, report:
+- What was implemented.
+- Project file structure.
+- Technology stack.
+- Tested functionality.
+- Known limitations.
+- Deployment instructions.
+- Any personal information still requiring confirmation.
+
+The result should make Pritam Chaurasiya proud to share this portfolio with recruiters, developers, clients and the wider technology community.

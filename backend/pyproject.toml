@@ -1,0 +1,20 @@
+[project]
+name = "pritam-resume-backend"
+version = "1.0.0"
+description = "Ultra-fast, production-grade Python/Django 5 backend for Pritam Chaurasiya's Resume & Portfolio."
+requires-python = ">=3.11"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+exclude = ["**/migrations/*", ".venv", "staticfiles"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "DJ"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.testing"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+addopts = "-ra --strict-markers"
+testpaths = ["apps", "tests"]

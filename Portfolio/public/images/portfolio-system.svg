@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <rect width="1200" height="750" fill="#FAF9F6" />
+  <rect x="44" y="44" width="1112" height="662" rx="28" fill="#FFFFFF" stroke="#E6E0D8" stroke-width="2" />
+  <circle cx="88" cy="84" r="7" fill="#D94E34" />
+  <circle cx="114" cy="84" r="7" fill="#E6E0D8" />
+  <circle cx="140" cy="84" r="7" fill="#E6E0D8" />
+  <text x="180" y="90" font-family="ui-monospace, monospace" font-size="15" fill="#68635C">pritam. · next.js app router · static export</text>
+  <line x1="44" y1="120" x2="1156" y2="120" stroke="#E6E0D8" stroke-width="2" />
+  <rect x="86" y="158" width="620" height="240" rx="18" fill="#FAF9F6" stroke="#E6E0D8" stroke-width="2" />
+  <text x="118" y="210" font-family="ui-monospace, monospace" font-size="14" fill="#D94E34">2.5D PARALLAX + EDITORIAL SYSTEM</text>
+  <text x="118" y="262" font-family="system-ui, sans-serif" font-size="36" font-weight="700" fill="#141311">Calm typography.</text>
+  <text x="118" y="310" font-family="system-ui, sans-serif" font-size="36" font-weight="700" fill="#141311">Zero fabricated fluff.</text>
+  <text x="118" y="362" font-family="ui-monospace, monospace" font-size="15" fill="#68635C">GSAP + Lenis · cmdk · Tailwind CSS v4 · Vitest</text>
+  <rect x="734" y="158" width="380" height="240" rx="18" fill="#F9EAE5" stroke="#D94E34" stroke-width="2" />
+  <text x="764" y="206" font-family="ui-monospace, monospace" font-size="14" fill="#D94E34">COMMAND PALETTE (⌘K)</text>
+  <rect x="764" y="226" width="320" height="42" rx="10" fill="#FFFFFF" />
+  <text x="782" y="252" font-family="ui-monospace, monospace" font-size="14" fill="#141311">&gt; Jump to Résumé (A4 Print)</text>
+  <rect x="764" y="280" width="320" height="42" rx="10" fill="#FFFFFF" />
+  <text x="782" y="306" font-family="ui-monospace, monospace" font-size="14" fill="#68635C">&gt; Open Portfolio Guide (N)</text>
+  <rect x="86" y="426" width="1028" height="232" rx="18" fill="#0B0C10" />
+  <text x="118" y="476" font-family="ui-monospace, monospace" font-size="15" fill="#D94E34">ROUTES &amp; VERIFICATION</text>
+  <text x="118" y="520" font-family="ui-monospace, monospace" font-size="17" fill="#F4F2ED">/work/   /blog/   /about/   /approach/   /resume/   /colophon/   /games/</text>
+  <text x="118" y="568" font-family="ui-monospace, monospace" font-size="15" fill="#A19D95">tsc --noEmit · eslint . · vitest run · next build (out/ + /feed.xml)</text>
+</svg>

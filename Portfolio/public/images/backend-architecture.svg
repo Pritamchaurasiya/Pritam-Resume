@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <rect width="1200" height="750" fill="#FAF9F6" />
+  <rect x="44" y="44" width="1112" height="662" rx="28" fill="#FFFFFF" stroke="#E6E0D8" stroke-width="2" />
+  <text x="86" y="106" font-family="ui-monospace, monospace" font-size="18" letter-spacing="2" fill="#68635C">DJANGO_BACKEND / APPS ARCHITECTURE</text>
+  <rect x="86" y="142" width="1028" height="44" rx="10" fill="#F2EFE9" />
+  <text x="108" y="170" font-family="ui-monospace, monospace" font-size="17" fill="#141311">POST /api/v1/auth  ·  GET /api/v1/courses  ·  POST /api/v1/ai-tutor/ask</text>
+  <g font-family="ui-monospace, monospace" font-size="16" font-weight="600">
+    <rect x="86" y="218" width="236" height="122" rx="16" fill="#F9EAE5" stroke="#D94E34" stroke-width="2" />
+    <text x="108" y="256" fill="#D94E34">apps/users</text>
+    <text x="108" y="288" fill="#141311" font-size="14" font-weight="400">SimpleJWT + Profiles</text>
+    <rect x="350" y="218" width="236" height="122" rx="16" fill="#FFFFFF" stroke="#E6E0D8" stroke-width="2" />
+    <text x="372" y="256" fill="#141311">apps/courses</text>
+    <text x="372" y="288" fill="#68635C" font-size="14" font-weight="400">Modules &amp; Lessons</text>
+    <rect x="614" y="218" width="236" height="122" rx="16" fill="#FFFFFF" stroke="#E6E0D8" stroke-width="2" />
+    <text x="636" y="256" fill="#141311">apps/ebooks</text>
+    <text x="636" y="288" fill="#68635C" font-size="14" font-weight="400">Chapters &amp; Bookmarks</text>
+    <rect x="878" y="218" width="236" height="122" rx="16" fill="#FFFFFF" stroke="#E6E0D8" stroke-width="2" />
+    <text x="900" y="256" fill="#141311">apps/tests_engine</text>
+    <text x="900" y="288" fill="#68635C" font-size="14" font-weight="400">Attempts &amp; Scoring</text>
+  </g>
+  <rect x="86" y="376" width="1028" height="270" rx="18" fill="#0B0C10" />
+  <text x="116" y="424" font-family="ui-monospace, monospace" font-size="16" fill="#D94E34">INFRASTRUCTURE &amp; DATA LAYER</text>
+  <text x="116" y="466" font-family="ui-monospace, monospace" font-size="18" fill="#F4F2ED">PostgreSQL (Relational Models)  +  Redis (Broker &amp; Cache)</text>
+  <text x="116" y="506" font-family="ui-monospace, monospace" font-size="18" fill="#A19D95">Celery Workers (Async Tasks)    +  Django Channels (WebSockets)</text>
+  <text x="116" y="556" font-family="ui-monospace, monospace" font-size="15" fill="#A19D95">Containerized via Docker Compose · CI checks via GitHub Actions</text>
+  <circle cx="1062" cy="416" r="7" fill="#D94E34" />
+</svg>

@@ -1,0 +1,42 @@
+---
+title: "Core Stack & Workflow: From Idea to Verification"
+description: "An overview of the verified tools, frameworks, and verification workflow behind my web and full-stack projects."
+date: "2026-11-30"
+tags: ["Web Development", "Next.js", "TypeScript", "Django", "Workflow"]
+published: true
+---
+
+## Frontend & UI Foundations
+
+For web interfaces and this portfolio, the primary stack prioritizes clarity, type safety, and predictable performance:
+
+- **Next.js (App Router) & React**: Server Components by default, static export where no dynamic server is needed.
+- **TypeScript (`strict`)**: Typed configuration models so content and UI components stay aligned.
+- **Tailwind CSS & Design Tokens**: CSS custom properties for consistent color contrast and print stylesheets.
+- **Motion & Lucide Icons**: Subtle reduced-motion-aware transitions paired with accessible SVG iconography.
+
+```typescript
+// Static-first page pattern
+export default function Page() {
+  return <main>Server-rendered HTML first, client interactivity only where needed.</main>;
+}
+```
+
+## Backend & Data Exploration (LearningHub)
+
+In **LearningHub**, backend and platform exploration centers on:
+
+- **Django & Django REST Framework**: Modular domain apps, serializers, and structured REST endpoints.
+- **PostgreSQL & Redis**: Relational modeling alongside caching and async worker support via **Celery**.
+- **Docker & GitHub Actions**: Containerized service setup and automated CI verification workflows.
+
+## Verification & Quality Discipline
+
+Shipping reliable software depends on checking the actual output before sharing:
+
+1. **Type checking**: `tsc --noEmit` to catch contract mismatches early.
+2. **Linting**: `eslint` for React purity, hook safety, and accessibility rules.
+3. **Automated Tests**: `vitest` for data invariants and grounded helper behavior.
+4. **Browser & Responsive Audits**: Testing mobile (`360px`) and desktop layouts, keyboard navigation, and console/network cleanliness before deployment.
+
+*Explore the codebase and ongoing work on [GitHub](https://github.com/Pritamchaurasiya).*

@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{{ page_title|default:"Pritam Chaurasiya — Backend" }}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23141311'/><text x='16' y='21' font-family='monospace' font-size='14' font-weight='bold' text-anchor='middle' fill='%23FAF9F6'>p.</text></svg>" />
+  <link rel="stylesheet" href="{% static 'backend-editorial.css' %}" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="container topbar-inner">
+      <a class="brand" href="/resume/live/">pritam. <span class="mono muted" style="font-size:0.75rem;">django-api</span></a>
+      <nav class="nav-actions" aria-label="Backend navigation">
+        <a class="btn" href="/resume/live/">Live Résumé</a>
+        <a class="btn" href="/api/docs/">API Docs</a>
+        <a class="btn" href="/ops/">Ops</a>
+        <a class="btn" href="/admin/">Admin</a>
+        <button class="btn" type="button" id="theme-toggle-btn" aria-label="Toggle color theme">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding-block: clamp(1.25rem, 4vw, 2.5rem);">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    (function () {
+      var saved = localStorage.getItem("pritam_backend_theme");
+      if (saved === "charcoal") document.documentElement.setAttribute("data-theme", "charcoal");
+      var btn = document.getElementById("theme-toggle-btn");
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var isDark = document.documentElement.getAttribute("data-theme") === "charcoal";
+          if (isDark) {
+            document.documentElement.removeAttribute("data-theme");
+            localStorage.setItem("pritam_backend_theme", "editorial");
+          } else {
+            document.documentElement.setAttribute("data-theme", "charcoal");
+            localStorage.setItem("pritam_backend_theme", "charcoal");
+          }
+        });
+      }
+    })();
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

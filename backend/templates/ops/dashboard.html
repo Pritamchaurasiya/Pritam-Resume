@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="display:grid;gap:1.5rem;">
+  <header class="card">
+    <p class="eyebrow">Operations &amp; Observability</p>
+    <h1 style="margin:0;font-size:clamp(1.5rem,3.5vw,2rem);">Backend Ops Dashboard</h1>
+    <p class="muted" style="margin:0.4rem 0 0;font-size:0.9rem;">
+      Engine: <span class="mono">{{ db_vendor }}</span>
+      {% if journal_mode %} · Journal: <span class="mono">{{ journal_mode|upper }}</span>{% endif %}
+      · Confirmed Subscribers: <span class="mono">{{ subscriber_counts.confirmed }} / {{ subscriber_counts.total }}</span>
+    </p>
+  </header>
+
+  <section class="card">
+    <p class="eyebrow">Core Web Vitals (P75)</p>
+    {% if analytics.web_vitals_p75 %}
+    <div class="grid-4">
+      {% for name, stats in analytics.web_vitals_p75.items %}
+      <div class="panel">
+        <span class="mono muted" style="font-size:0.75rem;">{{ name }}</span>
+        <div style="font-size:1.5rem;font-weight:700;margin-top:0.25rem;">{{ stats.p75 }}</div>
+        <span class="mono muted" style="font-size:0.75rem;">{{ stats.samples }} samples</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted" style="margin:0;font-size:0.9rem;">No Web Vitals beacons recorded yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <p class="eyebrow">Recent Contact Inquiries</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Type</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for inq in recent_inquiries %}
+            <tr>
+              <td>{{ inq.name }}</td>
+              <td class="mono">{{ inq.project_type }}</td>
+              <td class="mono">{{ inq.status }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="muted">No inquiries yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Top Pi Rush Scores</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Alias</th><th>Score</th><th>Rank</th></tr></thead>
+          <tbody>
+            {% for row in top_pi_rush %}
+            <tr>
+              <td>{{ row.player_alias }}</td>
+              <td class="mono"><strong>{{ row.score }}</strong></td>
+              <td class="mono">{{ row.rank_label }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="muted">No arcade scores recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

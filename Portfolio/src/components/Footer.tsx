@@ -1,0 +1,195 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowUp, Keyboard, Palette, Sparkles } from "lucide-react";
+import { footerExploreNav, footerMoreNav } from "@/data/navigation";
+import { portfolio } from "@/data/portfolio";
+import { usePortfolioUI } from "@/components/providers/PortfolioProviders";
+import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+
+export function Footer() {
+  const year = new Date().getFullYear();
+  const { setShortcutsOpen, setAssistantOpen, setThemeStudioOpen } = usePortfolioUI();
+  const { scrollTo } = useSmoothScroll();
+
+  return (
+    <footer className="no-print mt-20 border-t border-[var(--border)] bg-[var(--surface)]">
+      <div className="editorial-container py-14">
+        {/* Friendly closing CTA */}
+        <div className="mb-14 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-6 sm:p-8">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+            <div className="max-w-xl">
+              <p className="section-eyebrow">Say namaste.</p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
+                {portfolio.contact.headline}
+              </h2>
+              <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                Open to internships, real product collaborations, and thoughtful engineering conversations.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5">
+              <a
+                href={`mailto:${portfolio.contact.email}`}
+                className="inline-flex items-center rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
+              >
+                Email {portfolio.identity.fullName.split(" ")[0]}
+              </a>
+              <button
+                type="button"
+                onClick={() => setAssistantOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
+              >
+                <Sparkles className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                <span>Talk to Guide</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Multi-column footer */}
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-3">
+            <Link
+              href="/"
+              className="inline-block text-xl font-semibold tracking-tight text-[var(--text)]"
+            >
+              {portfolio.identity.wordmark}
+            </Link>
+            <p className="max-w-xs text-sm leading-relaxed text-[var(--text-secondary)]">
+              {portfolio.identity.fullName} — {portfolio.identity.positioning}. Exploring web engineering and practical software products.
+            </p>
+            <p className="font-mono text-xs text-[var(--text-secondary)]">
+              Portfolio Guide uses grounded local knowledge (EN &amp; Hinglish) — no fake LLM keys.
+            </p>
+          </div>
+
+          <nav aria-label="Elsewhere">
+            <h3 className="section-eyebrow mb-4">Elsewhere</h3>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <a
+                  href={portfolio.contact.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[var(--text-secondary)] transition hover:text-[var(--accent)]"
+                >
+                  GitHub ↗
+                </a>
+              </li>
+              <li>
+                <a
+                  href={portfolio.contact.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[var(--text-secondary)] transition hover:text-[var(--accent)]"
+                >
+                  LinkedIn ↗
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${portfolio.contact.email}`}
+                  className="text-[var(--text-secondary)] transition hover:text-[var(--accent)]"
+                >
+                  {portfolio.contact.email}
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/feed.xml"
+                  className="text-[var(--text-secondary)] transition hover:text-[var(--accent)]"
+                >
+                  RSS Feed (/feed.xml)
+                </a>
+              </li>
+            </ul>
+          </nav>
+
+          <nav aria-label="Pages">
+            <h3 className="section-eyebrow mb-4">Pages</h3>
+            <ul className="space-y-2.5 text-sm">
+              {footerExploreNav.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="text-[var(--text-secondary)] transition hover:text-[var(--accent)]"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Work & Bonus">
+            <h3 className="section-eyebrow mb-4">Work &amp; Bonus</h3>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <Link
+                  href="/work/"
+                  className="text-[var(--text-secondary)] transition hover:text-[var(--accent)]"
+                >
+                  LearningHub Case Study
+                </Link>
+              </li>
+              {footerMoreNav.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="text-[var(--text-secondary)] transition hover:text-[var(--accent)]"
+                  >
+                    {item.label === "Colophon" ? "How this site was made" : item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+
+        <div className="mt-12 flex flex-col gap-4 border-t border-[var(--border)] pt-6 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span>
+              © {year} {portfolio.identity.fullName}
+            </span>
+            <span aria-hidden="true">·</span>
+            <Link href="/colophon/" className="transition hover:text-[var(--text)]">
+              Built with Next.js 16, GSAP, Lenis &amp; TypeScript
+            </Link>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setThemeStudioOpen(true)}
+              aria-label="Open Theme Studio (Shift+T)"
+              className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 font-mono text-xs text-[var(--text)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <Palette className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              <span>Theme Studio</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShortcutsOpen(true)}
+              aria-label="Open keyboard shortcuts help (?)"
+              className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 font-mono text-xs text-[var(--text)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Shortcuts (?)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => scrollTo(0)}
+              className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 font-mono text-xs text-[var(--text)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <span>Back to top</span>
+              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

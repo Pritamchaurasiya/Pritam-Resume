@@ -1,0 +1,43 @@
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' http://127.0.0.1:8000 http://localhost:8000; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'
+  X-XSS-Protection: 1; mode=block
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  Cache-Control: public, max-age=3600, must-revalidate
+
+# Fonts - Cache for 1 year (immutable)
+/_next/static/media/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Static assets (JS, CSS) with hashed names - Cache for 1 year (immutable)
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Images - Cache for 1 month
+/images/*
+  Cache-Control: public, max-age=2592000, must-revalidate
+
+# Intro images - Cache for 1 month
+/intro/*
+  Cache-Control: public, max-age=2592000, must-revalidate
+
+# Manifest and icons - Cache for 1 week
+/manifest.json
+  Cache-Control: public, max-age=604800, must-revalidate
+
+/icon.svg
+  Cache-Control: public, max-age=604800, must-revalidate
+
+# RSS feed - Cache for 1 hour
+/feed.xml
+  Cache-Control: public, max-age=3600, must-revalidate
+
+# HTML pages - Short cache with revalidation
+/*.html
+  Cache-Control: public, max-age=3600, must-revalidate

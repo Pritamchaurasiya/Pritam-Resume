@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1.25rem;">
+  <div>
+    <p class="eyebrow">Server-Rendered Dynamic Résumé</p>
+    <p class="muted" style="margin:0;font-size:0.85rem;">{{ resume_data.resume.pdfNote }}</p>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+    <a class="btn btn-primary" href="/api/v1/resume/pdf/?download=1">Download A4 PDF</a>
+    <button class="btn" type="button" onclick="window.print()">Print / Save PDF</button>
+    <button class="btn" type="button" id="copy-cv-btn">Copy Text CV</button>
+    <a class="btn" href="/api/v1/resume/json-resume/">JSON Resume</a>
+  </div>
+</div>
+
+<article class="card" style="display:grid;gap:1.5rem;">
+  <header class="resume-header">
+    <div>
+      <h1 style="margin:0;font-size:clamp(1.65rem,4vw,2.25rem);letter-spacing:-0.025em;">
+        {{ resume_data.identity.fullName }}
+      </h1>
+      <p class="mono" style="margin:0.25rem 0 0;font-size:0.78rem;text-transform:uppercase;color:var(--accent);">
+        {{ resume_data.identity.positioning }}
+      </p>
+    </div>
+    <div class="resume-meta mono">
+      <div><a href="mailto:{{ resume_data.contact.email }}">{{ resume_data.contact.email }}</a></div>
+      <div><a href="{{ resume_data.contact.githubUrl }}" target="_blank" rel="noopener noreferrer">{{ resume_data.contact.githubHandle }}</a></div>
+      <div><a href="{{ resume_data.contact.linkedinUrl }}" target="_blank" rel="noopener noreferrer">{{ resume_data.contact.linkedinLabel }}</a></div>
+      <div>
+        Location:
+        {% if resume_data.identity.location.confirmed %}
+          {{ resume_data.identity.location.value }}
+        {% else %}
+          Editable (unconfirmed)
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <h2 class="eyebrow">01 · Professional Summary</h2>
+    <p style="margin:0;font-size:0.95rem;">{{ resume_data.resume.professionalSummary }}</p>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">02 · Education</h2>
+    <div style="display:grid;gap:0.75rem;">
+      {% for entry in resume_data.education.entries %}
+      <div class="panel">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;">
+          <strong style="font-size:0.95rem;">{{ entry.program }}</strong>
+          <span class="mono muted" style="font-size:0.8rem;">{{ entry.period }}</span>
+        </div>
+        <p class="muted" style="margin:0.25rem 0 0;font-size:0.82rem;">{{ entry.institution }} — {{ entry.status }}</p>
+        <p class="muted" style="margin:0.45rem 0 0;font-size:0.85rem;">{{ entry.notes }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">03 · Technical Skills</h2>
+    <div class="grid-2">
+      <div class="panel">
+        <strong class="mono" style="font-size:0.76rem;text-transform:uppercase;">Languages</strong>
+        <p class="muted" style="margin:0.4rem 0 0;font-size:0.86rem;">{{ resume_data.resume.skills.languages|join:" · " }}</p>
+      </div>
+      <div class="panel">
+        <strong class="mono" style="font-size:0.76rem;text-transform:uppercase;">Frontend</strong>
+        <p class="muted" style="margin:0.4rem 0 0;font-size:0.86rem;">{{ resume_data.resume.skills.frontend|join:" · " }}</p>
+      </div>
+      <div class="panel">
+        <strong class="mono" style="font-size:0.76rem;text-transform:uppercase;">Backend &amp; Data</strong>
+        <p class="muted" style="margin:0.4rem 0 0;font-size:0.86rem;">{{ resume_data.resume.skills.backendAndData|join:" · " }}</p>
+      </div>
+      <div class="panel">
+        <strong class="mono" style="font-size:0.76rem;text-transform:uppercase;">Tooling &amp; Deepening</strong>
+        <p class="muted" style="margin:0.4rem 0 0;font-size:0.86rem;">
+          {{ resume_data.resume.skills.toolingAndDevops|join:" · " }} · {{ resume_data.resume.skills.currentlyDeepening|join:" · " }}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {% if resume_data.featuredProject %}
+  <section>
+    <h2 class="eyebrow">04 · Featured Project</h2>
+    <div class="panel">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;">
+        <strong style="font-size:0.98rem;">{{ resume_data.featuredProject.title }}</strong>
+        <span class="mono" style="font-size:0.78rem;color:var(--accent);">{{ resume_data.featuredProject.statusLabel }}</span>
+      </div>
+      <p class="muted" style="margin:0.45rem 0;font-size:0.88rem;">{{ resume_data.featuredProject.longDescription }}</p>
+      <div class="tag-row">
+        {% for tech in resume_data.featuredProject.technologies %}
+        <span class="tag">{{ tech }}</span>
+        {% endfor %}
+      </div>
+      <ul class="muted" style="margin:0.75rem 0 0;padding-left:1.2rem;font-size:0.86rem;">
+        {% for bullet in resume_data.featuredProject.highlights.implemented %}
+        <li>Implemented: {{ bullet }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+  {% endif %}
+
+  <section>
+    <h2 class="eyebrow">05 · Project Experience &amp; Learning Activities</h2>
+    <p class="muted" style="margin:0 0 0.75rem;font-size:0.82rem;">{{ resume_data.experience.summaryNote }}</p>
+    <div style="display:grid;gap:0.75rem;">
+      {% for item in resume_data.experience.items %}
+      <div class="panel">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;">
+          <strong style="font-size:0.95rem;">{{ item.role }}</strong>
+          <span class="mono muted" style="font-size:0.8rem;">{{ item.period }}</span>
+        </div>
+        <p class="mono" style="margin:0.2rem 0 0.5rem;font-size:0.78rem;color:var(--accent);">{{ item.context }}</p>
+        <ul class="muted" style="margin:0;padding-left:1.2rem;font-size:0.86rem;">
+          {% for pt in item.points %}
+          <li>{{ pt }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</article>
+
+<pre id="plain-cv-source" hidden>{{ plain_text }}</pre>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var btn = document.getElementById("copy-cv-btn");
+    var src = document.getElementById("plain-cv-source");
+    if (!btn || !src) return;
+    btn.addEventListener("click", function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(src.textContent || "").then(function () {
+        var prev = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(function () { btn.textContent = prev; }, 2000);
+      });
+    });
+  })();
+</script>
+{% endblock %}
