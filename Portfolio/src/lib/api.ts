@@ -86,7 +86,7 @@ export async function apiRequest<T>(
   }
 
   const controller = new AbortController();
-  const timeoutMs = options.timeoutMs ?? 3500;
+  const timeoutMs = options.timeoutMs ?? 15000;
   const timer = typeof window !== "undefined" ? window.setTimeout(() => controller.abort(), timeoutMs) : null;
 
   try {

@@ -371,11 +371,11 @@ export function AIAssistantDrawer() {
         <button
           type="button"
           onClick={() => setAssistantOpen(true)}
-          aria-label="Open Portfolio Guide (Press N)"
-          className="no-print fixed right-4 bottom-4 z-30 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--dark-surface)] px-4 py-2.5 text-xs font-medium text-[var(--dark-text)] shadow-lg transition hover:border-[var(--accent)] sm:right-6 sm:bottom-6"
+          aria-label="Talk to Guide (Press N)"
+          className="no-print fixed right-4 bottom-4 z-30 inline-flex sm:hidden items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--dark-surface)] px-4 py-2.5 text-xs font-medium text-[var(--dark-text)] shadow-lg transition hover:border-[var(--accent)] sm:right-6 sm:bottom-6"
         >
           <MessageSquare className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-          <span>Talk to Guide</span>
+          <span className="sr-only">Talk to Guide</span>
           <kbd className="hidden rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] sm:inline">
             N
           </kbd>

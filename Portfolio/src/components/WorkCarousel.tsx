@@ -53,7 +53,7 @@ export function WorkCarousel({ projects }: WorkCarouselProps) {
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     const rail = railRef.current;
-    if (!rail || event.button !== 0) return;
+    if (!rail || event.pointerType === "touch" || event.button !== 0) return;
     const target = event.target as HTMLElement;
     if (target.closest("a, button")) return;
     dragStartRef.current = { x: event.clientX, scrollLeft: rail.scrollLeft };
@@ -87,16 +87,16 @@ export function WorkCarousel({ projects }: WorkCarouselProps) {
 
   return (
     <section
-      id="work"
+      id="work" style={{ scrollMarginTop: 64 }}
       aria-label="Selected Work Showcase"
       className="border-b border-[var(--border)] bg-[var(--surface)] py-16 sm:py-24"
     >
       <div className="editorial-container space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="section-eyebrow">Selected Work</p>
+            <p className="section-eyebrow">01 / Projects</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-[-0.025em] text-[var(--text)] sm:text-4xl">
-              Drag the row, or open one with the plus.
+              Selected work
             </h2>
           </div>
 
@@ -134,7 +134,7 @@ export function WorkCarousel({ projects }: WorkCarouselProps) {
           className={`no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3 focus-visible:outline-none ${
             dragging ? "cursor-grabbing select-none" : "cursor-grab"
           }`}
-          style={{ touchAction: dragging ? "none" : "pan-x" }}
+          style={{ touchAction: dragging ? "none" : "auto", scrollSnapType: dragging ? "none" : undefined }}
         >
           {projects.map((project, index) => (
             <article
@@ -150,7 +150,7 @@ export function WorkCarousel({ projects }: WorkCarouselProps) {
                       width={1200}
                       height={750}
                       loading={index === 0 ? "eager" : undefined}
-                      className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                      draggable={false} className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                     />
                   )}
                   <span className="absolute top-3 left-3 rounded-full border border-[var(--border)] bg-[var(--surface)]/92 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--text)] backdrop-blur-xs">

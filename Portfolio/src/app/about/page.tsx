@@ -41,7 +41,7 @@ export default function AboutPage() {
             <div className="space-y-1.5 text-sm">
               <p className="font-semibold text-[var(--text)]">{portfolio.identity.manifesto}</p>
               <p className="font-mono text-xs text-[var(--text-secondary)]">
-                Central config: src/data/portfolio.ts
+                Student developer
               </p>
             </div>
           </div>
@@ -50,27 +50,10 @@ export default function AboutPage() {
         <section className="grid gap-10 lg:grid-cols-2">
           <div className="space-y-6">
             <div>
-              <p className="section-eyebrow">Education (Editable)</p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight">Academic &amp; Learning Journey</h2>
-              <p className="mt-2 text-xs text-[var(--text-secondary)]">
-                {portfolio.education.placeholderNotice}
-              </p>
+              <p className="section-eyebrow">Independent study</p>
+              <h2 className="mt-2 text-2xl font-semibold">What I’m learning</h2>
+              <p className="mt-3 text-[var(--text-secondary)]">I study data structures, software engineering and web development by building full-stack projects.</p>
             </div>
-
-            {portfolio.education.entries.map((entry) => (
-              <article key={entry.program} className="editorial-card p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-base font-semibold text-[var(--text)]">{entry.program}</h3>
-                  <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--accent)]">
-                    {entry.status}
-                  </span>
-                </div>
-                <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                  {entry.institution} · {entry.period}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">{entry.notes}</p>
-              </article>
-            ))}
 
             <div>
               <p className="section-eyebrow mb-3">Verified Project &amp; Learning Activities</p>
@@ -98,12 +81,8 @@ export default function AboutPage() {
               <p className="section-eyebrow mb-4">Profile Details</p>
               <dl className="divide-y divide-[var(--border)] text-sm">
                 <div className="py-3">
-                  <dt className="font-mono text-xs text-[var(--text-secondary)]">Location</dt>
-                  <dd className="mt-1 text-[var(--text)]">
-                    {portfolio.identity.location.confirmed
-                      ? portfolio.identity.location.value
-                      : `${portfolio.identity.location.value} — ${portfolio.identity.location.placeholderNote}`}
-                  </dd>
+                  <dt className="font-mono text-xs text-[var(--text-secondary)]">Role</dt>
+                  <dd>Student developer</dd>
                 </div>
                 <div className="py-3">
                   <dt className="font-mono text-xs text-[var(--text-secondary)]">Current Focus</dt>

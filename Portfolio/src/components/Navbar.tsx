@@ -13,6 +13,7 @@ import { ScrollProgressBar } from "@/components/layout/ScrollProgressBar";
 
 const CORE_TOP_LINKS = [
   { label: "Work", href: "/work/" },
+  { label: "Blog", href: "/blog/" },
   { label: "Approach", href: "/approach/" },
   { label: "About", href: "/about/" },
   { label: "Contact", href: "/contact/" },
@@ -45,11 +46,28 @@ export function Navbar() {
   useEffect(() => {
     if (!drawerOpen) return;
     pauseScroll();
+    const opener = document.activeElement;
+    const drawer = document.getElementById("mobile-nav-drawer");
+    const controls = drawer?.querySelectorAll<HTMLElement>("button, a[href]");
+    const first = controls?.[0];
+    const last = controls?.[controls.length - 1];
+    first?.focus();
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = () => { if (desktop.matches) setDrawerOpenedPath(null); };
+    desktop.addEventListener("change", closeOnDesktop);
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDrawerOpenedPath(null);
+      if (event.key === "Escape") {
+        setDrawerOpenedPath(null);
+        if (opener instanceof HTMLElement) opener.focus();
+      }
+      if (event.key === "Tab" && document.activeElement === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
       resumeScroll();
       window.removeEventListener("keydown", onKeyDown);
     };
@@ -66,11 +84,11 @@ export function Navbar() {
             aria-label={`${portfolio.identity.fullName} — Home`}
             className="inline-flex items-baseline gap-1.5 text-lg font-semibold tracking-tight text-[var(--text)] transition hover:text-[var(--accent)]"
           >
-            <span>{portfolio.identity.wordmark}</span>
+            <span className="brand">pritam<span>.</span></span>
           </Link>
 
           {/* Center: Work, Approach, About, Contact */}
-          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
             {CORE_TOP_LINKS.map((item) => {
               const active = isActiveRoute(pathname, item.href);
               return (
@@ -113,7 +131,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setAssistantOpen(true)}
-              aria-label="Talk to Portfolio Guide (Shortcut N)"
+              aria-label="Talk to Guide (Press N)"
               title="Portfolio Guide (N)"
               className="hidden h-9 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent)] sm:inline-flex"
             >
@@ -176,7 +194,7 @@ export function Navbar() {
               aria-expanded={drawerOpen}
               aria-controls="mobile-nav-drawer"
               aria-label="Open navigation menu"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] md:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] lg:hidden"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -187,7 +205,7 @@ export function Navbar() {
 
       {drawerOpen && (
         <div
-          className="no-print fixed inset-0 z-50 md:hidden"
+          className="no-print fixed inset-0 z-50 lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
@@ -198,7 +216,7 @@ export function Navbar() {
             aria-hidden="true"
           />
           <div
-            id="mobile-nav-drawer"
+            id="mobile-nav-drawer" data-lenis-prevent=""
             className="fixed inset-y-0 right-0 flex w-76 max-w-[85vw] flex-col justify-between overflow-y-auto overscroll-contain border-l border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl"
           >
             <div>

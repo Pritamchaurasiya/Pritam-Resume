@@ -12,14 +12,14 @@ function buildPlainTextResume(): string {
   const featured = getFeaturedProject();
   const location = portfolio.identity.location.confirmed
     ? portfolio.identity.location.value
-    : "Editable (pending confirmation)";
+    : "";
 
   return [
     `${portfolio.identity.fullName} — ${portfolio.identity.positioning}`,
     `Email: ${portfolio.contact.email}`,
     `GitHub: ${portfolio.contact.githubUrl}`,
     `LinkedIn: ${portfolio.contact.linkedinUrl}`,
-    `Location: ${location}`,
+    ...(location ? [`Location: ${location}`] : []),
     "",
     "SUMMARY",
     portfolio.resume.professionalSummary,
@@ -47,7 +47,7 @@ function buildMarkdownResume(): string {
   const featured = getFeaturedProject();
   const location = portfolio.identity.location.confirmed
     ? portfolio.identity.location.value
-    : "Editable (pending confirmation)";
+    : "";
 
   return [
     `# ${portfolio.identity.fullName}`,
@@ -56,7 +56,7 @@ function buildMarkdownResume(): string {
     `- Email: ${portfolio.contact.email}`,
     `- GitHub: ${portfolio.contact.githubUrl}`,
     `- LinkedIn: ${portfolio.contact.linkedinUrl}`,
-    `- Location: ${location}`,
+    ...(location ? [`- Location: ${location}`] : []),
     "",
     "## Professional Summary",
     portfolio.resume.professionalSummary,
@@ -91,7 +91,7 @@ export function ResumeActions() {
   const [copiedText, setCopiedText] = useState(false);
   const [copiedMarkdown, setCopiedMarkdown] = useState(false);
 
-  const resolvedPdfUrl = portfolio.resume.pdfUrl ?? (apiBase ? getResumePdfUrl(true) : null);
+  const resolvedPdfUrl = portfolio.resume.pdfUrl ?? process.env.NEXT_PUBLIC_RESUME_PDF ?? (apiBase ? getResumePdfUrl(true) : null);
 
   const handlePrint = () => {
     playSound("tick");

@@ -1,9 +1,6 @@
-import fs from "node:fs";
-import path from "node:path";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
 import { portfolio, getVisibleTestimonials } from "@/data/portfolio";
-import { IntroParallaxScene } from "@/components/IntroParallaxScene";
 import { HeroSection } from "@/components/HeroSection";
 import { ReelShowcase } from "@/components/ReelShowcase";
 import { MetricsStrip } from "@/components/MetricsStrip";
@@ -17,25 +14,17 @@ import { Timeline, defaultTimelineEvents } from "@/components/timeline/Timeline"
 import { NewsletterSubscribe } from "@/components/newsletter/NewsletterSubscribe";
 import { getAllPosts } from "@/lib/blog";
 
-function checkIntroAssetsPresent(): boolean {
-  const introDir = path.join(process.cwd(), "public", "intro");
-  return ["sky-bg.webp", "room-wall.webp", "desks-mid.webp", "foreground-props.webp"].every((f) =>
-    fs.existsSync(path.join(introDir, f)),
-  );
-}
 
 export default function HomePage() {
-  const hasIntroImages = checkIntroAssetsPresent();
   const visibleTestimonials = getVisibleTestimonials();
   const latestPosts = getAllPosts().slice(0, 2);
 
   return (
     <div>
-      {/* 1. 2.5D Scroll-Driven Intro */}
-      <IntroParallaxScene hasIntroImages={hasIntroImages} />
 
       {/* 2. Hero Section */}
       <HeroSection />
+      <WorkCarousel projects={portfolio.projects} />
 
       {/* 3. Launch Film & Project Reels */}
       <ReelShowcase />
@@ -43,8 +32,6 @@ export default function HomePage() {
       {/* 4. Engineering Proof Strip */}
       <MetricsStrip />
 
-      {/* 5. Draggable Horizontal Project Showcase + Modal */}
-      <WorkCarousel projects={portfolio.projects} />
 
       {/* 6. How a System Gets to Production */}
       <ApproachSection />

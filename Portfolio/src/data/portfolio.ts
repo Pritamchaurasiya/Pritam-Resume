@@ -11,7 +11,7 @@ export const portfolio: PortfolioConfig = {
    * Canonical site URL. Falls back to the production Pages domain when the
    * environment variable is not set.
    */
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://pritam-portfolio.pages.dev",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://pritam-resume.pages.dev",
   /**
    * Site identity and editorial copy. Fields wrapped in EditableField entries
    * are intentionally unconfirmed until the owner fills in real values.

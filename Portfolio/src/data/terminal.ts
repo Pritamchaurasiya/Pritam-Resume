@@ -57,7 +57,7 @@ export function runTerminalCommand(rawInput: string): TerminalEntry {
         output: [
           "Available commands:",
           "  help         List available terminal commands",
-          "  whoami       Identity, role, and editable config status",
+          "  whoami       Identity and role",
           "  stack        Verified languages, frontend, backend & tooling",
           "  learninghub  Featured build highlights & live/repo links",
           "  routes       All routes in this App Router portfolio",
@@ -77,7 +77,7 @@ export function runTerminalCommand(rawInput: string): TerminalEntry {
         output: [
           `${portfolio.identity.fullName} — ${portfolio.identity.positioning}`,
           portfolio.identity.aboutSupporting,
-          `Location: ${portfolio.identity.location.confirmed ? portfolio.identity.location.value : "Editable (pending confirmation in src/data/portfolio.ts)"}`,
+          ...(portfolio.identity.location.confirmed ? [`Location: ${portfolio.identity.location.value}`] : []),
           `Focus: ${portfolio.identity.currentFocus}`,
         ],
         kind: "info",
@@ -120,7 +120,7 @@ export function runTerminalCommand(rawInput: string): TerminalEntry {
           "/blog/       Technical articles & RSS feed (/feed.xml)",
           "/playground/ Browser tools, CLI terminal & Theme Studio",
           "/uses/       Daily development tools & workflow setup",
-          "/about/      Bio, skills tabs & editable education",
+          "/about/      Bio, interests & independent study",
           "/approach/   4-stage model & 19-step workflow lifecycle",
           "/resume/     Online printable A4 résumé",
           "/contact/    Project inquiry builder, mailto composer & FAQ",

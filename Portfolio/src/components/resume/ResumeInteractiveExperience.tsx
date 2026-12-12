@@ -257,12 +257,7 @@ export function ResumeInteractiveExperience() {
                 {portfolio.contact.linkedinLabel}
               </a>
             </p>
-            <p>
-              Location:{" "}
-              {portfolio.identity.location.confirmed
-                ? portfolio.identity.location.value
-                : "Editable (unconfirmed)"}
-            </p>
+            {portfolio.identity.location.confirmed && <p>{portfolio.identity.location.value}</p>}
           </div>
         </header>
 
@@ -280,7 +275,7 @@ export function ResumeInteractiveExperience() {
         <Reveal delay={0.04}>
           <section id="resume-education" className="scroll-mt-36">
             <h2 className="section-eyebrow mb-3">02 · Education</h2>
-            {portfolio.education.entries.map((entry) => (
+            {!portfolio.education.confirmed ? <p className="text-sm">Independent study in software engineering, data structures and full-stack web development.</p> : portfolio.education.entries.map((entry) => (
               <div
                 key={entry.program}
                 className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 transition hover:border-[var(--accent)]/40"
@@ -449,23 +444,8 @@ export function ResumeInteractiveExperience() {
         {/* 8, 9, 10. Certifications, Achievements & Interests */}
         <Reveal delay={0.12}>
           <div id="resume-extras" className="scroll-mt-36 space-y-6">
-            <section className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
-                <h2 className="section-eyebrow mb-1.5">06 · Certifications</h2>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  {portfolio.resume.certificationsNote}
-                </p>
-              </div>
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
-                <h2 className="section-eyebrow mb-1.5">07 · Achievements</h2>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  {portfolio.resume.achievementsNote}
-                </p>
-              </div>
-            </section>
-
             <section>
-              <h2 className="section-eyebrow mb-2">08 · Interests &amp; Ongoing Learning</h2>
+              <h2 className="section-eyebrow mb-2">06 · Interests &amp; Ongoing Learning</h2>
               <p className="text-xs text-[var(--text-secondary)]">
                 {portfolio.identity.interests.join(" · ")} — currently deepening{" "}
                 {portfolio.resume.skills.currentlyDeepening.join(", ")}.
