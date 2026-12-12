@@ -10,12 +10,8 @@
   Cross-Origin-Embedder-Policy: require-corp
   Cross-Origin-Resource-Policy: same-origin
 
-# Fonts - Cache for 1 year (immutable)
-/_next/static/media/*
-  Cache-Control: public, max-age=31536000, immutable
-
 # Static assets (JS, CSS) with hashed names - Cache for 1 year (immutable)
-/_next/static/*
+/v2/_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 
 # Images - Cache for 1 month
