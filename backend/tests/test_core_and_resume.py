@@ -100,3 +100,24 @@ def test_projects_filtering_and_live_resume_html(api_client, seeded_db):
     assert "Pritam Chaurasiya" in html
     assert "/api/v1/resume/pdf/?download=1" in html
     assert "viewport" in html
+
+
+@pytest.mark.django_db
+def test_public_profile_consistent_across_resume_and_guide(api_client, seeded_db):
+    role = "Forward Deployment Engineer"
+    export = api_client.get("/api/v1/resume/json-resume/").json()
+    assert export["basics"]["label"] == role
+    for language in ("en", "hi"):
+        reply = api_client.post(
+            "/api/v1/assistant/ask/",
+            {"query": "Pritam", "preferred_lang": language},
+            format="json",
+        ).json()
+        assert role in reply["text"]
+        contact = api_client.post(
+            "/api/v1/assistant/ask/",
+            {"query": "WhatsApp", "preferred_lang": language},
+            format="json",
+        ).json()
+        href = "/request/?via=whatsapp" + ("&lang=hi" if language == "hi" else "")
+        assert href in {link["href"] for link in contact["links"]}

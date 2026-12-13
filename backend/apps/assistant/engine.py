@@ -88,15 +88,19 @@ def answer_from_database(raw_query: str, preferred_lang: str = "en") -> dict[str
             "source": "db_rules",
         }
 
-    if any(k in q for k in ("contact", "email", "linkedin", "reach", "connect", "sampark", "hire", "intern")):
+    if any(k in q for k in ("contact", "whatsapp", "whats app", "वॉट्सऐप", "email", "linkedin", "reach", "connect", "sampark", "hire", "intern")):
         return {
             "text": (
-                f"Aap Pritam ko direct email ({contact.get('email')}) bhej sakte hain, contact form submit kar sakte hain, ya LinkedIn aur GitHub par connect kar sakte hain."
+                f"WhatsApp par jawab ke liye chhota form bharein. Aap Pritam ko direct email ({contact.get('email')}) bhej sakte hain, contact form submit kar sakte hain, ya LinkedIn aur GitHub par connect kar sakte hain."
                 if lang == "hi"
-                else f"You can reach Pritam directly at {contact.get('email')}, submit the interactive contact form, or connect via LinkedIn and GitHub."
+                else f"Request a WhatsApp reply using the short form. You can reach Pritam directly at {contact.get('email')}, submit the interactive contact form, or connect via LinkedIn and GitHub."
             ),
             "detected_lang": lang,
             "links": [
+                {
+                    "label": "WhatsApp पर जवाब माँगें" if lang == "hi" else "Request a WhatsApp reply",
+                    "href": "/request/?via=whatsapp" + ("&lang=hi" if lang == "hi" else ""),
+                },
                 {"label": f"Email {contact.get('email')}", "href": f"mailto:{contact.get('email')}", "external": True},
                 {"label": "LinkedIn", "href": contact.get("linkedinUrl", ""), "external": True},
                 {"label": "Contact Page", "href": "/contact/"},
@@ -199,9 +203,9 @@ def answer_from_database(raw_query: str, preferred_lang: str = "en") -> dict[str
     # Default intro / about Pritam
     return {
         "text": (
-            f"{identity.get('fullName', 'Pritam Chaurasiya')} ({identity.get('positioning', '')}). {hero.get('aboutSupporting', '')}"
+            hero.get("aboutSupporting") or identity.get("fullName", "Pritam Chaurasiya")
             if lang == "en"
-            else f"{identity.get('fullName', 'Pritam Chaurasiya')} ek student developer aur product builder hain. {identity.get('manifesto', '')}"
+            else f"{identity.get('fullName', 'Pritam Chaurasiya')} ek {identity.get('positioning', 'web developer')} hain. Woh aapke saath website banate hain aur launch se pehle test karte hain."
         ),
         "detected_lang": lang,
         "links": [
