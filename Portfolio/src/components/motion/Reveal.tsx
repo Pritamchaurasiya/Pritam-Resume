@@ -1,11 +1,8 @@
 "use client";
-
-import type { ReactNode } from "react";
-import { motion } from "motion/react";
-import { useOptionalPortfolioUI } from "@/components/providers/PortfolioProviders";
+import { type ReactNode, useRef, useEffect } from "react";
+import { useMotionPreference } from "./useMotionPreference";
 
 export type RevealVariant = "rise" | "fade" | "scale";
-
 interface RevealProps {
   children: ReactNode;
   className?: string;
@@ -14,23 +11,8 @@ interface RevealProps {
   variant?: RevealVariant;
 }
 
-const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
-
-function useReducedMotionSafe(): boolean {
-  const ui = useOptionalPortfolioUI();
-  if (ui?.preferences?.reduceMotion) return true;
-  // In jsdom unit-test environments without IntersectionObserver, degrade safely
-  // without introducing an SSR/browser hydration mismatch (`typeof window === "undefined"`).
-  if (typeof window !== "undefined" && typeof window.IntersectionObserver !== "function") {
-    return true;
-  }
-  return false;
-}
-
-/**
- * Editorial scroll-reveal container using GPU-only transform + opacity transitions.
- * Safely degrades to immediate render under reduced-motion or isolated test mounts.
- */
+// Animate only visible items. Plain HTML stays fully readable before hydration,
+// with scripting disabled and when a motion preference interrupts an animation.
 export function Reveal({
   children,
   className,
@@ -38,99 +20,81 @@ export function Reveal({
   duration = 0.48,
   variant = "rise",
 }: RevealProps) {
-  const reducedMotion = useReducedMotionSafe();
-
-  if (reducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
-  const initialProps =
-    variant === "fade"
-      ? { opacity: 0.84 }
-      : variant === "scale"
-        ? { opacity: 0.84, scale: 0.97, y: 12 }
-        : { opacity: 0.84, y: 14 };
-
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useMotionPreference();
+  const seen = useRef(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (
+      !el ||
+      seen.current ||
+      typeof IntersectionObserver === "undefined" ||
+      !el.animate
+    )
+      return;
+    if (
+      reduced ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      seen.current = true;
+      return;
+    }
+    let animation: Animation | undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting) || seen.current) return;
+        seen.current = true;
+        observer.disconnect();
+        const index = el.parentElement?.dataset.stagger;
+        const stagger =
+          index && el.parentElement && window.innerWidth >= 768
+            ? Math.min(3, Array.from(el.parentElement.children).indexOf(el)) *
+              Number(index)
+            : 0;
+        const transform =
+          variant === "fade"
+            ? "none"
+            : variant === "scale"
+              ? "scale(.975)"
+              : "translateY(12px)";
+        animation = el.animate(
+          [
+            { opacity: 0.76, transform },
+            { opacity: 1, transform: "none" },
+          ],
+          {
+            delay: 1000 * (delay + stagger),
+            duration: duration * 1000,
+            fill: "backwards",
+            easing: "cubic-bezier(.2,.8,.25,1)",
+          },
+        );
+      },
+      { rootMargin: "0px 0px -4% 0px" },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      animation?.cancel();
+    };
+  }, [reduced, variant, delay, duration]);
   return (
-    <motion.div
-      initial={initialProps}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration, delay, ease: EDITORIAL_EASE }}
-      className={className}
-    >
+    <div ref={ref} className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }
-
-/**
- * Staggered sequence container for grids and lists of cards.
- */
 export function RevealGroup({
   children,
   className,
-  staggerDelay = 0.07,
-}: {
-  children: ReactNode;
-  className?: string;
-  staggerDelay?: number;
-}) {
-  const reducedMotion = useReducedMotionSafe();
-
-  if (reducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
+  staggerDelay = 0.065,
+}: Pick<RevealProps, "children" | "className"> & { staggerDelay?: number }) {
   return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.08 }}
-      variants={{
-        hidden: {},
-        visible: {
-          transition: {
-            staggerChildren: staggerDelay,
-          },
-        },
-      }}
-      className={className}
-    >
+    <div className={className} data-stagger={staggerDelay}>
       {children}
-    </motion.div>
+    </div>
   );
 }
-
-/**
- * Child item paired with RevealGroup for coordinated card choreography.
- */
-export function RevealItem({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  const reducedMotion = useReducedMotionSafe();
-
-  if (reducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
-  return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0.84, y: 18 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.44, ease: EDITORIAL_EASE },
-        },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+export function RevealItem(props: Pick<RevealProps, "children" | "className">) {
+  return <Reveal {...props} duration={0.44} />;
 }

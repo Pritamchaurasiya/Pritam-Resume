@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useScroll, useSpring } from "motion/react";
-import { useOptionalPortfolioUI } from "@/components/providers/PortfolioProviders";
+import { useMotionPreference } from "../motion/useMotionPreference";
 
 /**
  * GPU-composited reading/scroll progress bar along the top header hairline.
@@ -15,8 +15,7 @@ export function ScrollProgressBar() {
     restDelta: 0.001,
   });
 
-  const ui = useOptionalPortfolioUI();
-  const reduceMotion = ui?.preferences?.reduceMotion ?? false;
+  const reduceMotion = useMotionPreference();
 
   return (
     <div

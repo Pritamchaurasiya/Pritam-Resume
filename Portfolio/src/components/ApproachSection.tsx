@@ -1,9 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { RevealGroup, RevealItem } from "./motion/Reveal";
 import { ArrowRight } from "lucide-react";
 
 interface WorkflowStage {
@@ -17,20 +15,35 @@ const STAGES: readonly WorkflowStage[] = [
   {
     number: "01",
     title: "Problem Discovery",
-    summary: "Understand users, constraints, and existing systems before writing code.",
-    points: ["Clarify real requirements", "Audit constraints", "Define measurable scope"],
+    summary:
+      "Understand users, constraints, and existing systems before writing code.",
+    points: [
+      "Clarify real requirements",
+      "Audit constraints",
+      "Define measurable scope",
+    ],
   },
   {
     number: "02",
     title: "Architecture & Build",
-    summary: "Design modular data models, clean interfaces, and strict type contracts.",
-    points: ["Server-first structure", "Typed domain schemas", "Isolated client islands"],
+    summary:
+      "Design modular data models, clean interfaces, and strict type contracts.",
+    points: [
+      "Server-first structure",
+      "Typed domain schemas",
+      "Isolated client islands",
+    ],
   },
   {
     number: "03",
     title: "Production Ship",
-    summary: "Verify across automated checks, real viewports, and security boundaries.",
-    points: ["Typecheck, lint & tests", "Responsive 360px+ QA", "Strict headers & export"],
+    summary:
+      "Verify across automated checks, real viewports, and security boundaries.",
+    points: [
+      "Typecheck, lint & tests",
+      "Responsive 360px+ QA",
+      "Strict headers & export",
+    ],
   },
   {
     number: "04",
@@ -41,41 +54,9 @@ const STAGES: readonly WorkflowStage[] = [
 ];
 
 export function ApproachSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const root = sectionRef.current;
-    if (!root || typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    gsap.registerPlugin(ScrollTrigger);
-
-    const ctx = gsap.context(() => {
-      const cards = gsap.utils.toArray<HTMLElement>("[data-approach-card]");
-      if (cards.length === 0) return;
-
-      gsap.from(cards, {
-        y: 22,
-        opacity: 0,
-        duration: 0.55,
-        stagger: 0.09,
-        ease: "power2.out",
-        clearProps: "transform,opacity",
-        scrollTrigger: {
-          trigger: root,
-          start: "top 80%",
-          once: true,
-        },
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
     <section
       id="approach"
-      ref={sectionRef}
       aria-label="How a System Gets to Production"
       className="border-b border-[var(--border)] py-16 sm:py-24"
     >
@@ -97,33 +78,34 @@ export function ApproachSection() {
           </Link>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <RevealGroup className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {STAGES.map((stage) => (
-            <article
-              key={stage.number}
-              data-approach-card
-              className="editorial-card flex flex-col justify-between p-6"
-            >
-              <div>
-                <p className="font-mono text-xs font-medium text-[var(--accent)]">
-                  {stage.number}
-                </p>
-                <h3 className="mt-2 text-lg font-semibold tracking-tight text-[var(--text)]">
-                  {stage.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {stage.summary}
-                </p>
-              </div>
+            <RevealItem key={stage.number}>
+              <article
+                data-approach-card
+                className="editorial-card h-full flex flex-col justify-between p-6"
+              >
+                <div>
+                  <p className="font-mono text-xs font-medium text-[var(--accent)]">
+                    {stage.number}
+                  </p>
+                  <h3 className="mt-2 text-lg font-semibold tracking-tight text-[var(--text)]">
+                    {stage.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {stage.summary}
+                  </p>
+                </div>
 
-              <ul className="mt-5 space-y-1.5 border-t border-[var(--border)] pt-4 font-mono text-[11px] text-[var(--text-secondary)]">
-                {stage.points.map((pt) => (
-                  <li key={pt}>· {pt}</li>
-                ))}
-              </ul>
-            </article>
+                <ul className="mt-5 space-y-1.5 border-t border-[var(--border)] pt-4 font-mono text-[11px] text-[var(--text-secondary)]">
+                  {stage.points.map((pt) => (
+                    <li key={pt}>· {pt}</li>
+                  ))}
+                </ul>
+              </article>
+            </RevealItem>
           ))}
-        </div>
+        </RevealGroup>
       </div>
     </section>
   );

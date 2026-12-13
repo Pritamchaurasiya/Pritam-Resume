@@ -318,7 +318,7 @@ img {
 .brand span,.studio em {color:var(--accent)}
 .studio {overflow:hidden;border-bottom:1px solid var(--border);background:radial-gradient(ellipse at 78% 50%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 50%),var(--bg)}
 .studio .editorial-container {display:grid;grid-template-columns:1fr 1fr;align-items:center;padding-block:clamp(3rem,6vw,6rem)}
-.bio {position:relative;z-index:1;animation:arrive .65s both cubic-bezier(.22,1,.36,1)}
+.bio {position:relative;z-index:1}
 @keyframes arrive {from {transform:translateY(16px);opacity:0}to {opacity:1;transform:none}}
 .byline,.actions,.actions>* {display:flex;align-items:center;gap:12px;width:fit-content}
 .byline {font-weight:600;font-size:.875rem}
@@ -332,10 +332,10 @@ img {
 .actions>*:hover {transform:translateY(-3px);background:var(--accent);color:white}
 .knot {position:relative;aspect-ratio:1;isolation:isolate}
 .knot:before {content:"";position:absolute;inset:-12%;background:radial-gradient(circle,var(--text-secondary) .8px,transparent 1px) 50% 50%/18px 18px;opacity:.32;mask-image:radial-gradient(ellipse,black 45%,transparent 73%);z-index:-1}
-.knot canvas {width:100%;height:100%;filter:drop-shadow(0 24px 20px #81260421)}
+.knot canvas {width:100%;height:100%;touch-action:pan-y pinch-zoom}
 .knot figcaption,.knot button {position:absolute;bottom:0;color:var(--text-secondary)}
 .knot figcaption {left:0;font:11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase}
-.knot button {top:0;bottom:auto;right:0;width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;background:var(--surface)}
+.knot button {top:0;bottom:auto;right:0;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;background:var(--surface)}
 .knot button:hover {color:var(--accent)}
 .knot button.cycle {left:0;right:auto}
 @media(prefers-reduced-motion:reduce){.knot button:not(.cycle){display:none}}
@@ -380,7 +380,7 @@ img {
 .demo:before,.demo:after {content:"";position:absolute;z-index:-1;pointer-events:none}
 .demo:before {inset:0;background:linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px);background-size:32px 32px}
 .demo:after {width:80%;aspect-ratio:1;right:-33%;top:-45%;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 10px,var(--tint) 11px 12px);opacity:.2;mask-image:linear-gradient(215deg,black,transparent)}
-.demo>div {width:100%;display:grid;justify-items:start;gap:1.2rem;animation:arrive .36s both ease-out}
+.demo>div {width:100%;display:grid;justify-items:start;gap:1.2rem}
 .demo small {color:var(--tint)}
 .demo h3 {font-size:clamp(1.5rem,2.6vw,2.15rem);font-weight:600;line-height:1.25;letter-spacing:-.04em;text-wrap:balance}
 .demo p {font-size:.93rem;color:#e3e9ed;max-width:39ch}
@@ -420,4 +420,74 @@ img {
   .app-tools button,.studio .actions svg {transition:transform .22s ease}
   .studio .actions a:hover svg {transform:translate(2px,-2px)}
   .studio .actions button:hover svg {transform:translate(2px,2px)}
+}
+
+/* Keep the full headline visible as the signature is drawn. */
+.studio em { display:inline-block; position:relative }
+.studio em svg { position:absolute; left:1%; width:100%; height:.24em; top:94%; pointer-events:none }
+.knot canvas { position:relative; display:block }
+.knot figcaption span { display:inline-block }
+.orbit-track {
+  position:absolute; inset:6%; border-radius:50%; pointer-events:none;
+  border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);
+  background:radial-gradient(ellipse at 50% 88%,#81260420,transparent 44%);
+}
+.orbit-track::before,.orbit-track::after {
+  content:""; position:absolute; inset:-1px; border-radius:50%;
+  background:radial-gradient(circle at 50% 1%,var(--accent) 3px,transparent 4px);
+  transform:rotate(52deg);
+}
+.orbit-track::after { transform:rotate(232deg); opacity:.55 }
+.lab-tabs {position:relative; isolation:isolate; --col:0; --row:0}
+.lab-tabs[data-current="1"] {--col:1}
+.lab-tabs[data-current="2"] {--col:2}
+.lab-tabs[data-current="3"] {--col:3}
+.lab-tabs::before {
+  content:"";position:absolute;inset:0 auto auto 0; width:calc((100% - 18px)/4);
+  height:100%;border-radius:var(--radius-panel);background:var(--text);z-index:-1;
+  transform:translate(calc(var(--col) * (100% + 6px)),calc(var(--row) * (100% + 6px)));
+}
+.lab-tabs button,.lab-tabs button[aria-selected=true] {background:transparent}
+.lab-tabs button[aria-selected=true] {border-color:transparent}
+@media(max-width:800px){
+ .lab-tabs::before {width:calc((100% - 6px)/2);height:calc((100% - 6px)/2)}
+ .lab-tabs {grid-auto-rows:1fr}
+ .lab-tabs[data-current="2"] {--col:0;--row:1}
+ .lab-tabs[data-current="3"] {--col:1;--row:1}
+ .studio .editorial-container {gap:1.6rem}
+ .studio h1 {margin-bottom:1.55rem}
+}
+@keyframes signature {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+@keyframes settle {from {opacity:.72;transform:translateY(10px)}}
+@keyframes route-fade {from {opacity:.92}}
+@keyframes orbit {to {transform:rotate(412deg)}}
+@media screen and (prefers-reduced-motion:no-preference) {
+ html:not([data-reduce-motion=true]) {
+  --glide:cubic-bezier(.2,.8,.25,1);
+  .route-entry {animation:route-fade .22s ease-out}
+  .bio > * {animation:settle .54s var(--glide) backwards}
+  .bio h1 {animation-delay:50ms}
+  .bio p {animation-delay:100ms}
+  .bio .actions {animation-delay:150ms}
+  .studio em path {stroke-dasharray:1;animation:signature .74s .32s var(--glide) backwards}
+  .orbit-track::before {animation:orbit 24s linear infinite}
+  .knot[data-paused=true] .orbit-track::before {animation-play-state:paused}
+  .knot figcaption span,.demo>div,.explain>*,.stack span {animation:settle .38s var(--glide) backwards}
+  .explain h3 {animation-delay:40ms}
+  .explain p {animation-delay:75ms}
+  .explain .stack {animation-delay:100ms}
+  .explain .lab-links {animation-delay:125ms}
+  .lab-tabs::before {transition:transform .32s var(--glide)}
+  .knot button,.lab-tabs svg,.lab-links svg,.knot button svg {transition:transform .26s var(--glide)}
+  .lab-tabs button[aria-selected=true] svg {transform:rotate(-8deg) scale(1.1)}
+  :is(.actions>*,.lab-tabs button,.lab-links button,.knot button,.demo button):active {transform:scale(.96)}
+  @media(hover:hover) {
+   .knot .cycle:hover svg {transform:rotate(-18deg)}
+   .lab-links button:hover svg {transform:translateX(4px)}
+   .lab-links a:hover svg {transform:translate(3px,-3px)}
+  }
+ }
+}
+@media (forced-colors:active) {
+ .lab-tabs button[aria-selected=true] {outline:2px solid Highlight;outline-offset:-4px}
 }

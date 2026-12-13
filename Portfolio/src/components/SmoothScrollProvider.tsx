@@ -1,10 +1,16 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useRef } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+} from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useOptionalPortfolioUI } from "@/components/providers/PortfolioProviders";
+import { useMotionPreference } from "./motion/useMotionPreference";
 
 interface ScrollToOptions {
   offset?: number;
@@ -12,7 +18,10 @@ interface ScrollToOptions {
 }
 
 interface SmoothScrollContextValue {
-  scrollTo: (target: string | number | HTMLElement, options?: ScrollToOptions) => void;
+  scrollTo: (
+    target: string | number | HTMLElement,
+    options?: ScrollToOptions,
+  ) => void;
   pauseScroll: () => void;
   resumeScroll: () => void;
 }
@@ -27,23 +36,20 @@ const SmoothScrollContext = createContext<SmoothScrollContextValue>({
  * Coordinates Lenis smooth scrolling with GSAP ScrollTrigger ticks without
  * setting overflow: hidden on html/body so sticky 2.5D stages keep working.
  */
-export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
+export function SmoothScrollProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const lenisRef = useRef<Lenis | null>(null);
-  const ui = useOptionalPortfolioUI();
-  const prefReduceMotion = ui?.preferences?.reduceMotion ?? false;
+  const prefReduceMotion = useMotionPreference();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     gsap.registerPlugin(ScrollTrigger);
 
-    const osReducedMotion =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (osReducedMotion || prefReduceMotion || window.matchMedia?.("(pointer: coarse)").matches) {
-      return () => {
-        ScrollTrigger.getAll().forEach((st) => st.refresh());
-      };
-    }
+    if (prefReduceMotion || window.matchMedia?.("(pointer: coarse)").matches)
+      return;
 
     const lenis = new Lenis({
       lerp: 0.095,
@@ -82,15 +88,20 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
         return;
       }
 
-      if (typeof target === "number") {
-        window.scrollTo({ top: target + (options?.offset ?? 0), behavior: "auto" });
-      } else if (typeof target === "string") {
-        const el = document.querySelector(target);
-        if (el instanceof HTMLElement) {
-          el.scrollIntoView({ behavior: prefReduceMotion || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-        }
-      } else {
-        target.scrollIntoView({ behavior: prefReduceMotion || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      const behavior =
+        prefReduceMotion || options?.immediate ? "instant" : "smooth";
+      const el =
+        typeof target === "string" ? document.querySelector(target) : target;
+      if (typeof el === "number") {
+        window.scrollTo({ top: el + (options?.offset ?? 0), behavior });
+      } else if (el instanceof HTMLElement) {
+        if (options?.offset !== undefined) {
+          window.scrollTo({
+            top:
+              window.scrollY + el.getBoundingClientRect().top + options.offset,
+            behavior,
+          });
+        } else el.scrollIntoView({ behavior });
       }
     },
     [prefReduceMotion],
@@ -105,7 +116,9 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   }, []);
 
   return (
-    <SmoothScrollContext.Provider value={{ scrollTo, pauseScroll, resumeScroll }}>
+    <SmoothScrollContext.Provider
+      value={{ scrollTo, pauseScroll, resumeScroll }}
+    >
       {children}
     </SmoothScrollContext.Provider>
   );

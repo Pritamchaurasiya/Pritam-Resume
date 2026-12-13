@@ -247,7 +247,7 @@ export function ReelShowcase() {
             All projects <ArrowUpRight size={18} />
           </Link>
         </div>
-        <div className="lab-tabs" role="tablist" aria-label="Projects">
+        <div className="lab-tabs" data-current={current} role="tablist" aria-label="Projects">
           {exhibits.map(({ id, label, icon: Icon }, i) => (
             <button
               key={id}
@@ -290,7 +290,7 @@ export function ReelShowcase() {
               <item.Demo />
             </div>
           </div>
-          <div className="explain">
+          <div className="explain" key={item.id}>
             <small>Project 0{current + 1} / 04</small>
             <h3>{project.title}</h3>
             <p>{item.copy}</p>
