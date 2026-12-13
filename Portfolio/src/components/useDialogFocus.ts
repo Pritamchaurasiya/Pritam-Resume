@@ -11,11 +11,8 @@ export function useDialogFocus(onDismiss: () => void) {
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    const root = document.documentElement;
-    const overflow = root.style.overflow;
     const previous = document.activeElement;
     pauseScroll();
-    root.style.overflow = "hidden";
     const target =
       !window.matchMedia?.("(pointer: coarse)").matches &&
       dialog.querySelector("input");
@@ -53,7 +50,6 @@ export function useDialogFocus(onDismiss: () => void) {
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      root.style.overflow = overflow;
       resumeScroll();
       if (previous instanceof HTMLElement && previous.isConnected)
         previous.focus({ preventScroll: true });

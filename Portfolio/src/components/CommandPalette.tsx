@@ -373,7 +373,7 @@ function CommandPaletteDialog() {
         onClick={(e) => e.stopPropagation()}
       >
         <Command
-          label="Command palette"
+          label="Search commands"
           loop
           filter={(value, search) =>
             value.toLowerCase().includes(search.trim().toLowerCase()) ? 1 : 0

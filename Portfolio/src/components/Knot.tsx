@@ -61,6 +61,21 @@ export function Knot() {
     // Keep points in curve order for tangents and sort only the drawing list.
     const points = curve.map(() => ({ x: 0, y: 0, z: 0, angle: 0, ratio: 0 }));
     const slices = points.slice();
+    // Rotation preserves segment length. Only a shape morph changes these lengths.
+    const inverseLengths = new Float64Array(curve.length);
+    function updateLengths() {
+      for (let i = 0; i < curve.length; i++) {
+        const a = curve[i]!,
+          b = curve[(i + 1) % curve.length]!;
+        inverseLengths[i] =
+          1 /
+          Math.max(
+            1e-6,
+            Math.hypot(b[0]! - a[0]!, b[1]! - a[1]!, b[2]! - a[2]!),
+          );
+      }
+    }
+    updateLengths();
     const morphMs = 780;
     let selected = 0,
       elapsed = morphMs,
@@ -85,11 +100,24 @@ export function Knot() {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const small = matchMedia("(max-width: 640px)");
     let compact = small.matches;
-    let pixels = compact ? 640 : 960;
-    canvas.width = canvas.height = pixels;
+    let pixels = 0;
+    function sizeCanvas() {
+      if (!canvas) return false;
+      compact = small.matches;
+      const density = Math.max(1.25, Math.min(2, window.devicePixelRatio || 1));
+      const next = Math.min(
+        compact ? 672 : 864,
+        Math.max(320, Math.round(canvas.clientWidth * density)),
+      );
+      if (pixels === next) return false;
+      pixels = next;
+      canvas.width = canvas.height = pixels;
+      return true;
+    }
+    sizeCanvas();
     let frame = 0,
       last = 0,
-      visible = false,
+      visible = typeof IntersectionObserver === "undefined",
       tilt = 0,
       target = 0;
     function draw(time: number) {
@@ -111,7 +139,10 @@ export function Knot() {
         selected = state.shape;
         elapsed = 0;
         curve.forEach((point, i) => {
-          from[i] = point.slice();
+          const old = from[i]!;
+          old[0] = point[0]!;
+          old[1] = point[1]!;
+          old[2] = point[2]!;
         });
       }
       if (
@@ -127,6 +158,7 @@ export function Knot() {
           for (let j = 0; j < 3; j++)
             point[j] = from[i]![j]! * (1 - blend) + end[i]![j]! * blend;
         });
+        updateLengths();
       }
       phase += dt * 0.00034;
       const ease = 1 - Math.exp(-dt / 145);
@@ -156,10 +188,10 @@ export function Knot() {
           dy = next.y - p.y,
           dz = next.z - p.z;
         p.angle = Math.atan2(dy, dx);
-        p.ratio = Math.abs(dz) / Math.max(1e-6, Math.hypot(dx, dy, dz));
+        p.ratio = Math.abs(dz) * inverseLengths[i]!;
       }
-      ctx.setTransform(pixels / 960, 0, 0, pixels / 960, 0, 0);
-      ctx.clearRect(0, 0, 960, 960);
+      ctx.resetTransform();
+      ctx.clearRect(0, 0, pixels, pixels);
       // Reuse local-space gradients and project each slice into canvas pixels.
       const roll = -0.42 + Math.sin(a * 0.74) * 0.22;
       const scale = pixels * 0.124;
@@ -189,13 +221,15 @@ export function Knot() {
     function restart() {
       cancelAnimationFrame(frame);
       last = 0;
-      if (canvas && compact !== small.matches) {
-        compact = small.matches;
-        pixels = compact ? 640 : 960;
-        canvas.width = canvas.height = pixels;
-      }
-      draw(performance.now());
+      if (visible && !document.hidden) draw(performance.now());
     }
+    function resize() {
+      if (sizeCanvas()) restart();
+    }
+    const sizeObserver =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(resize);
+    sizeObserver?.observe(canvas);
+    window.addEventListener("resize", resize);
     const observer =
       typeof IntersectionObserver === "undefined"
         ? null
@@ -205,7 +239,7 @@ export function Knot() {
           });
     refresh.current = restart;
     observer?.observe(canvas);
-    small.addEventListener?.("change", restart);
+
     document.addEventListener("visibilitychange", restart);
     const move = (e: PointerEvent) => {
       if (
@@ -226,12 +260,12 @@ export function Knot() {
     canvas.addEventListener("pointerleave", reset);
     canvas.addEventListener("pointercancel", reset);
     media.addEventListener?.("change", restart);
-    restart();
     return () => {
       cancelAnimationFrame(frame);
       refresh.current = () => {};
       observer?.disconnect();
-      small.removeEventListener?.("change", restart);
+      sizeObserver?.disconnect();
+      window.removeEventListener("resize", resize);
       canvas.removeEventListener("pointercancel", reset);
       document.removeEventListener("visibilitychange", restart);
       media.removeEventListener?.("change", restart);

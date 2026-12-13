@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./IntentLink";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { lazy, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Check,
@@ -18,7 +18,10 @@ import {
 import { portfolio } from "@/data/portfolio";
 import { apiRequest } from "@/lib/api";
 import { usePortfolioUI } from "./providers/PortfolioProviders";
-import { ProjectModal } from "./ProjectModal";
+import { DeferredPanel } from "./DeferredPanel";
+const ProjectModal = lazy(() =>
+  import("./ProjectModal").then((module) => ({ default: module.ProjectModal })),
+);
 
 const questions = [
   {
@@ -431,10 +434,12 @@ export function ReelShowcase() {
           </div>
         </div>
       </div>
-      <ProjectModal
-        project={open ? project : null}
-        onClose={() => setOpen(false)}
-      />
+      <DeferredPanel open={open} close={() => setOpen(false)}>
+        <ProjectModal
+          project={open ? project : null}
+          onClose={() => setOpen(false)}
+        />
+      </DeferredPanel>
     </section>
   );
 }

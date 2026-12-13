@@ -763,3 +763,21 @@ img {
   text-decoration-thickness:1.5px
 }
 .studio-link:hover {color:var(--ink)}
+
+.read-progress {transform:scaleX(0)}
+@keyframes read-progress {to{transform:scaleX(1)}}
+@supports (animation-timeline:scroll(root)) {
+  .read-progress {animation:read-progress linear both;animation-timeline:scroll(root)}
+}
+@media (prefers-reduced-motion:no-preference) {
+ html:not([data-reduce-motion=true]) .active-nav {animation:nav-in .2s ease-out}
+}
+@keyframes nav-in {from {opacity:.35;transform:scale(.94)}}
+.panel-notice {
+  position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  z-index:70;display:flex;align-items:center;gap:14px;max-width:min(90vw,32rem);
+  background:var(--text);color:var(--bg);padding:8px 18px;border-radius:var(--radius-panel);
+  font-size:.9rem;box-shadow:var(--shadow-md);animation:notice-in .16s .2s backwards;
+}
+.panel-notice button {min-height:44px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+@keyframes notice-in {from{opacity:0}}

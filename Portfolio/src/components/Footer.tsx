@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./IntentLink";
 import { ArrowUp, Keyboard, Palette, Sparkles } from "lucide-react";
 import { footerExploreNav, footerMoreNav } from "@/data/navigation";
 import { portfolio } from "@/data/portfolio";

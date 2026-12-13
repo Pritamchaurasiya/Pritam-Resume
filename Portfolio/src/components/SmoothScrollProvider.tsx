@@ -1,15 +1,13 @@
 "use client";
 
-import React, {
+import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
+  useMemo,
   useRef,
+  type ReactNode,
 } from "react";
-import Lenis from "lenis";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useMotionPreference } from "./motion/useMotionPreference";
 
 interface ScrollToOptions {
@@ -32,93 +30,47 @@ const SmoothScrollContext = createContext<SmoothScrollContextValue>({
   resumeScroll: () => {},
 });
 
-/**
- * Coordinates Lenis smooth scrolling with GSAP ScrollTrigger ticks without
- * setting overflow: hidden on html/body so sticky 2.5D stages keep working.
- */
-export function SmoothScrollProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const lenisRef = useRef<Lenis | null>(null);
-  const prefReduceMotion = useMotionPreference();
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    gsap.registerPlugin(ScrollTrigger);
-
-    if (prefReduceMotion || window.matchMedia?.("(pointer: coarse)").matches)
-      return;
-
-    const lenis = new Lenis({
-      lerp: 0.095,
-      smoothWheel: true,
-    });
-    lenisRef.current = lenis;
-
-    const handleLenisScroll = () => {
-      ScrollTrigger.update();
-    };
-    lenis.on("scroll", handleLenisScroll);
-
-    const onTick = (timeSeconds: number) => {
-      lenis.raf(timeSeconds * 1000);
-    };
-
-    gsap.ticker.add(onTick);
-    gsap.ticker.lagSmoothing(0);
-
-    return () => {
-      gsap.ticker.remove(onTick);
-      lenis.off("scroll", handleLenisScroll);
-      lenis.destroy();
-      lenisRef.current = null;
-    };
-  }, [prefReduceMotion]);
-
+export function SmoothScrollProvider({ children }: { children: ReactNode }) {
+  const reduced = useMotionPreference();
+  const locks = useRef(0);
+  const overflow = useRef("");
+  // Native wheel and touch scrolling need no permanent JavaScript frame loop.
   const scrollTo = useCallback(
     (target: string | number | HTMLElement, options?: ScrollToOptions) => {
-      const lenis = lenisRef.current;
-      if (lenis) {
-        lenis.scrollTo(target, {
-          offset: options?.offset ?? 0,
-          immediate: options?.immediate ?? false,
-        });
-        return;
-      }
-
-      const behavior =
-        prefReduceMotion || options?.immediate ? "instant" : "smooth";
+      const behavior = reduced || options?.immediate ? "instant" : "smooth";
       const el =
         typeof target === "string" ? document.querySelector(target) : target;
       if (typeof el === "number") {
         window.scrollTo({ top: el + (options?.offset ?? 0), behavior });
       } else if (el instanceof HTMLElement) {
-        if (options?.offset !== undefined) {
+        if (options?.offset === undefined) el.scrollIntoView({ behavior });
+        else
           window.scrollTo({
             top:
               window.scrollY + el.getBoundingClientRect().top + options.offset,
             behavior,
           });
-        } else el.scrollIntoView({ behavior });
       }
     },
-    [prefReduceMotion],
+    [reduced],
   );
-
+  // During a transition, a second dialog can open before the first finishes closing.
   const pauseScroll = useCallback(() => {
-    lenisRef.current?.stop();
+    if (locks.current++ === 0) {
+      overflow.current = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = "hidden";
+    }
   }, []);
-
   const resumeScroll = useCallback(() => {
-    lenisRef.current?.start();
+    if (locks.current > 0 && --locks.current === 0)
+      document.documentElement.style.overflow = overflow.current;
   }, []);
-
+  const value = useMemo(
+    () => ({ scrollTo, pauseScroll, resumeScroll }),
+    [scrollTo, pauseScroll, resumeScroll],
+  );
   return (
-    <SmoothScrollContext.Provider
-      value={{ scrollTo, pauseScroll, resumeScroll }}
-    >
+    <SmoothScrollContext.Provider value={value}>
       {children}
     </SmoothScrollContext.Provider>
   );

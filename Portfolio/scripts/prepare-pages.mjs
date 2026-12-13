@@ -31,6 +31,14 @@ await sharp("public/images/pritam-portrait.jpg")
   .webp()
   .toFile("out/images/avatar.webp");
 
+// The design studio is a thumbnail on phones. Preserve transparency at each density.
+await Promise.all([220, 380, 560].map((width) =>
+  sharp("public/images/studio-headphones.webp")
+    .resize(width)
+    .webp({ quality: 83 })
+    .toFile(`out/images/studio-headphones-${width}.webp`),
+));
+
 // Refresh the worker whenever its public offline snapshot changes.
 const { createHash } = await import("node:crypto");
 const { writeFile } = await import("node:fs/promises");

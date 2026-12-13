@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test.use({ baseURL: "http://localhost:3000", reducedMotion: "reduce" });
+test.use({ reducedMotion: "reduce" });
 
 test.describe("Accessibility", () => {
   test.beforeEach(async ({ page }) => {
@@ -9,7 +9,8 @@ test.describe("Accessibility", () => {
 
   test("skip to main content link is hidden until focused", async ({ page }) => {
     const skipLink = page.getByRole("link", { name: /Skip to main content/i });
-    await expect(skipLink).not.toBeVisible();
+    await expect(skipLink).not.toBeFocused();
+    expect((await skipLink.boundingBox())!.width).toBeLessThan(2);
 
     await page.keyboard.press("Tab");
     await expect(skipLink).toBeVisible();
@@ -57,10 +58,10 @@ test.describe("Accessibility", () => {
   test("command palette search filters items with keyboard", async ({ page }) => {
     await page.keyboard.press("Control+k");
 
-    const search = page.getByRole("textbox", { name: /Search commands/i });
+    const search = page.getByRole("combobox", { name: /Search commands/i });
     await expect(search).toBeFocused();
 
-    await search.type("resume");
+    await search.fill("resume");
     await expect(page.getByRole("option", { name: /Open Résumé/i })).toBeVisible();
     await expect(page.getByRole("option", { name: /Open Work/i })).not.toBeVisible();
 
@@ -78,10 +79,11 @@ test.describe("Accessibility", () => {
 
   test("Assistant language toggle switches EN/HI", async ({ page }) => {
     await page.keyboard.press("KeyN");
-    await expect(page.getByRole("button", { name: /EN → HI/i })).toBeVisible();
+    const language = page.getByRole("button",{name:/Switch guide language/i});
+    await expect(language).toHaveText("EN → HI");
 
-    await page.getByRole("button", { name: /EN → HI/i }).click();
-    await expect(page.getByRole("button", { name: /HI → EN/i })).toBeVisible();
+    await language.click();
+    await expect(language).toHaveText("HI → EN");
     await expect(page.getByPlaceholder(/Pritam ya LearningHub/i)).toBeVisible();
 
     await page.keyboard.press("Escape");
@@ -102,6 +104,9 @@ test.describe("Accessibility", () => {
     await expect(page.getByRole("banner")).toBeVisible();
     await expect(page.getByRole("main")).toBeVisible();
     await expect(page.getByRole("contentinfo")).toBeVisible();
-    await expect(page.getByRole("navigation", { name: /Primary/i })).toBeVisible();
+    const menu = page.getByRole("button", { name: "Open navigation menu" });
+    const mobile = await menu.isVisible();
+    if (mobile) await menu.click();
+    await expect(page.getByRole("navigation", { name: mobile ? "Mobile" : "Primary" })).toBeVisible();
   });
 });

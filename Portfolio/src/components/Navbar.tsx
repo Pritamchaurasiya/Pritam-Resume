@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./IntentLink";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
-import { motion } from "motion/react";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -64,9 +63,6 @@ export function Navbar() {
   useEffect(() => {
     if (!drawerOpen) return;
     pauseScroll();
-    const root = document.documentElement;
-    const overflow = root.style.overflow;
-    root.style.overflow = "hidden";
     const drawer = document.getElementById("mobile-nav-drawer");
     const controls = drawer?.querySelectorAll<HTMLElement>("button, a[href]");
     const first = controls?.[0];
@@ -92,7 +88,6 @@ export function Navbar() {
     window.addEventListener("keydown", onKeyDown);
     return () => {
       desktop.removeEventListener("change", closeOnDesktop);
-      root.style.overflow = overflow;
       resumeScroll();
       window.removeEventListener("keydown", onKeyDown);
     };
@@ -134,14 +129,7 @@ export function Navbar() {
                   }`}
                 >
                   {active && (
-                    <motion.span
-                      layoutId="nav-active-pill"
-                      transition={{
-                        type: "spring",
-                        stiffness: 380,
-                        damping: 32,
-                      }}
-                      className="absolute inset-0 rounded-full bg-[var(--accent-soft)]"
+                    <span aria-hidden="true" className="active-nav absolute inset-0 rounded-full bg-[var(--accent-soft)]"
                     />
                   )}
                   <span className="relative z-10">{item.label}</span>

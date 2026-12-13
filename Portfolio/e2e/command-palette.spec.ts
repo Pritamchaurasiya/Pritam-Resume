@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test.use({ baseURL: "http://localhost:3000", reducedMotion: "reduce" });
+test.use({ reducedMotion: "reduce" });
 
 test.describe("Command Palette", () => {
   test.beforeEach(async ({ page }) => {
@@ -13,15 +13,15 @@ test.describe("Command Palette", () => {
     const dialog = page.getByRole("dialog", { name: /Command palette/i });
     await expect(dialog).toBeVisible();
 
-    const search = page.getByRole("textbox", { name: /Search commands/i });
+    const search = page.getByRole("combobox", { name: /Search commands/i });
     await expect(search).toBeFocused();
   });
 
   test("typing filters commands and Enter navigates", async ({ page }) => {
     await page.keyboard.press("Control+k");
 
-    const search = page.getByRole("textbox", { name: /Search commands/i });
-    await search.type("work");
+    const search = page.getByRole("combobox", { name: /Search commands/i });
+    await search.fill("work");
 
     await expect(page.getByRole("option", { name: /Open Work/i })).toBeVisible();
     await expect(page.getByRole("option", { name: /Open Blog/i })).not.toBeVisible();
@@ -36,7 +36,7 @@ test.describe("Command Palette", () => {
   test("typing blog then Enter navigates to /blog/", async ({ page }) => {
     await page.keyboard.press("Control+k");
 
-    await page.getByRole("textbox", { name: /Search commands/i }).type("blog");
+    await page.getByRole("combobox", { name: /Search commands/i }).fill("blog");
     await expect(page.getByRole("option", { name: /Open Blog/i })).toBeVisible();
 
     await page.keyboard.press("Enter");
@@ -63,7 +63,7 @@ test.describe("Command Palette", () => {
   test("palette shows no matches when filtering returns nothing", async ({ page }) => {
     await page.keyboard.press("Control+k");
 
-    await page.getByRole("textbox", { name: /Search commands/i }).type("zzznothing");
+    await page.getByRole("combobox", { name: /Search commands/i }).fill("zzznothing");
     await expect(page.getByText(/No matching commands found./i)).toBeVisible();
   });
 });

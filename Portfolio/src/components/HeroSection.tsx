@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "./IntentLink";
 import { ArrowDownRight, ArrowUpRight, FileText } from "lucide-react";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 import { Knot } from "./Knot";

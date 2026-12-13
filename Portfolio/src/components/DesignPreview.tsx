@@ -104,15 +104,24 @@ export function DesignPreview({
           <span>Sound</span>
           <em>in colour.</em>
         </div>
-        <Image
-          src="/images/studio-headphones.webp"
-          width={750}
-          height={750}
-          alt=""
-          loading="lazy"
-          draggable={false}
-          className={styles.product}
-        />
+        <picture>
+          {process.env.NODE_ENV === "production" && (
+            <source
+              type="image/webp"
+              srcSet="/images/studio-headphones-220.webp 220w, /images/studio-headphones-380.webp 380w, /images/studio-headphones-560.webp 560w, /images/studio-headphones.webp 750w"
+              sizes="(max-width:800px) 42vw, (max-width:1150px) 26vw, 315px"
+            />
+          )}
+          <Image
+            src="/images/studio-headphones.webp"
+            width={750}
+            height={750}
+            alt=""
+            loading="lazy"
+            draggable={false}
+            className={styles.product}
+          />
+        </picture>
         <div className={styles.tag}>
           <i />
           Tangerine

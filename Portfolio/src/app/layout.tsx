@@ -6,10 +6,7 @@ import { PortfolioProviders } from "@/components/providers/PortfolioProviders";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { CommandPalette } from "@/components/CommandPalette";
-import { AIAssistantDrawer } from "@/components/AIAssistantDrawer";
-import { KeyboardShortcutsDialog } from "@/components/layout/KeyboardShortcutsDialog";
-import { ThemeStudioDialog } from "@/components/layout/ThemeStudioDialog";
+import { OptionalTools } from "@/components/layout/OptionalTools";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { PerformanceMonitor } from "@/lib/performance";
 
@@ -107,10 +104,7 @@ export default function RootLayout({
               <PageTransition>{children}</PageTransition>
             </main>
             <Footer />
-            <CommandPalette />
-            <AIAssistantDrawer />
-            <KeyboardShortcutsDialog />
-            <ThemeStudioDialog />
+            <OptionalTools />
           </SmoothScrollProvider>
         </PortfolioProviders>
       </body>

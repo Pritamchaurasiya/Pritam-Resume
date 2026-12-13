@@ -32,12 +32,8 @@ export default function HomePage() {
       <ReelShowcase />
       <StartProject />
 
-      {/* 4. Engineering Proof Strip */}
-      <MetricsStrip />
-
-
-      {/* 6. How a System Gets to Production */}
       <ApproachSection />
+      <MetricsStrip />
 
       {/* 7. Latest Blog & RSS Preview */}
       <section className="border-b border-[var(--border)] py-16 sm:py-20">
