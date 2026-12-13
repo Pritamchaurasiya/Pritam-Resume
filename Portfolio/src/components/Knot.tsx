@@ -1,10 +1,15 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { Pause, Play, Shuffle } from "lucide-react";
+import { Pause, Play, ArrowRight } from "lucide-react";
 import { usePortfolioUI } from "./providers/PortfolioProviders";
 
 // Project a trefoil curve and paint its cross sections from back to front.
+const pigments = [
+  ["#ffad87", "#ff6029", 11, "#951d0c", "#450900", "rgba(73,9,0,.56)"],
+  ["#b9e8ff", "#5c96ff", 222, "#2037a0", "#0c134d", "rgba(6,19,87,.6)"],
+  ["#ffd1ed", "#ff71bc", 327, "#991356", "#490932", "rgba(83,4,61,.55)"],
+] as const;
 const shapes = ["Trefoil", "Orbit", "Bloom"] as const;
 const curves = shapes.map((shape) =>
   Array.from({ length: 340 }, (_, i) => {
@@ -32,6 +37,9 @@ const curves = shapes.map((shape) =>
 );
 
 export function Knot() {
+  const start = useRef<{ x: number; y: number; id: number } | null>(null);
+  const cycle = (step = 1) =>
+    setShape((n) => (n + step + shapes.length) % shapes.length);
   const ref = useRef<HTMLCanvasElement>(null);
   const { preferences } = usePortfolioUI();
   const [paused, setPaused] = useState(false);
@@ -56,15 +64,20 @@ export function Knot() {
       pitch = 0,
       targetPitch = 0;
 
-    const palette = Array.from({ length: 32 }, (_, i) => {
-      const g = ctx.createLinearGradient(-0.42, -0.55, 0.42, 0.55);
-      g.addColorStop(0, "#ff9772");
-      g.addColorStop(0.22, "#ff5924");
-      g.addColorStop(0.52, "hsl(11 95% " + (38 + (i * 20) / 31) + "%)");
-      g.addColorStop(0.85, "#8c1406");
-      g.addColorStop(1, "#420900");
-      return g;
-    });
+    const palettes = pigments.map(([glint, bright, hue, shade, edge]) =>
+      Array.from({ length: 32 }, (_, i) => {
+        const g = ctx.createLinearGradient(-0.42, -0.55, 0.42, 0.55);
+        g.addColorStop(0, glint);
+        g.addColorStop(0.22, bright);
+        g.addColorStop(
+          0.52,
+          "hsl(" + hue + " 88% " + (38 + (i * 20) / 31) + "%)",
+        );
+        g.addColorStop(0.85, shade);
+        g.addColorStop(1, edge);
+        return g;
+      }),
+    );
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const small = matchMedia("(max-width: 640px)");
     let compact = small.matches;
@@ -136,7 +149,9 @@ export function Knot() {
           y,
           z,
           angle: Math.atan2(ny - y, nx - x),
-          ratio: Math.abs(nz - z) / Math.hypot(nx - x, ny - y, nz - z),
+          ratio:
+            Math.abs(nz - z) /
+            Math.max(1e-6, Math.hypot(nx - x, ny - y, nz - z)),
         };
       });
       ctx.setTransform(pixels / 960, 0, 0, pixels / 960, 0, 0);
@@ -147,7 +162,8 @@ export function Knot() {
       const u = scale * Math.cos(roll),
         v = scale * Math.sin(roll);
       ctx.lineWidth = 0.011;
-      ctx.strokeStyle = "rgba(73,9,0,.6)";
+      const palette = palettes[selected]!;
+      ctx.strokeStyle = pigments[selected]![5];
       for (const p of slices.sort((a, b) => a.z - b.z)) {
         ctx.setTransform(
           u,
@@ -224,38 +240,72 @@ export function Knot() {
   }, [paused, preferences.reduceMotion, shape]);
 
   return (
-    <figure className="knot" data-paused={paused}>
-      <div className="orbit-track" aria-hidden="true" />
-      <canvas
-        ref={ref}
-        width="960"
-        height="960"
-        aria-label={shapes[shape] + " sculpture"}
-        role="img"
-      />
-      <figcaption aria-live="polite">
-        <span key={shape}>
-          Fig. 0{shape + 1} &nbsp; / &nbsp; {shapes[shape]}
+    <figure className="knot" data-shape={shape} data-paused={paused}>
+      <div className="instrument">
+        <div className="orbit-track" aria-hidden="true" />
+        <canvas
+          ref={ref}
+          width="960"
+          height="960"
+          aria-label={shapes[shape] + " sculpture"}
+          role="img"
+          onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0) return;
+            start.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerCancel={() => {
+            start.current = null;
+          }}
+          onLostPointerCapture={() => {
+            start.current = null;
+          }}
+          onPointerUp={(e) => {
+            const origin = start.current;
+            if (!origin || origin.id !== e.pointerId) return;
+            start.current = null;
+            const dx = e.clientX - origin.x;
+            if (
+              Math.abs(dx) > 48 &&
+              Math.abs(dx) > 1.5 * Math.abs(e.clientY - origin.y)
+            )
+              cycle(dx < 0 ? 1 : -1);
+          }}
+        />
+      </div>
+      <figcaption>
+        <span className="shape-name" aria-live="polite" aria-atomic="true">
+          <span key={shape}>
+            0{shape + 1} / 03 &nbsp; {shapes[shape]}
+          </span>
         </span>
-      </figcaption>
-      <button
-        className="cycle"
-        type="button"
-        aria-label="Change sculpture"
-        title="Change sculpture"
-        onClick={() => setShape((shape + 1) % shapes.length)}
-      >
-        <Shuffle size={16} />
-      </button>
-      {!preferences.reduceMotion && (
         <button
+          className="cycle"
           type="button"
-          aria-label={paused ? "Play sculpture" : "Pause sculpture"}
-          onClick={() => setPaused(!paused)}
+          aria-label="Change sculpture"
+          title="Change sculpture"
+          onClick={() => cycle()}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+              e.preventDefault();
+              cycle(e.key === "ArrowLeft" ? -1 : 1);
+            }
+          }}
         >
-          {paused ? <Play size={15} /> : <Pause size={15} />}
+          Next shape <ArrowRight size={15} aria-hidden="true" />
         </button>
-      )}
+        {!preferences.reduceMotion && (
+          <button
+            type="button"
+            className="pause-art"
+            aria-label={paused ? "Play sculpture" : "Pause sculpture"}
+            title={paused ? "Play sculpture" : "Pause sculpture"}
+            onClick={() => setPaused(!paused)}
+          >
+            {paused ? <Play size={15} /> : <Pause size={15} />}
+          </button>
+        )}
+      </figcaption>
     </figure>
   );
 }

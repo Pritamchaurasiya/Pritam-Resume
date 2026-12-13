@@ -2,14 +2,34 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, FileText } from "lucide-react";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 import { Knot } from "./Knot";
+
+// The contour artwork scales with the stage without intercepting scroll or taps.
+const contours = Array.from(
+  { length: 24 },
+  (_, i) =>
+    `M-50 ${158 + i * 6} C270 ${45 + i * 12} 445 ${388 - i * 6} 820 ${203 + i * 3} S1230 ${28 + i * 11} 1490 ${74 + i * 8}`,
+);
 
 export function HeroSection() {
   const { scrollTo } = useSmoothScroll();
   return (
-    <section id="hero" className="studio">
+    <section id="hero" className="studio" aria-labelledby="studio-headline">
+      <svg
+        className="contours"
+        aria-hidden="true"
+        viewBox="0 0 1440 320"
+        preserveAspectRatio="none"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth=".85"
+      >
+        {contours.map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </svg>
       <div className="editorial-container">
         <div className="bio">
           <Link href="/about/" className="byline">
@@ -20,18 +40,21 @@ export function HeroSection() {
                   : "/images/pritam-portrait.jpg"
               }
               alt=""
-              width={46}
-              height={46}
+              width={48}
+              height={48}
               priority
             />
-            Pritam Chaurasiya · Student developer
+            <span>
+              Pritam Chaurasiya{" "}
+              <span className="role-name">Student web developer</span>
+            </span>
           </Link>
-          <h1>
-            I build tools
+          <h1 id="studio-headline">
+            I build sites
             <br />
-            for{" "}
+            &amp;{" "}
             <em>
-              learning.
+              study tools.
               <svg
                 aria-hidden="true"
                 viewBox="0 0 240 20"
@@ -50,8 +73,8 @@ export function HeroSection() {
             </em>
           </h1>
           <p>
-            I’m Pritam Chaurasiya, a student web developer building study tools,
-            browser games and Django APIs.
+            I design websites, build learning apps and browser games, and
+            write the Django APIs behind them.
           </p>
           <div className="actions">
             <button
@@ -61,12 +84,16 @@ export function HeroSection() {
                 scrollTo("#work");
               }}
             >
-              See the work <ArrowDownRight size={19} />
+              See the work <ArrowDownRight aria-hidden="true" size={18} />
             </button>
-            <Link href="/resume/">
-              Résumé <ArrowUpRight size={18} />
+            <Link href="/request/">
+              Get a quote <ArrowUpRight aria-hidden="true" size={18} />
             </Link>
           </div>
+          <Link className="cv-link" href="/resume/">
+            <FileText size={16} aria-hidden="true" />
+            Résumé <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
         </div>
         <Knot />
       </div>

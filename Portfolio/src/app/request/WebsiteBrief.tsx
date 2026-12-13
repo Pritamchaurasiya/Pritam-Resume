@@ -1,5 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { websiteTypes } from "@/data/websiteTypes";
 import Link from "next/link";
 import { ArrowRight, Check, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { getApiBaseUrl } from "@/lib/api";
@@ -42,22 +44,40 @@ const features = [
   "Domain & hosting",
   "Maintenance",
 ];
-const sites = [
-  "Business",
-  "Online store",
-  "Portfolio",
-  "Education",
-  "Booking",
-  "Blog",
-  "Landing page",
-  "Web app",
-  "Redesign",
-  "Other",
-];
-export function WebsiteBrief() {
+const sites = websiteTypes.map(([, name]) => name);
+const hindiLabels: Record<string, string> = {
+  ...Object.fromEntries(websiteTypes.map(([, name, hi]) => [name, hi])),
+  "Contact form": "संपर्क फ़ॉर्म",
+  "Online payments": "ऑनलाइन भुगतान",
+  "Shopping cart": "शॉपिंग कार्ट",
+  Bookings: "बुकिंग",
+  "User login": "यूज़र लॉगिन",
+  "Admin panel": "एडमिन पैनल",
+  "Hindi & English": "हिन्दी और अंग्रेज़ी",
+  "Search / SEO": "सर्च और SEO",
+  "Domain & hosting": "डोमेन और होस्टिंग",
+  Maintenance: "रखरखाव",
+  "Not sure": "अभी तय नहीं",
+  Ready: "तैयार है",
+  "Need guidance": "सलाह चाहिए",
+  "Partially ready": "कुछ तैयार है",
+  "Need everything": "सभी चीज़ें बनवानी हैं",
+  Phone: "फ़ोन",
+  Email: "ईमेल",
+};
+
+export function PresetBrief() {
+  const type = useSearchParams().get("type");
+  const preset = websiteTypes.find(([key]) => key === type)?.[1] ?? "";
+  return <WebsiteBrief preset={preset} />;
+}
+
+export function WebsiteBrief({ preset = "" }: { preset?: string }) {
   const [hi, language] = useState(false);
   const t = (en: string, hindi: string) => (hi ? hindi : en);
-  const [data, update] = useState(initial);
+  const localize = (value: string) =>
+    hi ? (hindiLabels[value] ?? value) : value;
+  const [data, update] = useState({ ...initial, site_type: preset });
   const [picked, pick] = useState<string[]>([]);
   const [step, setStep] = useState(0);
   const [error, report] = useState("");
@@ -98,7 +118,9 @@ export function WebsiteBrief() {
       {label}
       <select {...field(k)}>
         {items.map((s) => (
-          <option key={s}>{s}</option>
+          <option key={s} value={s}>
+            {localize(s)}
+          </option>
         ))}
       </select>
     </label>
@@ -113,13 +135,13 @@ export function WebsiteBrief() {
       data.name,
       data.business,
       data.email,
-      data.mobile + " · " + data.preferred_contact,
+      data.mobile + " · " + localize(data.preferred_contact),
     ],
     [
-      data.site_type,
-      t("Pages: ", "पेज: ") + data.pages,
-      picked.join(", "),
-      data.assets,
+      localize(data.site_type),
+      t("Pages: ", "पेज: ") + localize(data.pages),
+      picked.map(localize).join(", "),
+      localize(data.assets),
       data.reference_url,
       data.requirements,
     ],
@@ -222,7 +244,7 @@ export function WebsiteBrief() {
       <div className="editorial-container">
         <aside>
           <div className="brief-top">
-            <span>PRITAM / STUDIO</span>
+            <span>{t("PROJECT BRIEF", "वेबसाइट का विवरण")}</span>
             <button type="button" onClick={() => language(!hi)}>
               {hi ? "English" : "हिन्दी"}
             </button>
@@ -237,9 +259,19 @@ export function WebsiteBrief() {
               "आपके ग्राहक वेबसाइट पर क्या कर सकें? आपकी ज़रूरत देखकर मैं कीमत और समय बताऊँगा।",
             )}
           </p>
+          {data.site_type && !reference && (
+            <div className="chosen-type">
+              <Check size={15} aria-hidden="true" />
+              {localize(data.site_type)}
+            </div>
+          )}
           <ol>
             {labels.map((label, i) => (
-              <li key={i} aria-current={step === i ? "step" : undefined}>
+              <li
+                key={i}
+                aria-current={step === i ? "step" : undefined}
+                data-done={step > i}
+              >
                 <b>{step > i ? <Check size={16} /> : i + 1}</b>
                 {label}
               </li>
@@ -247,6 +279,23 @@ export function WebsiteBrief() {
           </ol>
         </aside>
         <section>
+          <div className="brief-step" aria-live="polite">
+            <span>
+              {step === 4
+                ? t("Complete", "पूरा हुआ")
+                : t(
+                    "Step " + (step + 1) + " of 4",
+                    "चरण " + (step + 1) + " / 4",
+                  )}
+            </span>
+            <div aria-hidden="true">
+              <i
+                style={{
+                  transform: "scaleX(" + Math.min(1, (step + 1) / 4) + ")",
+                }}
+              />
+            </div>
+          </div>
           <h2 ref={title} tabIndex={-1}>
             {
               [
@@ -273,7 +322,7 @@ export function WebsiteBrief() {
               </Link>
             </div>
           ) : (
-            <form onSubmit={submit}>
+            <form onSubmit={submit} data-stage={step}>
               <fieldset key={step} disabled={busy}>
                 {step === 0 && (
                   <>
@@ -343,7 +392,8 @@ export function WebsiteBrief() {
                             aria-pressed={s === data.site_type}
                             onClick={() => edit("site_type", s)}
                           >
-                            {s}
+                            <Check size={14} aria-hidden="true" />
+                            {localize(s)}
                           </button>
                         ))}
                       </div>
@@ -379,7 +429,8 @@ export function WebsiteBrief() {
                               );
                             }}
                           >
-                            {s}
+                            <Check size={14} aria-hidden="true" />
+                            {localize(s)}
                           </button>
                         ))}
                       </div>
@@ -399,6 +450,7 @@ export function WebsiteBrief() {
                       <textarea
                         required
                         rows={5}
+                        minLength={20}
                         maxLength={2500}
                         placeholder={t(
                           "Who is the site for? List pages, design ideas, languages, integrations and what visitors should do.",

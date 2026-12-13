@@ -2,9 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { motion } from "motion/react";
-import { Search, MessageSquare, Menu, Moon, Palette, Sun, Volume2, VolumeX, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  Search,
+  MessageSquare,
+  Menu,
+  Moon,
+  Palette,
+  Sun,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import { primaryNav } from "@/data/navigation";
 import { portfolio } from "@/data/portfolio";
 import { usePortfolioUI } from "@/components/providers/PortfolioProviders";
@@ -30,6 +42,11 @@ export function Navbar() {
   const pathname = usePathname() || "/";
   const [drawerOpenedPath, setDrawerOpenedPath] = useState<string | null>(null);
   const drawerOpen = drawerOpenedPath === pathname;
+  const trigger = useRef<HTMLButtonElement>(null);
+  const close = () => {
+    setDrawerOpenedPath(null);
+    trigger.current?.focus({ preventScroll: true });
+  };
 
   const {
     theme,
@@ -46,21 +63,27 @@ export function Navbar() {
   useEffect(() => {
     if (!drawerOpen) return;
     pauseScroll();
-    const opener = document.activeElement;
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = "hidden";
     const drawer = document.getElementById("mobile-nav-drawer");
     const controls = drawer?.querySelectorAll<HTMLElement>("button, a[href]");
     const first = controls?.[0];
     const last = controls?.[controls.length - 1];
     first?.focus();
     const desktop = window.matchMedia("(min-width: 64rem)");
-    const closeOnDesktop = () => { if (desktop.matches) setDrawerOpenedPath(null); };
+    const closeOnDesktop = () => {
+      if (desktop.matches) setDrawerOpenedPath(null);
+    };
     desktop.addEventListener("change", closeOnDesktop);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setDrawerOpenedPath(null);
-        if (opener instanceof HTMLElement) opener.focus();
+        close();
       }
-      if (event.key === "Tab" && document.activeElement === (event.shiftKey ? first : last)) {
+      if (
+        event.key === "Tab" &&
+        document.activeElement === (event.shiftKey ? first : last)
+      ) {
         event.preventDefault();
         (event.shiftKey ? last : first)?.focus();
       }
@@ -68,6 +91,7 @@ export function Navbar() {
     window.addEventListener("keydown", onKeyDown);
     return () => {
       desktop.removeEventListener("change", closeOnDesktop);
+      root.style.overflow = overflow;
       resumeScroll();
       window.removeEventListener("keydown", onKeyDown);
     };
@@ -75,7 +99,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
+      <header className="masthead no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
         <div className="editorial-container flex h-16 items-center justify-between gap-4">
           {/* Left: lowercase wordmark */}
           <Link
@@ -84,11 +108,16 @@ export function Navbar() {
             aria-label={`${portfolio.identity.fullName} — Home`}
             className="inline-flex items-baseline gap-1.5 text-lg font-semibold tracking-tight text-[var(--text)] transition hover:text-[var(--accent)]"
           >
-            <span className="brand">pritam<span>.</span></span>
+            <span className="brand">
+              pritam<span>.</span>
+            </span>
           </Link>
 
           {/* Center: Work, Approach, About, Contact */}
-          <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+          <nav
+            aria-label="Primary"
+            className="hidden items-center gap-1 lg:flex"
+          >
             {CORE_TOP_LINKS.map((item) => {
               const active = isActiveRoute(pathname, item.href);
               return (
@@ -106,7 +135,11 @@ export function Navbar() {
                   {active && (
                     <motion.span
                       layoutId="nav-active-pill"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 32,
+                      }}
                       className="absolute inset-0 rounded-full bg-[var(--accent-soft)]"
                     />
                   )}
@@ -117,7 +150,7 @@ export function Navbar() {
           </nav>
 
           {/* Right: ⌘K + Talk to Guide with live pulse dot + compact prefs */}
-          <div className="flex items-center gap-1.5">
+          <div className="nav-tools flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
@@ -125,7 +158,8 @@ export function Navbar() {
               title="Command palette (⌘K)"
               className="inline-flex h-9 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 font-mono text-xs text-[var(--text)] transition hover:border-[var(--accent)]"
             >
-              <Search className="sm:hidden" aria-hidden="true" size={16} /><span className="hidden sm:inline">⌘K</span>
+              <Search aria-hidden="true" size={16} />
+              <span className="hidden xl:inline">⌘K</span>
             </button>
 
             <button
@@ -135,8 +169,16 @@ export function Navbar() {
               title="Portfolio Guide (N)"
               className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 sm:px-3.5 text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
             >
-              <MessageSquare className="sm:hidden" aria-hidden="true" size={16} /><span className="relative hidden sm:flex h-2 w-2" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
+              <MessageSquare
+                className="sm:hidden"
+                aria-hidden="true"
+                size={16}
+              />
+              <span
+                className="relative hidden sm:flex h-2 w-2"
+                aria-hidden="true"
+              >
+                <span className="absolute inline-flex inset-[-3px] rounded-full bg-[var(--accent-soft)]" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
               </span>
               <span className="hidden sm:inline">Talk to Guide</span>
@@ -146,12 +188,19 @@ export function Navbar() {
               type="button"
               onClick={toggleSound}
               aria-pressed={soundEnabled}
-              aria-label={soundEnabled ? "Turn UI sound effects off" : "Turn UI sound effects on"}
+              aria-label={
+                soundEnabled
+                  ? "Turn UI sound effects off"
+                  : "Turn UI sound effects on"
+              }
               title={soundEnabled ? "Sound: ON" : "Sound: OFF"}
               className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] transition hover:text-[var(--text)]"
             >
               {soundEnabled ? (
-                <Volume2 className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                <Volume2
+                  className="h-4 w-4 text-[var(--accent)]"
+                  aria-hidden="true"
+                />
               ) : (
                 <VolumeX className="h-4 w-4" aria-hidden="true" />
               )}
@@ -176,12 +225,15 @@ export function Navbar() {
                   : "Switch to light warm paper theme"
               }
               title={theme === "editorial" ? "Dark mode (T)" : "Light mode (T)"}
-              className="hidden h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] transition hover:text-[var(--text)] sm:inline-flex"
+              className="mode-switch inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] transition hover:text-[var(--text)]"
             >
               {theme === "editorial" ? (
                 <Moon className="h-4 w-4" aria-hidden="true" />
               ) : (
-                <Sun className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                <Sun
+                  className="h-4 w-4 text-[var(--accent)]"
+                  aria-hidden="true"
+                />
               )}
             </button>
 
@@ -191,6 +243,7 @@ export function Navbar() {
                 playSound("open");
                 setDrawerOpenedPath(pathname);
               }}
+              ref={trigger}
               aria-expanded={drawerOpen}
               aria-controls="mobile-nav-drawer"
               aria-label="Open navigation menu"
@@ -205,19 +258,20 @@ export function Navbar() {
 
       {drawerOpen && (
         <div
-          className="no-print fixed inset-0 z-50 lg:hidden"
+          className="mobile-sheet no-print fixed inset-0 z-50 lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
         >
           <div
             className="fixed inset-0 bg-black/40 backdrop-blur-xs"
-            onClick={() => setDrawerOpenedPath(null)}
+            onClick={close}
             aria-hidden="true"
           />
           <div
-            id="mobile-nav-drawer" data-lenis-prevent=""
-            className="fixed inset-y-0 right-0 flex w-76 max-w-[85vw] flex-col justify-between overflow-y-auto overscroll-contain border-l border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl"
+            id="mobile-nav-drawer"
+            data-lenis-prevent=""
+            className="fixed inset-y-0 right-0 flex w-[380px] max-w-[94vw] flex-col overflow-y-auto overscroll-contain border-l border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl"
           >
             <div>
               <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
@@ -227,7 +281,7 @@ export function Navbar() {
                 <button
                   type="button"
                   autoFocus
-                  onClick={() => setDrawerOpenedPath(null)}
+                  onClick={close}
                   aria-label="Close navigation menu"
                   className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text)]"
                 >
@@ -235,85 +289,97 @@ export function Navbar() {
                 </button>
               </div>
 
-              <nav aria-label="Mobile" className="mt-5 flex flex-col gap-1.5">
-                {primaryNav.map((item) => {
-                  const active = isActiveRoute(pathname, item.href);
+              <nav aria-label="Mobile" className="menu-list">
+                <Link href="/request/" className="menu-quote" onClick={close}>
+                  Request a website <ArrowUpRight size={19} />
+                </Link>
+                {[
+                  "/work/",
+                  "/resume/",
+                  "/about/",
+                  "/blog/",
+                  "/approach/",
+                  "/contact/",
+                ].map((href) => {
+                  const item = primaryNav.find((link) => link.href === href)!;
                   return (
                     <Link
-                      key={item.href}
-                      href={item.href}
+                      key={href}
+                      href={href}
+                      aria-current={
+                        isActiveRoute(pathname, href) ? "page" : undefined
+                      }
                       onClick={() => {
                         playSound("tick");
-                        setDrawerOpenedPath(null);
+                        close();
                       }}
-                      className={`flex items-center justify-between rounded-xl px-4 py-3 text-base transition ${
-                        active
-                          ? "bg-[var(--accent-soft)] font-semibold text-[var(--text)]"
-                          : "text-[var(--text)] hover:bg-[var(--bg)]"
-                      }`}
                     >
-                      <span>{item.label}</span>
-                      <span className="font-mono text-xs text-[var(--text-secondary)]">
-                        {item.href}
-                      </span>
+                      {item.label}
+                      <ArrowRight size={16} aria-hidden="true" />
                     </Link>
                   );
                 })}
-                <Link
-                  href="/games/"
-                  onClick={() => {
-                    playSound("tick");
-                    setDrawerOpenedPath(null);
-                  }}
-                  className="flex items-center justify-between rounded-xl px-4 py-3 text-base text-[var(--text)] hover:bg-[var(--bg)]"
-                >
-                  <span>Games Arcade</span>
-                  <span className="font-mono text-xs text-[var(--text-secondary)]">/games/</span>
-                </Link>
+                <div className="menu-extra">
+                  {[
+                    "/letter/",
+                    "/now/",
+                    "/notes/",
+                    "/playground/",
+                    "/uses/",
+                    "/games/",
+                  ].map((href) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      onClick={close}
+                      aria-current={
+                        isActiveRoute(pathname, href) ? "page" : undefined
+                      }
+                    >
+                      {primaryNav.find((link) => link.href === href)?.label ??
+                        "Games Arcade"}
+                    </Link>
+                  ))}
+                </div>
               </nav>
             </div>
-
-            <div className="space-y-2 border-t border-[var(--border)] pt-4">
+            <div className="menu-tools">
               <button
                 type="button"
                 onClick={() => {
-                  setDrawerOpenedPath(null);
+                  close();
                   setAssistantOpen(true);
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white"
               >
-                <span className="h-2 w-2 rounded-full bg-white" aria-hidden="true" />
-                <span>Talk to Guide</span>
+                <MessageSquare size={16} aria-hidden="true" /> Talk to Guide
               </button>
-
               <button
                 type="button"
                 onClick={() => {
-                  setDrawerOpenedPath(null);
+                  close();
                   setThemeStudioOpen(true);
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-xs font-medium text-[var(--text)]"
               >
-                <Palette className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                <span>Theme Studio</span>
+                <Palette size={16} aria-hidden="true" /> Theme Studio
               </button>
-
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-xs font-medium text-[var(--text)]"
-              >
+              <button type="button" onClick={toggleTheme}>
                 {theme === "editorial" ? (
                   <>
-                    <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Switch to Dark Mode</span>
+                    <Moon size={16} /> Dark mode
                   </>
                 ) : (
                   <>
-                    <Sun className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                    <span>Switch to Warm Paper</span>
+                    <Sun size={16} /> Light mode
                   </>
                 )}
+              </button>
+              <button
+                type="button"
+                aria-pressed={soundEnabled}
+                onClick={toggleSound}
+              >
+                {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}{" "}
+                Sound {soundEnabled ? "on" : "off"}
               </button>
             </div>
           </div>

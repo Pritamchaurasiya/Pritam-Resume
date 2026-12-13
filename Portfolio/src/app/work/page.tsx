@@ -1,3 +1,4 @@
+import { StartProject } from "@/components/StartProject";
 import { pageMetadata } from "@/lib/pageMetadata";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -90,6 +91,7 @@ export default function WorkPage() {
           </section>
         </Reveal>
       </div>
+      <StartProject />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/pageMetadata";
+import { StartProject } from "@/components/StartProject";
 import { RequestLink } from "@/components/RequestLink";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
@@ -29,6 +30,7 @@ export default function HomePage() {
       <HeroSection />
 
       <ReelShowcase />
+      <StartProject />
 
       {/* 4. Engineering Proof Strip */}
       <MetricsStrip />

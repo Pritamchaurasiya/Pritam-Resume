@@ -25,7 +25,7 @@ export function Footer() {
                 {portfolio.contact.headline}
               </h2>
               <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                Open to internships, real product collaborations, and thoughtful engineering conversations.
+                For a website quote, share your{" "}<Link className="font-semibold underline underline-offset-4" href="/request/">project brief</Link>. For internships or collaborations, send me an email.
               </p>
             </div>
 
@@ -61,7 +61,7 @@ export function Footer() {
               {portfolio.identity.fullName} — {portfolio.identity.positioning}. Exploring web engineering and practical software products.
             </p>
             <p className="font-mono text-xs text-[var(--text-secondary)]">
-              Portfolio Guide uses grounded local knowledge (EN &amp; Hinglish) — no fake LLM keys.
+              Ask the Guide about Pritam’s projects in English or Hinglish.
             </p>
             <InstallApp />
           </div>
@@ -102,7 +102,7 @@ export function Footer() {
                   href="/feed.xml"
                   className="text-[var(--text-secondary)] transition hover:text-[var(--accent)]"
                 >
-                  RSS Feed (/feed.xml)
+                  RSS feed
                 </a>
               </li>
             </ul>
