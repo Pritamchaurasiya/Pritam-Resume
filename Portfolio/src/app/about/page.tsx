@@ -1,20 +1,17 @@
-import type { Metadata } from "next";
+import { generateOrganizationSchema } from "@/lib/seo";
+import { pageMetadata } from "@/lib/pageMetadata";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 import { SkillsVisualization } from "@/components/skills/SkillsVisualization";
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "About Pritam Chaurasiya — student developer exploring web technologies, software engineering, and practical product development.",
-  alternates: { canonical: "/about/" },
-};
+export const metadata = pageMetadata("/about/", "About", "About Pritam Chaurasiya — student developer exploring web technologies, software engineering, and practical product development.");
 
 export default function AboutPage() {
   return (
     <div className="py-12 sm:py-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(generateOrganizationSchema(portfolio))}} />
       <div className="editorial-container space-y-14">
         <header className="grid items-center gap-8 border-b border-[var(--border)] pb-10 lg:grid-cols-[1.2fr_0.8fr]">
           <div>

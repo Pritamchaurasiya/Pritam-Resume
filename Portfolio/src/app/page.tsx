@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/pageMetadata";
 import { RequestLink } from "@/components/RequestLink";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
@@ -14,6 +15,8 @@ import { Timeline, defaultTimelineEvents } from "@/components/timeline/Timeline"
 import { NewsletterSubscribe } from "@/components/newsletter/NewsletterSubscribe";
 import { getAllPosts } from "@/lib/blog";
 
+
+export const metadata = pageMetadata("/", "Pritam Chaurasiya | Web Developer & Student Portfolio", "Explore Pritam Chaurasiya’s web development projects, LearningHub, Django APIs and interactive demos. Download a résumé or request a website quote.");
 
 export default function HomePage() {
   const visibleTestimonials = getVisibleTestimonials();

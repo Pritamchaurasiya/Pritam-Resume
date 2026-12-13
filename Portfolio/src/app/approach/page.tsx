@@ -1,14 +1,10 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/pageMetadata";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 import { WorkflowLifecycle } from "@/components/approach/WorkflowLifecycle";
 
-export const metadata: Metadata = {
-  title: "Approach",
-  description: "How Pritam Chaurasiya takes an idea from discovery and architecture to testing, security review, deployment, and iteration.",
-  alternates: { canonical: "/approach/" },
-};
+export const metadata = pageMetadata("/approach/", "Approach", "How Pritam Chaurasiya takes an idea from discovery and architecture to testing, security review, deployment, and iteration.");
 
 export default function ApproachPage() {
   return (

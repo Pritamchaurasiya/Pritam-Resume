@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/pageMetadata";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { portfolio, getFeaturedProject } from "@/data/portfolio";
@@ -6,12 +6,7 @@ import { FeaturedCaseStudy } from "@/components/work/FeaturedCaseStudy";
 import { WorkCatalog } from "@/components/WorkCatalog";
 import { Reveal } from "@/components/motion/Reveal";
 
-export const metadata: Metadata = {
-  title: "Work",
-  description:
-    "Interactive case studies, system topology, and documented repositories by Pritam Chaurasiya, led by LearningHub.",
-  alternates: { canonical: "/work/" },
-};
+export const metadata = pageMetadata("/work/", "Web Development Projects", "Explore LearningHub, Django APIs, browser games and the design of this Next.js portfolio. View demos, project architecture and source code.");
 
 export default function WorkPage() {
   const featured = getFeaturedProject();

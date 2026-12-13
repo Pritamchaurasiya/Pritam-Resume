@@ -102,11 +102,11 @@ export function ThemeStudioPanel() {
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Presets */}
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 sm:p-5">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2 sm:p-5">
           <h3 className="text-sm font-semibold text-[var(--text)]">One-Click Presets</h3>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {THEME_PRESETS.map((preset) => {
               const selected = preferences.presetId === preset.id;
               return (
@@ -145,7 +145,7 @@ export function ThemeStudioPanel() {
         </div>
 
         {/* Live Desktop & Mobile Preview */}
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 sm:p-5">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2 sm:p-5">
           <h3 className="text-sm font-semibold text-[var(--text)]">Live Preview</h3>
           <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-stretch">
             <div
@@ -211,8 +211,8 @@ export function ThemeStudioPanel() {
       </div>
 
       {/* Controls Grid */}
-      <div className="grid gap-5 md:grid-cols-2">
-        <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 sm:p-5">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2 sm:p-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Accent Color
@@ -315,7 +315,7 @@ export function ThemeStudioPanel() {
           </div>
         </div>
 
-        <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 sm:p-5">
+        <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2 sm:p-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Text Scale

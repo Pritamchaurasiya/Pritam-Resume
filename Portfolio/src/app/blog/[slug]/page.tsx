@@ -37,28 +37,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.metadata.title,
     description: post.metadata.description,
+    alternates: { canonical: `/blog/${slug}/` },
     openGraph: {
+      url: `/blog/${slug}/`,
       title: post.metadata.title,
       description: post.metadata.description,
       type: "article",
       publishedTime: post.metadata.date,
       authors: [portfolio.identity.fullName],
-      images: post.metadata.coverImage
-        ? [
-            {
-              url: post.metadata.coverImage,
-              width: 1200,
-              height: 630,
-              alt: post.metadata.title,
-            },
-          ]
-        : [],
+      images: ["/images/share.png"],
     },
     twitter: {
       card: "summary_large_image",
       title: post.metadata.title,
       description: post.metadata.description,
-      images: post.metadata.coverImage ? [post.metadata.coverImage] : [],
+      images: ["/images/share.png"],
     },
   };
 }
@@ -78,7 +71,7 @@ export default async function BlogPostPage({ params }: Props) {
     description: post.metadata.description,
     author: portfolio.identity.fullName,
     datePublished: post.metadata.date,
-    image: post.metadata.coverImage,
+    image: portfolio.siteUrl + "/images/share.png",
     url: `${portfolio.siteUrl}/blog/${slug}/`,
   });
 

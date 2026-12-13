@@ -1,14 +1,9 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/pageMetadata";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ArcadeHub } from "@/components/games/ArcadeHub";
 
-export const metadata: Metadata = {
-  title: "Games Arcade",
-  description:
-    "Interactive coding arcade with Pi Rush, Reaction Timer, Memory Match, and Orbit Dodge.",
-  alternates: { canonical: "/games/" },
-};
+export const metadata = pageMetadata("/games/", "Games Arcade", "Interactive coding arcade with Pi Rush, Reaction Timer, Memory Match, and Orbit Dodge.");
 
 export default function GamesPage() {
   return (

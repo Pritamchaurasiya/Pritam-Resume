@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { portfolio } from "@/data/portfolio";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 import { Knot } from "./Knot";
 
@@ -14,11 +13,11 @@ export function HeroSection() {
       <div className="editorial-container">
         <div className="bio">
           <Link href="/about/" className="byline">
-            <Image src={portfolio.identity.portraitSrc} alt="" width={46} height={46} priority />
+            <Image src={process.env.NODE_ENV==="production"?"/images/avatar.webp":"/images/pritam-portrait.jpg"} alt="" width={46} height={46} priority />
             Pritam Chaurasiya · Student developer
           </Link>
           <h1>I build tools<br/>for <em>learning.</em></h1>
-          <p>I’m Pritam. I build study tools, browser games and the APIs that connect them.</p>
+          <p>I’m Pritam Chaurasiya, a student web developer building study tools, browser games and Django APIs.</p>
           <div className="actions">
             <button onClick={() => {
               if (location.hash !== "#work") history.pushState(null, "", "#work");

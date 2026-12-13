@@ -1,14 +1,10 @@
+import { pageMetadata } from "@/lib/pageMetadata";
 import { BookOpen, Rss } from "lucide-react";
 import { getAllPosts } from "@/lib/blog";
 import { Reveal } from "@/components/motion/Reveal";
 import { BlogFilterGrid } from "@/components/blog/BlogFilterGrid";
-import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Blog & Articles",
-  description:
-    "Thoughts on software development, web technologies, and lessons learned from building real projects.",
-};
+export const metadata = pageMetadata("/blog/", "Blog & Articles", "Thoughts on software development, web technologies, and lessons learned from building real projects.");
 
 export default function BlogPage() {
   const posts = getAllPosts();

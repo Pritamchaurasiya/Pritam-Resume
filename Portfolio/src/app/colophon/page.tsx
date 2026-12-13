@@ -1,12 +1,8 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/pageMetadata";
 import { portfolio } from "@/data/portfolio";
 import { DeveloperTerminal } from "@/components/colophon/DeveloperTerminal";
 
-export const metadata: Metadata = {
-  title: "Colophon",
-  description: "How Pritam Chaurasiya's editorial portfolio was designed, structured, and built.",
-  alternates: { canonical: "/colophon/" },
-};
+export const metadata = pageMetadata("/colophon/", "Colophon", "How Pritam Chaurasiya's editorial portfolio was designed, structured, and built.");
 
 export default function ColophonPage() {
   return (

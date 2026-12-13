@@ -35,7 +35,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
-  viewportFit: "cover",
+  viewportFit: "auto",
 };
 
 export const metadata: Metadata = {
@@ -44,36 +44,11 @@ export const metadata: Metadata = {
     default: `${portfolio.identity.fullName} — ${portfolio.identity.positioning}`,
     template: `%s | ${portfolio.identity.fullName}`,
   },
-  description: portfolio.identity.aboutSupporting,
-  manifest: "/manifest.json",
-  alternates: {
-    canonical: portfolio.siteUrl,
-    types: {
-      "application/rss+xml": "/feed.xml",
-    },
-  },
-  openGraph: {
-    type: "website",
-    url: "/",
-    title: `${portfolio.identity.fullName} — ${portfolio.identity.positioning}`,
-    description: portfolio.identity.aboutSupporting,
-    siteName: `${portfolio.identity.fullName} Portfolio`,
-    locale: "en_US",
-    images: [
-      {
-        url: "/images/og-cover.svg",
-        width: 1200,
-        height: 630,
-        alt: `${portfolio.identity.fullName} editorial developer portfolio`,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${portfolio.identity.fullName} — ${portfolio.identity.positioning}`,
-    description: portfolio.identity.aboutSupporting,
-    images: ["/images/og-cover.svg"],
-  },
+  applicationName: "Pritam Portfolio",
+  authors: [{ name: portfolio.identity.fullName, url: portfolio.siteUrl }],
+  icons: { apple: [{ url: "/app-180.png", sizes: "180x180" }] },
+  manifest: "/app.webmanifest",
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -89,6 +64,8 @@ const structuredData = {
       name: portfolio.identity.fullName,
       url: portfolio.siteUrl,
       email: `mailto:${portfolio.contact.email}`,
+      image: portfolio.siteUrl + portfolio.identity.portraitSrc,
+      jobTitle: "Student Web Developer",
       sameAs: [portfolio.contact.githubUrl, portfolio.contact.linkedinUrl],
       description: portfolio.identity.aboutSupporting,
     },
@@ -109,14 +86,6 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${plusJakartaSans.variable} ${jetbrainsMono.variable}`}>
       <head>
-        {/* DNS Prefetch & Preconnect for Google Fonts */}
-        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        
-        {/* Preload critical images */}
-        <link rel="preload" href="/images/pritam-portrait.jpg" as="image" fetchPriority="high" />
-        
         {/* Structured Data */}
         <script
           type="application/ld+json"

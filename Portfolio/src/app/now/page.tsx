@@ -1,14 +1,9 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/pageMetadata";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 
-export const metadata: Metadata = {
-  title: "Now",
-  description:
-    "What Pritam Chaurasiya is currently focused on, building, and learning — without fabricated milestones.",
-  alternates: { canonical: "/now/" },
-};
+export const metadata = pageMetadata("/now/", "Current Projects", "What Pritam Chaurasiya is building and studying right now.");
 
 export default function NowPage() {
   return (

@@ -44,9 +44,9 @@ function PomodoroTimerCard() {
   };
 
   return (
-    <article className="editorial-card flex flex-col justify-between p-6">
+    <article className="editorial-card flex flex-col justify-between p-4 sm:p-6">
       <div>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
             <h2 className="text-lg font-semibold text-[var(--text)]">Pomodoro Timer</h2>
@@ -179,7 +179,7 @@ function UnitConverterCard() {
   const result = formatConversion(kind, rawValue);
 
   return (
-    <article className="editorial-card flex flex-col justify-between p-6">
+    <article className="editorial-card flex flex-col justify-between p-4 sm:p-6">
       <div className="space-y-4">
         <div>
           <div className="flex items-center gap-2">
@@ -253,7 +253,7 @@ function ContrastCheckerCard() {
   const aaaPass = ratio >= 7;
 
   return (
-    <article className="editorial-card flex flex-col justify-between p-6">
+    <article className="editorial-card flex flex-col justify-between p-4 sm:p-6">
       <div className="space-y-4">
         <div>
           <div className="flex items-center gap-2">
@@ -265,7 +265,7 @@ function ContrastCheckerCard() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid sm:grid-cols-2 gap-3">
           <div>
             <label
               htmlFor="wcag-fg"
@@ -374,7 +374,7 @@ function JsonFormatterCard() {
   };
 
   return (
-    <article className="editorial-card flex flex-col justify-between p-6">
+    <article className="editorial-card flex flex-col justify-between p-4 sm:p-6">
       <div className="space-y-3">
         <div>
           <div className="flex items-center gap-2">
@@ -460,7 +460,7 @@ function JsonFormatterCard() {
 
 export function PlaygroundTools() {
   return (
-    <section aria-label="Browser micro tools" className="grid gap-5 md:grid-cols-2">
+    <section aria-label="Browser micro tools" className="grid grid-cols-1 gap-5 md:grid-cols-2">
       <PomodoroTimerCard />
       <UnitConverterCard />
       <ContrastCheckerCard />

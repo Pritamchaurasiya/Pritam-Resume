@@ -1,15 +1,10 @@
+import { pageMetadata } from "@/lib/pageMetadata";
 import { RequestLink } from "@/components/RequestLink";
-import type { Metadata } from "next";
 import { portfolio } from "@/data/portfolio";
 import { ResumeActions } from "@/components/resume/ResumeActions";
 import { ResumeInteractiveExperience } from "@/components/resume/ResumeInteractiveExperience";
 
-export const metadata: Metadata = {
-  title: "Résumé",
-  description:
-    "Interactive web résumé and printable A4 CV for Pritam Chaurasiya — Student Developer.",
-  alternates: { canonical: "/resume/" },
-};
+export const metadata = pageMetadata("/resume/", "Web Developer Résumé", "Read Pritam Chaurasiya’s developer résumé, review skills and projects, download the PDF or request a website quote.");
 
 export default function ResumePage() {
   return (

@@ -46,10 +46,10 @@ export function Reveal({
 
   const initialProps =
     variant === "fade"
-      ? { opacity: 0.01 }
+      ? { opacity: 0.84 }
       : variant === "scale"
-        ? { opacity: 0.01, scale: 0.97, y: 12 }
-        : { opacity: 0.01, y: 20 };
+        ? { opacity: 0.84, scale: 0.97, y: 12 }
+        : { opacity: 0.84, y: 14 };
 
   return (
     <motion.div
@@ -121,7 +121,7 @@ export function RevealItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0.01, y: 18 },
+        hidden: { opacity: 0.84, y: 18 },
         visible: {
           opacity: 1,
           y: 0,

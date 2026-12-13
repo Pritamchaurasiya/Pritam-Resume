@@ -39,7 +39,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     const osReducedMotion =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (osReducedMotion || prefReduceMotion) {
+    if (osReducedMotion || prefReduceMotion || window.matchMedia?.("(pointer: coarse)").matches) {
       return () => {
         ScrollTrigger.getAll().forEach((st) => st.refresh());
       };
@@ -87,10 +87,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       } else if (typeof target === "string") {
         const el = document.querySelector(target);
         if (el instanceof HTMLElement) {
-          el.scrollIntoView({ behavior: prefReduceMotion ? "auto" : "smooth" });
+          el.scrollIntoView({ behavior: prefReduceMotion || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
         }
       } else {
-        target.scrollIntoView({ behavior: prefReduceMotion ? "auto" : "smooth" });
+        target.scrollIntoView({ behavior: prefReduceMotion || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
       }
     },
     [prefReduceMotion],

@@ -1,15 +1,10 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/pageMetadata";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 
-export const metadata: Metadata = {
-  title: "Letter",
-  description:
-    "A plain-spoken letter from Pritam Chaurasiya — who I am, what I am learning, and what I care about building next.",
-  alternates: { canonical: "/letter/" },
-};
+export const metadata = pageMetadata("/letter/", "Letter", "A plain-spoken letter from Pritam Chaurasiya — who I am, what I am learning, and what I care about building next.");
 
 export default function LetterPage() {
   const { letter, identity } = portfolio;

@@ -1,16 +1,11 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/pageMetadata";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PlaygroundTools } from "@/components/playground/PlaygroundTools";
 import { DeveloperTerminal } from "@/components/colophon/DeveloperTerminal";
 import { ThemeStudioPanel } from "@/components/layout/ThemeStudioPanel";
 
-export const metadata: Metadata = {
-  title: "Playground",
-  description:
-    "Client-side developer utilities (Pomodoro timer, unit converter, WCAG contrast checker, JSON formatter), interactive terminal CLI, and live Theme Studio.",
-  alternates: { canonical: "/playground/" },
-};
+export const metadata = pageMetadata("/playground/", "Playground", "Client-side developer utilities (Pomodoro timer, unit converter, WCAG contrast checker, JSON formatter), interactive terminal CLI, and live Theme Studio.");
 
 export default function PlaygroundPage() {
   return (
@@ -60,7 +55,7 @@ export default function PlaygroundPage() {
               Changes apply live across all pages and persist locally in your browser.
             </p>
           </div>
-          <div className="editorial-card p-6 sm:p-8">
+          <div className="editorial-card p-3 sm:p-8">
             <ThemeStudioPanel />
           </div>
         </section>

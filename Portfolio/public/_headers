@@ -22,9 +22,9 @@
 /intro/*
   Cache-Control: public, max-age=2592000, must-revalidate
 
-# Manifest and icons - Cache for 1 week
-/manifest.json
-  Cache-Control: public, max-age=604800, must-revalidate
+# Revalidate app metadata
+/app.webmanifest
+  Cache-Control: no-cache
 
 /icon.svg
   Cache-Control: public, max-age=604800, must-revalidate
@@ -36,3 +36,7 @@
 # HTML pages - Short cache with revalidation
 /*.html
   Cache-Control: no-cache
+
+/sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /

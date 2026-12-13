@@ -1,15 +1,10 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/pageMetadata";
 import Link from "next/link";
 import { ArrowRight, Rss } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 import { NotesAccordion } from "@/components/notes/NotesAccordion";
 
-export const metadata: Metadata = {
-  title: "Notes",
-  description:
-    "Concise engineering and learning notes from Pritam Chaurasiya in his own words, paired with full MDX blog essays.",
-  alternates: { canonical: "/notes/" },
-};
+export const metadata = pageMetadata("/notes/", "Notes", "Concise engineering and learning notes from Pritam Chaurasiya in his own words, paired with full MDX blog essays.");
 
 export default function NotesPage() {
   return (

@@ -1,15 +1,11 @@
+import { pageMetadata } from "@/lib/pageMetadata";
 import { RequestLink } from "@/components/RequestLink";
-import type { Metadata } from "next";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { ContactFAQ } from "@/components/contact/ContactFAQ";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Contact Pritam Chaurasiya via email, GitHub, or LinkedIn.",
-  alternates: { canonical: "/contact/" },
-};
+export const metadata = pageMetadata("/contact/", "Contact & Web Development Enquiries", "Contact Pritam Chaurasiya about a new website, a redesign or a collaboration. Send a project brief or reach out by email.");
 
 export default function ContactPage() {
   return (

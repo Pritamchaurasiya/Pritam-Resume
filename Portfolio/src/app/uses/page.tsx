@@ -1,14 +1,9 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/pageMetadata";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 
-export const metadata: Metadata = {
-  title: "Uses",
-  description:
-    "The real editor, version control, web frameworks, and testing tools Pritam Chaurasiya uses — with zero fabricated hardware.",
-  alternates: { canonical: "/uses/" },
-};
+export const metadata = pageMetadata("/uses/", "Uses", "The real editor, version control, web frameworks, and testing tools Pritam Chaurasiya uses — with zero fabricated hardware.");
 
 export default function UsesPage() {
   return (

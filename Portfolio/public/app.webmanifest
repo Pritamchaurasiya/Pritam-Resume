@@ -1,0 +1,51 @@
+{
+  "name": "Pritam Chaurasiya - Developer Portfolio",
+  "short_name": "pritam.",
+  "description": "Student Developer \u00b7 Web & Software Projects",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#faf9f6",
+  "icons": [
+    {
+      "src": "/app-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/app-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/maskable.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "portfolio",
+    "developer",
+    "education"
+  ],
+  "shortcuts": [
+    {
+      "name": "Developer r\u00e9sum\u00e9",
+      "url": "/resume/"
+    },
+    {
+      "name": "Website quote",
+      "url": "/request/"
+    },
+    {
+      "name": "Projects",
+      "url": "/work/"
+    }
+  ],
+  "id": "/",
+  "scope": "/",
+  "lang": "en"
+}

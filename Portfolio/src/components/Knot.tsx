@@ -43,6 +43,9 @@ export function Knot() {
     if (!canvas || !ctx) return;
     const curve = curves[shape]!;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const compact = matchMedia("(max-width: 640px)").matches;
+    const pixels = compact ? 640 : 960;
+    canvas.width = canvas.height = pixels;
     let frame = 0,
       last = 0,
       visible = false,
@@ -51,9 +54,9 @@ export function Knot() {
     function draw(time: number) {
       if (!ctx) return;
       const moving =
-        !paused && !preferences.reduceMotion && !media.matches && visible;
+        !paused && !preferences.reduceMotion && !media.matches && visible && !document.hidden;
       if (moving) frame = requestAnimationFrame(draw);
-      if (moving && time - last < 33) return;
+      if (moving && time - last < (compact ? 40 : 32)) return;
       if (moving) phase.current += Math.min(time - last, 50) * 0.00032;
       last = time;
       tilt += (target - tilt) * 0.12;
@@ -74,7 +77,7 @@ export function Knot() {
           ratio: Math.abs(nz - z) / Math.hypot(nx - x, ny - y, nz - z),
         };
       });
-      ctx.resetTransform();
+      ctx.setTransform(pixels/960, 0, 0, pixels/960, 0, 0);
       ctx.clearRect(0, 0, 960, 960);
       ctx.translate(480, 508);
       ctx.scale(127, 127);
@@ -113,11 +116,12 @@ export function Knot() {
       cancelAnimationFrame(frame);
       draw(performance.now());
     }
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
       visible = !!entry?.isIntersecting;
       restart();
     });
-    observer.observe(canvas);
+    observer?.observe(canvas);
+    document.addEventListener("visibilitychange",restart);
     const move = (e: PointerEvent) => {
       target = (e.offsetX / canvas.clientWidth - 0.5) * 1.3;
     };
@@ -126,12 +130,13 @@ export function Knot() {
     };
     canvas.addEventListener("pointermove", move);
     canvas.addEventListener("pointerleave", reset);
-    media.addEventListener("change", restart);
+    media.addEventListener?.("change", restart);
     restart();
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
-      media.removeEventListener("change", restart);
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange",restart);
+      media.removeEventListener?.("change", restart);
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerleave", reset);
     };

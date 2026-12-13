@@ -580,7 +580,7 @@ export const portfolio: PortfolioConfig = {
       tag: "Product Note",
       title: "What building LearningHub taught me about calm UX",
       body: "An educational platform fails when lessons, practice exercises, and tutor guidance feel like separate disconnected tools. Mapping the learner's path before writing UI code makes navigation calmer and state simpler to maintain.",
-      relatedBlogSlug: "what-i-learned-building-learninghub",
+      relatedBlogSlug: "building-learninghub",
     },
     {
       id: "note-backend-separation",
@@ -593,14 +593,12 @@ export const portfolio: PortfolioConfig = {
       tag: "Design Note",
       title: "Editorial precision vs. noisy visual chrome",
       body: "High-contrast ink on warm paper (#FAF9F6) with subtle 1px hairlines and one terracotta accent (#D94E34) lets real projects and typography breathe without relying on heavy blur or synthetic glow.",
-      relatedBlogSlug: "why-editorial-design-for-developer-portfolio",
     },
     {
       id: "note-honest-docs",
       tag: "Engineering Note",
       title: "Writing honest documentation first",
       body: "Separating implemented features from in-progress and planned items forces clarity. Every metric or stack item on this site maps strictly to verifiable files or documented repository configuration.",
-      relatedBlogSlug: "how-i-structure-learning-projects",
     },
   ],
   contactFaq: [

@@ -23,10 +23,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/games/",
   ];
   const postRoutes = getAllPosts().map((post) => `/blog/${post.slug}/`);
-  const lastModified = new Date("2026-11-30");
   return [...routes, ...postRoutes].map((route) => ({
     url: `${portfolio.siteUrl}${route}`,
-    lastModified,
     changeFrequency: route === "/" || route === "/work/" || route === "/blog/" ? "weekly" : "monthly",
     priority: route === "/" ? 1 : 0.8,
   }));

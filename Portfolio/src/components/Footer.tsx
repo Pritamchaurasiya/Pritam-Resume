@@ -6,6 +6,7 @@ import { footerExploreNav, footerMoreNav } from "@/data/navigation";
 import { portfolio } from "@/data/portfolio";
 import { usePortfolioUI } from "@/components/providers/PortfolioProviders";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import { InstallApp } from "./InstallApp";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -62,6 +63,7 @@ export function Footer() {
             <p className="font-mono text-xs text-[var(--text-secondary)]">
               Portfolio Guide uses grounded local knowledge (EN &amp; Hinglish) — no fake LLM keys.
             </p>
+            <InstallApp />
           </div>
 
           <nav aria-label="Elsewhere">
