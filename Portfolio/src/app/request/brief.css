@@ -295,3 +295,12 @@
   display:block; height:46px; margin-top:32px;
   border-radius:10px; background:var(--surface-muted)
 }
+
+.brief .editorial-container > * {min-width:0}
+.brief h1 {overflow-wrap:anywhere}
+.brief form[data-stage=quick] textarea{resize:vertical;line-height:1.5}
+.brief form[data-stage=quick] button[type=submit]{background:#18583d;color:#fff}
+@media(min-width:1000px){
+ .brief form[data-stage=quick]>fieldset {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .brief form[data-stage=quick]>fieldset>label:nth-of-type(n+5){grid-column:1/-1}
+}

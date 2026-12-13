@@ -364,3 +364,8 @@
     display: none;
   }
 }
+.launch a:global(.reply-link) {
+  text-decoration: none;
+  gap: 7px;
+  margin-block: 4px;
+}

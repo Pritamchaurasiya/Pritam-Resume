@@ -1,5 +1,5 @@
 import { pageMetadata } from "@/lib/pageMetadata";
-import Link from "next/link";
+import Link from "@/components/IntentLink";
 import { ArrowRight, Rss } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 import { NotesAccordion } from "@/components/notes/NotesAccordion";

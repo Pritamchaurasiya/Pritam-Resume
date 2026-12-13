@@ -65,16 +65,13 @@ export default function ContactPage() {
               <p className="section-eyebrow">What Happens Next</p>
               <ol className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
                 <li>
-                  <strong className="text-[var(--text)]">1. Share context</strong> — pick topic,
-                  timeline, and write a brief note.
+                  <strong>1. Pick a channel.</strong> Ask for a WhatsApp reply or send a detailed website brief.
                 </li>
                 <li>
-                  <strong className="text-[var(--text)]">2. Review &amp; send</strong> — compose
-                  directly in your email app or keep a local browser draft.
+                  <strong>2. Describe the project.</strong> Share what your visitors need to do and your budget if you have one.
                 </li>
                 <li>
-                  <strong className="text-[var(--text)]">3. Collaborative next steps</strong> — we
-                  align on real scope, repository details, and build milestones.
+                  <strong>3. Keep your reference.</strong> After submission, I’ll review the details and reply using your chosen contact method.
                 </li>
               </ol>
             </div>

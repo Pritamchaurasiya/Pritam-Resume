@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/IntentLink";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import type { LearningNote } from "@/types/portfolio";
 

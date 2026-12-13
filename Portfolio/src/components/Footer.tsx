@@ -6,9 +6,12 @@ import { footerExploreNav, footerMoreNav } from "@/data/navigation";
 import { portfolio } from "@/data/portfolio";
 import { usePortfolioUI } from "@/components/providers/PortfolioProviders";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import { ReplyLink } from "./ReplyLink";
+import { usePathname } from "next/navigation";
 import { InstallApp } from "./InstallApp";
 
 export function Footer() {
+  const path = usePathname();
   const year = new Date().getFullYear();
   const { setShortcutsOpen, setAssistantOpen, setThemeStudioOpen } = usePortfolioUI();
   const { scrollTo } = useSmoothScroll();
@@ -20,16 +23,17 @@ export function Footer() {
         <div className="mb-14 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-xl">
-              <p className="section-eyebrow">Say namaste.</p>
+              <p className="section-eyebrow">Work with me</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
                 {portfolio.contact.headline}
               </h2>
               <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                For a website quote, share your{" "}<Link className="font-semibold underline underline-offset-4" href="/request/">project brief</Link>. For internships or collaborations, send me an email.
+                Choose a goal in the <Link className="font-semibold underline underline-offset-4" href="/#plan">project planner</Link> or send a <Link className="font-semibold underline underline-offset-4" href="/request/">website brief</Link> for a quote.
               </p>
             </div>
 
             <div className="flex flex-wrap gap-2.5">
+              {!path?.startsWith("/request") && <ReplyLink />}
               <a
                 href={`mailto:${portfolio.contact.email}`}
                 className="inline-flex items-center rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
@@ -58,7 +62,7 @@ export function Footer() {
               {portfolio.identity.wordmark}
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-[var(--text-secondary)]">
-              {portfolio.identity.fullName} — {portfolio.identity.positioning}. Exploring web engineering and practical software products.
+              {portfolio.identity.fullName} — {portfolio.identity.positioning}. I build websites, booking tools and web apps.
             </p>
             <p className="font-mono text-xs text-[var(--text-secondary)]">
               Ask the Guide about Pritam’s projects in English or Hinglish.
@@ -156,7 +160,7 @@ export function Footer() {
             </span>
             <span aria-hidden="true">·</span>
             <Link href="/colophon/" className="transition hover:text-[var(--text)]">
-              Built with Next.js 16, GSAP, Lenis &amp; TypeScript
+              Built with Next.js, React &amp; TypeScript
             </Link>
           </div>
 

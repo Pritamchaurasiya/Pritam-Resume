@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/IntentLink";
+import { ReplyLink } from "./ReplyLink";
 import { useState } from "react";
 import {
   ArrowUpRight,
@@ -193,7 +194,6 @@ export function StartProject() {
           <div className={s.launch}>
             <Link
               className={s.primary}
-              prefetch={false}
               href={`/request/?${lang}style=${look.id}`}
             >
               {hi
@@ -201,6 +201,7 @@ export function StartProject() {
                 : `Use the ${look.name} style`}{" "}
               <ArrowUpRight size={18} aria-hidden="true" />
             </Link>
+            <ReplyLink hi={hi} styleId={look.id} />
             <Link href={hi ? "/request/?lang=hi" : "/request/"}>
               {hi ? "बिना डिज़ाइन चुने आगे बढ़ें" : "Skip style selection"}
             </Link>
@@ -214,7 +215,6 @@ export function StartProject() {
               return (
                 <Link
                   key={slug}
-                  prefetch={false}
                   href={`/request/?${lang}type=${slug}`}
                 >
                   <Icon size={19} strokeWidth={1.75} aria-hidden="true" />

@@ -19,14 +19,14 @@ export const portfolio: PortfolioConfig = {
   identity: {
     fullName: "Pritam Chaurasiya",
     wordmark: "pritam.",
-    positioning: "Student Developer · Web & Software Projects",
-    manifesto: "Building useful products. Learning deeply. Shipping with purpose.",
-    heroEyebrow: "STUDENT DEVELOPER / PRODUCT BUILDER",
-    heroHeadline: "I turn ideas into useful digital products.",
+    positioning: "Forward Deployment Engineer",
+    manifesto: "I build the parts your customers see and the tools your team uses.",
+    heroEyebrow: "FORWARD DEPLOYMENT ENGINEER",
+    heroHeadline: "I build websites and web apps with the people who use them.",
     heroSupporting:
-      "I'm Pritam Chaurasiya. I explore software development, build web applications and work towards creating products that solve practical problems.",
+      "I work with you to map out a customer journey, build a working preview and put it online.",
     aboutSupporting:
-      "I'm Pritam Chaurasiya, a student developer exploring web technologies, software engineering and practical product development. I enjoy learning how products work, building real applications and improving them through iteration.",
+      "I’m Pritam Chaurasiya, a Forward Deployment Engineer. I work directly with you to understand how you handle enquiries, bookings or orders. Then I build the website, connect it to your tools and test the whole journey with you before launch.",
     portraitSrc: "/images/pritam-portrait.jpg",
     portraitAlt: "Portrait of Pritam Chaurasiya",
     availabilityLabel: {
@@ -116,14 +116,14 @@ export const portfolio: PortfolioConfig = {
     ],
   },
   /**
-   * Résumé data. `pdfUrl` is null until a verified PDF is added to public/resume/.
+   * Production uses NEXT_PUBLIC_RESUME_PDF for the static download.
    */
   resume: {
     pdfUrl: null,
     pdfNote:
-      "Use the Print / Save as PDF button to export an A4-formatted PDF directly from your browser. A direct PDF download link will appear once a verified PDF file is added to public/resume/.",
+      "Download the one-page PDF or print the detailed résumé.",
     professionalSummary:
-      "Student developer exploring full-stack web engineering, cross-platform interfaces, and practical software products. Focused on clear architecture, honest documentation of real capabilities, and steady improvement through hands-on building.",
+      "I turn day-to-day workflows into websites and web apps. I work directly with users, build accessible interfaces with React and Next.js, connect Django APIs to PostgreSQL and test the complete experience before deployment.",
     skills: {
       languages: ["TypeScript", "JavaScript", "Python", "Dart", "HTML5 & CSS3", "SQL"],
       frontend: ["Next.js (App Router)", "React", "Tailwind CSS", "Flutter", "Responsive & Accessible UI"],
@@ -473,19 +473,19 @@ export const portfolio: PortfolioConfig = {
   ],
   letter: {
     eyebrow: "A Letter From Pritam",
-    headline: "A letter, not a pitch.",
+    headline: "Before we build anything.",
     subtext:
-      "Written plainly — who I am, what I am learning, and how I approach software and products.",
-    salutation: "Dear Reader,",
+      "A note on how I’d work with you, from the first conversation to launch.",
+    salutation: "Hello,",
     paragraphs: [
-      "I am Pritam Chaurasiya — a student developer, product builder, and aspiring software engineer. I enjoy building practical products, inspecting how reliable systems work under the hood, and refining my code through honest testing and iteration.",
-      "Working on LearningHub taught me that a useful product begins long before styling components. It starts with keeping the learner's journey calm, checking what the codebase actually implements before making claims, and preferring understandable architecture over flashy complexity.",
-      "My day-to-day workflow follows a clear engineering discipline: understand the problem thoroughly, design readable data structures, test interactions cleanly, review edge cases, and improve step by step.",
-      "I am currently looking for learning opportunities, internships, and thoughtful collaborations with builders who care about craft and clarity. If you have feedback, an idea, or an opportunity to learn together, I would be glad to hear from you.",
+      "If we were sitting down to plan your website, my first question would be simple. What did your last customer have to do to reach you?",
+      "Imagine someone asking for an appointment. They find your phone number, send a message and wait. You reply with three times. By the time they answer, one of them is gone.",
+      "That’s where I’d start. We could put available times on one small page, try a booking on your phone and check what lands in your inbox. You’d get to use it before we decide what else to build.",
+      "That’s what forward deployment means in my work. I stay close to the people using the software, from the first sketch to the day it goes live. If there’s a part of your day you’d like to make easier, tell me about it.",
     ],
-    signoff: "With purpose,",
+    signoff: "Thanks for reading,",
     signature: "Pritam Chaurasiya",
-    signatureRole: "Student Developer · Product Builder",
+    signatureRole: "Forward Deployment Engineer",
     principles: [
       {
         number: "01",
@@ -533,7 +533,7 @@ export const portfolio: PortfolioConfig = {
       label: "Open To",
       title: "Internships & thoughtful collaborations",
       detail:
-        "Student developer internships, engineering mentorship, open-source learning, and constructive feedback on my projects.",
+        "Website projects, workflow tools, open-source contributions and engineering collaborations.",
     },
   ],
   uses: [
@@ -610,7 +610,7 @@ export const portfolio: PortfolioConfig = {
     {
       question: "What kind of opportunities or projects is Pritam looking for?",
       answer:
-        "Student developer internships, learning-oriented software engineering collaborations, web application prototypes, and constructive feedback on LearningHub or open-source experiments.",
+        "Website builds, redesigns, booking and enquiry tools, and feedback on LearningHub.",
     },
     {
       question: "Which technologies are actively used vs. documented in LearningHub?",

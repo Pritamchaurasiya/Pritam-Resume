@@ -88,6 +88,7 @@ export function ResumeActions() {
   const ui = useOptionalPortfolioUI();
   const reduceMotion = ui?.preferences?.reduceMotion ?? false;
   const apiBase = useApiBaseUrl();
+  const [manual, setManual] = useState("");
   const [copiedText, setCopiedText] = useState(false);
   const [copiedMarkdown, setCopiedMarkdown] = useState(false);
 
@@ -98,26 +99,19 @@ export function ResumeActions() {
     window.print();
   };
 
-  const handleCopyPlainText = async () => {
+  const copy = async (content: string, mark: (copied: boolean) => void) => {
+    setManual("");
     try {
-      await navigator.clipboard.writeText(buildPlainTextResume());
-      playSound("confirm");
-      setCopiedText(true);
-      window.setTimeout(() => setCopiedText(false), 2400);
+      await navigator.clipboard.writeText(content);
     } catch {
-      setCopiedText(false);
+      // Embedded browsers may disable clipboard access. Keep the CV selectable.
+      mark(false);
+      setManual(content);
+      return;
     }
-  };
-
-  const handleCopyMarkdown = async () => {
-    try {
-      await navigator.clipboard.writeText(buildMarkdownResume());
-      playSound("confirm");
-      setCopiedMarkdown(true);
-      window.setTimeout(() => setCopiedMarkdown(false), 2400);
-    } catch {
-      setCopiedMarkdown(false);
-    }
+    playSound("confirm");
+    mark(true);
+    window.setTimeout(() => mark(false), 2400);
   };
 
   return (
@@ -137,7 +131,7 @@ export function ResumeActions() {
         type="button"
         whileHover={reduceMotion ? undefined : { y: -1 }}
         whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-        onClick={handleCopyPlainText}
+        onClick={() => copy(buildPlainTextResume(), setCopiedText)}
         className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
       >
         {copiedText ? (
@@ -152,7 +146,7 @@ export function ResumeActions() {
         type="button"
         whileHover={reduceMotion ? undefined : { y: -1 }}
         whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-        onClick={handleCopyMarkdown}
+        onClick={() => copy(buildMarkdownResume(), setCopiedMarkdown)}
         className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
       >
         {copiedMarkdown ? (
@@ -190,6 +184,20 @@ export function ResumeActions() {
         <span className="font-mono text-xs text-[var(--text-secondary)]">
           Browser Print dialog → Save as PDF (A4 optimized)
         </span>
+      )}
+      {manual && (
+        <div className="w-full min-w-0 rounded-xl border border-[var(--border)] p-4 text-sm">
+          <p role="status">Automatic copying is unavailable. Select the text below to copy it manually.</p>
+          <textarea
+            className="my-3 w-full rounded-lg bg-[var(--bg)] p-3 font-mono text-base"
+            rows={6}
+            aria-label="Résumé for manual copying"
+            readOnly
+            value={manual}
+            onFocus={event => event.currentTarget.select()}
+          />
+          <button type="button" className="min-h-11 underline" onClick={() => setManual("")}>Close text</button>
+        </div>
       )}
     </div>
   );

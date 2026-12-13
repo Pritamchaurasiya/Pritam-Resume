@@ -1,7 +1,8 @@
 import { pageMetadata } from "@/lib/pageMetadata";
+import { ClientPlanner } from "@/components/ClientPlanner";
 import { StartProject } from "@/components/StartProject";
 import { RequestLink } from "@/components/RequestLink";
-import Link from "next/link";
+import Link from "@/components/IntentLink";
 import { ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
 import { portfolio, getVisibleTestimonials } from "@/data/portfolio";
 import { HeroSection } from "@/components/HeroSection";
@@ -17,7 +18,7 @@ import { NewsletterSubscribe } from "@/components/newsletter/NewsletterSubscribe
 import { getAllPosts } from "@/lib/blog";
 
 
-export const metadata = pageMetadata("/", "Pritam Chaurasiya | Web Developer & Student Portfolio", "Explore Pritam Chaurasiya’s web development projects, LearningHub, Django APIs and interactive demos. Download a résumé or request a website quote.");
+export const metadata = pageMetadata("/", "Pritam Chaurasiya | Forward Deployment Engineer", "Plan a website with Pritam Chaurasiya. Explore working demos, choose a design and request a quote for a business site, online shop or booking system.");
 
 export default function HomePage() {
   const visibleTestimonials = getVisibleTestimonials();
@@ -31,6 +32,7 @@ export default function HomePage() {
 
       <ReelShowcase />
       <StartProject />
+      <ClientPlanner />
 
       <ApproachSection />
       <MetricsStrip />

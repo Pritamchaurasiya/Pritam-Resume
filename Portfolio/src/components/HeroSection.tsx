@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "./IntentLink";
 import { ArrowDownRight, ArrowUpRight, FileText } from "lucide-react";
 import { useSmoothScroll } from "./SmoothScrollProvider";
+import { ReplyLink } from "./ReplyLink";
+import { portfolio } from "@/data/portfolio";
 import { Knot } from "./Knot";
 
 // The contour artwork scales with the stage without intercepting scroll or taps.
@@ -46,15 +48,16 @@ export function HeroSection() {
             />
             <span>
               Pritam Chaurasiya{" "}
-              <span className="role-name">Student web developer</span>
+              <span className="role-name">
+                {portfolio.identity.positioning}
+              </span>
             </span>
           </Link>
           <h1 id="studio-headline">
             I build sites
             <br />
-            &amp;{" "}
             <em>
-              study tools.
+              with you.
               <svg
                 aria-hidden="true"
                 viewBox="0 0 240 20"
@@ -73,7 +76,11 @@ export function HeroSection() {
             </em>
           </h1>
           <p>
-            Try a quiz, explore a Django API or{" "}
+            Turn visits into enquiries, bookings or orders.{" "}
+            <a href="#plan" className="studio-link">
+              Plan your website
+            </a>{" "}
+            or{" "}
             <a
               href="#design"
               className="studio-link"
@@ -95,10 +102,16 @@ export function HeroSection() {
               }}
             >
               preview three designs
-            </a>{" "}
-            for your next website.
+            </a>
+            .
           </p>
           <div className="actions">
+            <Link href="/request/">
+              Get a quote <ArrowUpRight aria-hidden="true" size={18} />
+            </Link>
+            <ReplyLink />
+          </div>
+          <div className="hero-more">
             <button
               onClick={() => {
                 if (location.hash !== "#work")
@@ -111,14 +124,11 @@ export function HeroSection() {
             >
               See the work <ArrowDownRight aria-hidden="true" size={18} />
             </button>
-            <Link href="/request/">
-              Get a quote <ArrowUpRight aria-hidden="true" size={18} />
+            <Link className="cv-link" href="/resume/">
+              <FileText size={16} aria-hidden="true" />
+              Résumé <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
           </div>
-          <Link className="cv-link" href="/resume/">
-            <FileText size={16} aria-hidden="true" />
-            Résumé <ArrowUpRight size={14} aria-hidden="true" />
-          </Link>
         </div>
         <Knot />
       </div>

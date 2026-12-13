@@ -1,0 +1,88 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function fillContact(page: Page) {
+  const form = page.locator(".brief form");
+  await form.locator("input[name=name]").fill("Test Customer");
+  await form.locator("input[name=email]").fill("client@example.com");
+  await form.locator("input[name=mobile]").fill("+1 202 555 0137");
+}
+
+test("a website plan opens an editable WhatsApp reply request and retries safely", async ({
+  page,
+}) => {
+  const sent: Record<string, unknown>[] = [];
+  await page.route("**/api/v1/website-requests/", async (route) => {
+    sent.push(route.request().postDataJSON());
+    if (sent.length === 1) return route.abort("failed");
+    return route.fulfill({ status: 201, json: { reference: "TEST-REPLY" } });
+  });
+  await page.goto("/");
+  await page
+    .locator("#hero")
+    .getByRole("link", { name: "Plan your website" })
+    .click();
+  const plan = page.locator("#plan");
+  await plan.getByRole("button", { name: "Book a visit" }).press("Enter");
+  await expect(plan.getByRole("heading", { level: 3 })).toContainText(
+    "booking",
+  );
+  await plan.getByRole("button", { name: "हिन्दी में देखें" }).click();
+  await plan.getByRole("link", { name: /WhatsApp/ }).click();
+  await expect(page.locator(".brief textarea")).toHaveValue(/बुकिंग/);
+  await expect(page.locator("select[name=site_type]")).toHaveValue("Booking");
+  await fillContact(page);
+  const text = "Please set up a booking calendar for our design studio.";
+  await page.locator("textarea").fill(text);
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await expect(page.locator("textarea")).toHaveValue(text);
+  const submit = page.locator(".brief button[type=submit]");
+  await submit.click();
+  expect(sent.length).toBe(0);
+  await page.locator(".consent input").check();
+  await submit.click();
+  await expect(page.locator(".brief [role=alert]")).toBeVisible();
+  await expect(page.locator(".received")).toHaveCount(0);
+  await submit.click();
+  await expect(page.locator(".received")).toContainText("TEST-REPLY");
+  expect(sent).toHaveLength(2);
+  expect(sent[0]).toEqual(sent[1]);
+  expect(sent[0]).toMatchObject({
+    preferred_contact: "WhatsApp",
+    mobile: "+12025550137",
+    site_type: "Booking",
+    requirements: text,
+    budget_inr: null,
+    consent: true,
+  });
+  expect(page.url()).not.toMatch(/customer|example|555|calendar/i);
+});
+
+test("reply request can become a detailed brief without retyping or silent consent", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .locator("#hero")
+    .getByRole("link", { name: /WhatsApp/ })
+    .click();
+  await fillContact(page);
+  const form = page.locator(".brief form");
+  await form.locator("select").selectOption("Online store");
+  await form
+    .locator("textarea")
+    .fill("An online store for local handmade bags.");
+  await form.locator("[name=budget_inr]").fill("35000");
+  await form.locator(".consent input").check();
+  await form.getByRole("button", { name: "Add more details" }).click();
+  await expect(form.locator("select[name=preferred_contact]")).toHaveValue(
+    "WhatsApp",
+  );
+  const next = form.locator("button[type=submit]");
+  await next.click();
+  await expect(form.locator("textarea")).toHaveValue(/handmade/);
+  await next.click();
+  await expect(form.locator("input[name=budget_inr]")).toHaveValue("35000");
+  await next.click();
+  await expect(form.locator(".consent input")).not.toBeChecked();
+  await expect(form.locator(".summary").first()).toContainText("WhatsApp");
+});

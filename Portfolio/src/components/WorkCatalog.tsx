@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/IntentLink";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, LayoutGrid, Plus, Search, Table2, X } from "lucide-react";

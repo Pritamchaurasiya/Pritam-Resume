@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
   <rect width="1200" height="630" fill="#FAF9F6"/>
   <rect x="44" y="44" width="1112" height="542" rx="24" fill="#FFFFFF" stroke="#E5E1D8" stroke-width="2"/>
-  <text x="96" y="132" font-family="ui-monospace, SFMono-Regular, monospace" font-size="20" letter-spacing="3" fill="#68635C">STUDENT DEVELOPER / PRODUCT BUILDER</text>
+  <text x="96" y="132" font-family="ui-monospace, SFMono-Regular, monospace" font-size="20" letter-spacing="3" fill="#68635C">FORWARD DEPLOYMENT ENGINEER</text>
   <text x="96" y="218" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700" font-size="68" letter-spacing="-2" fill="#141311">Pritam Chaurasiya</text>
-  <text x="96" y="286" font-family="ui-sans-serif, system-ui, sans-serif" font-size="30" fill="#68635C">I turn ideas into useful digital products.</text>
+  <text x="96" y="286" font-family="ui-sans-serif, system-ui, sans-serif" font-size="30" fill="#68635C">Websites and web apps, from first sketch to launch.</text>
   <line x1="96" y1="350" x2="1104" y2="350" stroke="#E5E1D8" stroke-width="2"/>
-  <text x="96" y="418" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600" font-size="26" fill="#141311">Building useful products. Learning deeply. Shipping with purpose.</text>
+  <text x="96" y="418" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600" font-size="26" fill="#141311">Explore working demos or plan your next website with me.</text>
   <rect x="96" y="468" width="212" height="48" rx="24" fill="#D94E34"/>
   <text x="202" y="499" text-anchor="middle" font-family="ui-monospace, monospace" font-size="18" fill="#FFFFFF">pritam.</text>
   <rect x="328" y="468" width="260" height="48" rx="24" fill="#F9EAE5"/>

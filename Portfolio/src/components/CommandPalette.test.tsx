@@ -48,7 +48,7 @@ describe("CommandPalette", () => {
     // The palette ships 22 commands across Navigate, Connect, Actions, Preferences.
     // Note: each option's accessible name appends its hint (e.g. "Go to Home /").
     const labels = options().map((o) => o.textContent ?? "");
-    expect(labels).toHaveLength(22);
+    expect(labels).toHaveLength(23);
     expect(labels).toEqual(
       expect.arrayContaining([
         expect.stringContaining("Go to Home"),
@@ -62,6 +62,7 @@ describe("CommandPalette", () => {
         expect.stringContaining("Open About"),
         expect.stringContaining("Open Résumé"),
         expect.stringContaining("Open Contact"),
+        expect.stringContaining("Request a WhatsApp reply"),
         expect.stringContaining("Open Games Arcade"),
         expect.stringContaining("View GitHub"),
         expect.stringContaining("View LinkedIn"),
@@ -78,7 +79,7 @@ describe("CommandPalette", () => {
   it("filters commands by label, keywords, and group", () => {
     render(<PortfolioProviders><CommandPalette /></PortfolioProviders>);
     openPalette();
-    expect(options()).toHaveLength(22);
+    expect(options()).toHaveLength(23);
 
     const input = screen.getByLabelText("Search commands");
     act(() => {
@@ -107,7 +108,7 @@ describe("CommandPalette", () => {
   it("navigates with ArrowDown and ArrowUp with wrapping", () => {
     render(<PortfolioProviders><CommandPalette /></PortfolioProviders>);
     openPalette();
-    expect(options()).toHaveLength(22);
+    expect(options()).toHaveLength(23);
     expect(selectedIdx()).toBe(0);
     const input = screen.getByLabelText("Search commands");
 
@@ -122,7 +123,7 @@ describe("CommandPalette", () => {
     expect(selectedIdx()).toBe(0);
 
     // Wrapping: ArrowDown past the last option returns to the first.
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < options().length; i++) {
       act(() => {
         fireEvent.keyDown(input, { key: "ArrowDown" });
       });

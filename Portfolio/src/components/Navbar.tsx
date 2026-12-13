@@ -158,7 +158,7 @@ export function Navbar() {
               title="Portfolio Guide (N)"
               className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 sm:px-3.5 text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
             >
-              <Image src="/images/guide-fox.webp" className="nav-fox" width={26} height={26} alt=""/>
+              <Image src={process.env.NODE_ENV === "production" ? "/images/guide-64.webp" : "/images/guide-fox.webp"} className="nav-fox" width={26} height={26} alt=""/>
               <span className="hidden sm:inline">Talk to Guide</span>
             </button>
 

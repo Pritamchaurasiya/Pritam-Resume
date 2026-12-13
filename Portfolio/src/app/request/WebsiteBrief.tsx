@@ -1,8 +1,9 @@
 "use client";
 import { useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { sitePlans } from "@/data/sitePlans";
 import { websiteTypes } from "@/data/websiteTypes";
-import Link from "next/link";
+import Link from "@/components/IntentLink";
 import { ArrowRight, Check, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { getApiBaseUrl } from "@/lib/api";
 import { portfolio } from "@/data/portfolio";
@@ -74,10 +75,14 @@ const hindiLabels: Record<string, string> = {
 
 export function PresetBrief() {
   const params = useSearchParams();
-  const type = params.get("type");
+  const plan = sitePlans.find(({ id }) => id === params.get("plan"));
+  const type = plan?.id ?? params.get("type");
   const preset = websiteTypes.find(([key]) => key === type)?.[1] ?? "";
   return (
     <WebsiteBrief
+      key={params.toString()}
+      whatsapp={params.get("via") === "whatsapp"}
+      draft={Boolean(plan)}
       preset={preset}
       hindi={params.get("lang") === "hi"}
       initialLook={getLook(params.get("style"))}
@@ -87,10 +92,14 @@ export function PresetBrief() {
 
 export function WebsiteBrief({
   preset = "",
+  whatsapp = false,
+  draft = false,
   hindi = false,
   initialLook,
 }: {
   preset?: string;
+  whatsapp?: boolean;
+  draft?: boolean;
   hindi?: boolean;
   initialLook?: Look;
 }) {
@@ -98,7 +107,16 @@ export function WebsiteBrief({
   const t = (en: string, hindi: string) => (hi ? hindi : en);
   const localize = (value: string) =>
     hi ? (hindiLabels[value] ?? value) : value;
-  const [data, update] = useState({ ...initial, site_type: preset });
+  const [quick, setQuick] = useState(whatsapp);
+  const [data, update] = useState({
+    ...initial,
+    site_type: preset || (whatsapp ? "Other" : ""),
+    preferred_contact: whatsapp ? "WhatsApp" : "Email",
+    requirements:
+      draft && sites.includes(preset as (typeof sites)[number])
+        ? examples[preset as (typeof sites)[number]][hindi ? 1 : 0]
+        : "",
+  });
   const kind = sites.find((name) => name === data.site_type);
   const sample = kind ? examples[kind][hi ? 1 : 0] : undefined;
   const description = useRef<HTMLTextAreaElement>(null);
@@ -135,7 +153,17 @@ export function WebsiteBrief({
     report("");
   }
   function edit(k: Key, v: string) {
-    update({ ...data, [k]: v });
+    // Preserve free text. Only replace a planner suggestion that is still untouched.
+    const original = kind && examples[kind];
+    const untouched = draft && original && original.includes(data.requirements);
+    const next = sites.find((name) => name === v);
+    update({
+      ...data,
+      [k]: v,
+      ...(k === "site_type" && untouched && next
+        ? { requirements: examples[next][hi ? 1 : 0] }
+        : {}),
+    });
     invalidateRequest();
   }
   function chooseLook(value?: Look) {
@@ -202,7 +230,7 @@ export function WebsiteBrief({
           ),
         );
     }
-    if (step === 1) {
+    if (step === 1 || quick) {
       if (!data.site_type)
         return report(t("Choose a website type.", "वेबसाइट का प्रकार चुनें।"));
       if (data.requirements.trim().length < 20)
@@ -220,7 +248,7 @@ export function WebsiteBrief({
           ),
         );
     }
-    if (step < 3) {
+    if (!quick && step < 3) {
       go(step + 1);
       return;
     }
@@ -288,22 +316,48 @@ export function WebsiteBrief({
       <div className="editorial-container">
         <aside>
           <div className="brief-top">
-            <span>{t("PROJECT BRIEF", "वेबसाइट का विवरण")}</span>
-            <button type="button" onClick={() => language(!hi)}>
+            <span>
+              {quick
+                ? t("QUICK ENQUIRY", "संपर्क अनुरोध")
+                : t("PROJECT BRIEF", "वेबसाइट का विवरण")}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  draft &&
+                  sample &&
+                  data.requirements === sample &&
+                  kind &&
+                  !busy &&
+                  !reference
+                ) {
+                  edit("requirements", examples[kind][hi ? 0 : 1]);
+                }
+                language(!hi);
+              }}
+            >
               {hi ? "English" : "हिन्दी"}
             </button>
           </div>
           <h1>
-            {t("Request a website", "वेबसाइट बनवाएँ")}
+            {quick
+              ? t("Request a WhatsApp reply", "WhatsApp पर जवाब माँगें")
+              : t("Request a website", "वेबसाइट बनवाएँ")}
             <span>.</span>
           </h1>
           <p>
-            {t(
-              "Tell me what your visitors should be able to do. I’ll review the scope before quoting a price.",
-              "आपके ग्राहक वेबसाइट पर क्या कर सकें? आपकी ज़रूरत देखकर मैं कीमत और समय बताऊँगा।",
-            )}
+            {quick
+              ? t(
+                  "Tell me about your project. I’ll review your request and reply on WhatsApp at the number you enter.",
+                  "अपनी ज़रूरत और WhatsApp नंबर दें। अनुरोध पढ़ने के बाद मैं उसी नंबर पर जवाब दूँगा।",
+                )
+              : t(
+                  "Tell me what your visitors should be able to do. I’ll review the scope before quoting a price.",
+                  "आपके ग्राहक वेबसाइट पर क्या कर सकें? आपकी ज़रूरत देखकर मैं कीमत और समय बताऊँगा।",
+                )}
           </p>
-          {data.site_type && !reference && (
+          {!quick && data.site_type && !reference && (
             <div className="chosen-type">
               <Check size={15} aria-hidden="true" />
               {localize(data.site_type)}
@@ -312,56 +366,65 @@ export function WebsiteBrief({
           {look && !reference && (
             <div className="chosen-design">{lookLabel}</div>
           )}
-          <ol>
-            {labels.map((label, i) => (
-              <li
-                key={i}
-                aria-current={step === i ? "step" : undefined}
-                data-done={step > i}
-              >
-                <b>{step > i ? <Check size={16} /> : i + 1}</b>
-                {label}
-              </li>
-            ))}
-          </ol>
+          {!quick && (
+            <ol>
+              {labels.map((label, i) => (
+                <li
+                  key={i}
+                  aria-current={step === i ? "step" : undefined}
+                  data-done={step > i}
+                >
+                  <b>{step > i ? <Check size={16} /> : i + 1}</b>
+                  {label}
+                </li>
+              ))}
+            </ol>
+          )}
         </aside>
         <section>
-          <div className="brief-step" aria-live="polite">
-            <span>
-              {step === 4
-                ? t("Complete", "पूरा हुआ")
-                : t(
-                    "Step " + (step + 1) + " of 4",
-                    "चरण " + (step + 1) + " / 4",
-                  )}
-            </span>
-            <div aria-hidden="true">
-              <i
-                style={{
-                  transform: "scaleX(" + Math.min(1, (step + 1) / 4) + ")",
-                }}
-              />
+          {!quick && (
+            <div className="brief-step" aria-live="polite">
+              <span>
+                {step === 4
+                  ? t("Complete", "पूरा हुआ")
+                  : t(
+                      "Step " + (step + 1) + " of 4",
+                      "चरण " + (step + 1) + " / 4",
+                    )}
+              </span>
+              <div aria-hidden="true">
+                <i
+                  style={{
+                    transform: "scaleX(" + Math.min(1, (step + 1) / 4) + ")",
+                  }}
+                />
+              </div>
             </div>
-          </div>
+          )}
           <h2 ref={title} tabIndex={-1}>
-            {
-              [
-                t("How can I reach you?", "आपसे कैसे संपर्क करूँ?"),
-                t("What are we building?", "कैसी वेबसाइट चाहिए?"),
-                t("Budget & launch", "बजट और समय"),
-                t("Check your request", "अपनी जानकारी जाँचें"),
-                t("Request received", "अनुरोध मिल गया"),
-              ][step]
-            }
+            {quick && !reference
+              ? t("Your project", "आपका प्रोजेक्ट")
+              : [
+                  t("How can I reach you?", "आपसे कैसे संपर्क करूँ?"),
+                  t("What are we building?", "कैसी वेबसाइट चाहिए?"),
+                  t("Budget & launch", "बजट और समय"),
+                  t("Check your request", "अपनी जानकारी जाँचें"),
+                  t("Request received", "अनुरोध मिल गया"),
+                ][step]}
           </h2>
           {reference ? (
             <div className="received">
               <CheckCircle2 size={40} />
               <p>
-                {t(
-                  "Save this reference for follow-up. I’ll review your brief and contact you. No payment has been taken.",
-                  "इस नंबर को सुरक्षित रखें। जानकारी देखने के बाद मैं आपसे संपर्क करूँगा। कोई भुगतान नहीं लिया गया है।",
-                )}
+                {data.preferred_contact === "WhatsApp"
+                  ? t(
+                      "Save this reference. You requested a reply on WhatsApp. I’ll review your project before getting in touch.",
+                      "यह संदर्भ नंबर संभालकर रखें। आपने WhatsApp पर जवाब माँगा है। आपका प्रोजेक्ट देखने के बाद मैं संपर्क करूँगा।",
+                    )
+                  : t(
+                      "Save this reference for follow-up. I’ll review your brief and contact you. No payment has been taken.",
+                      "इस नंबर को सुरक्षित रखें। जानकारी देखने के बाद मैं आपसे संपर्क करूँगा। कोई भुगतान नहीं लिया गया है।",
+                    )}
               </p>
               <code>{reference}</code>
               <Link href="/resume/">
@@ -369,7 +432,7 @@ export function WebsiteBrief({
               </Link>
             </div>
           ) : (
-            <form onSubmit={submit} data-stage={step}>
+            <form onSubmit={submit} data-stage={quick ? "quick" : step}>
               <fieldset key={step} disabled={busy}>
                 {step === 0 && (
                   <>
@@ -393,7 +456,9 @@ export function WebsiteBrief({
                       />
                     </label>
                     <label>
-                      {t("Mobile number", "मोबाइल नंबर")}
+                      {quick
+                        ? t("WhatsApp number", "WhatsApp नंबर")
+                        : t("Mobile number", "मोबाइल नंबर")}
                       <input
                         required
                         type="tel"
@@ -403,22 +468,32 @@ export function WebsiteBrief({
                         {...field("mobile")}
                       />
                     </label>
-                    {select(
-                      "preferred_contact",
-                      t("Preferred contact", "संपर्क का तरीका"),
-                      ["Email", "Phone", "WhatsApp"],
+                    {!quick && (
+                      <>
+                        {select(
+                          "preferred_contact",
+                          t("Preferred contact", "संपर्क का तरीका"),
+                          ["Email", "Phone", "WhatsApp"],
+                        )}
+                        <label>
+                          {t(
+                            "Business or organisation (optional)",
+                            "व्यवसाय या संस्था (वैकल्पिक)",
+                          )}
+                          <input
+                            autoComplete="organization"
+                            maxLength={120}
+                            {...field("business")}
+                          />
+                        </label>
+                      </>
                     )}
-                    <label>
-                      {t(
-                        "Business or organisation (optional)",
-                        "व्यवसाय या संस्था (वैकल्पिक)",
+                    {quick &&
+                      select(
+                        "site_type",
+                        t("Website type", "वेबसाइट का प्रकार"),
+                        [...sites],
                       )}
-                      <input
-                        autoComplete="organization"
-                        maxLength={120}
-                        {...field("business")}
-                      />
-                    </label>
                     <input
                       hidden
                       tabIndex={-1}
@@ -544,12 +619,16 @@ export function WebsiteBrief({
                         </button>
                       </div>
                     )}
+                  </>
+                )}
+                {(quick || step === 1) && (
+                  <>
                     <label>
                       {t("Project requirements", "पूरी ज़रूरत बताइए")}
                       <textarea
                         ref={description}
                         required
-                        rows={5}
+                        rows={quick ? 3 : 5}
                         minLength={20}
                         maxLength={2500}
                         placeholder={t(
@@ -566,6 +645,10 @@ export function WebsiteBrief({
                         )}
                       </small>
                     </label>
+                  </>
+                )}
+                {step === 1 && (
+                  <>
                     <label>
                       {t(
                         "Existing site or reference (optional)",
@@ -580,7 +663,7 @@ export function WebsiteBrief({
                     </label>
                   </>
                 )}
-                {step === 2 && (
+                {(step === 2 || quick) && (
                   <>
                     <label>
                       {t(
@@ -603,6 +686,10 @@ export function WebsiteBrief({
                         )}
                       </small>
                     </label>
+                  </>
+                )}
+                {step === 2 && (
+                  <>
                     <label>
                       {t(
                         "Preferred launch date (optional)",
@@ -630,6 +717,10 @@ export function WebsiteBrief({
                         ))}
                       </div>
                     ))}
+                  </>
+                )}
+                {(step === 3 || quick) && (
+                  <>
                     <label className="consent">
                       <input
                         type="checkbox"
@@ -637,10 +728,15 @@ export function WebsiteBrief({
                         checked={consent}
                         onChange={(e) => agree(e.target.checked)}
                       />
-                      {t(
-                        "I agree that Pritam may store these details privately and contact me about this project.",
-                        "मैं सहमत हूँ कि प्रीतम इस जानकारी को निजी रूप से सुरक्षित रख सकते हैं और इस काम के लिए मुझसे संपर्क कर सकते हैं।",
-                      )}
+                      {quick
+                        ? t(
+                            "Pritam may save these details privately and reply to this request on WhatsApp.",
+                            "प्रीतम मेरी जानकारी निजी तौर पर सहेज सकते हैं और इस अनुरोध के लिए WhatsApp पर संपर्क कर सकते हैं।",
+                          )
+                        : t(
+                            "I agree that Pritam may store these details privately and contact me about this project.",
+                            "मैं सहमत हूँ कि प्रीतम इस जानकारी को निजी रूप से सुरक्षित रख सकते हैं और इस काम के लिए मुझसे संपर्क कर सकते हैं।",
+                          )}
                     </label>
                   </>
                 )}
@@ -655,6 +751,19 @@ export function WebsiteBrief({
                 </p>
               )}
               <div className="brief-nav">
+                {quick && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setQuick(false);
+                      invalidateRequest();
+                      go(0);
+                    }}
+                  >
+                    {t("Add more details", "और जानकारी जोड़ें")}
+                  </button>
+                )}
                 {step > 0 && (
                   <button
                     type="button"
@@ -666,7 +775,7 @@ export function WebsiteBrief({
                   </button>
                 )}
                 <button type="submit" disabled={busy}>
-                  {step === 3
+                  {step === 3 || quick
                     ? t("Send request", "भेजें")
                     : step === 2
                       ? t("Review", "जाँचें")

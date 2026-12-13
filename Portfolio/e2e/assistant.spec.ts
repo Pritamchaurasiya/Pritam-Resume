@@ -49,7 +49,7 @@ test.describe("Assistant", () => {
     await expect(
       page
         .getByRole("log")
-        .getByText(/student developer/i)
+        .getByText(/forward deployment engineer/i)
         .first(),
     ).toBeVisible();
   });
@@ -62,7 +62,7 @@ test.describe("Assistant", () => {
     await input.press("Enter");
 
     await expect(
-      page.getByText(/You can reach Pritam directly at/i),
+      page.getByRole("log").getByText(/reach Pritam directly at/i),
     ).toBeVisible();
   });
 

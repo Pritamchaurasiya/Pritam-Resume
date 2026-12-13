@@ -1,10 +1,10 @@
 import { pageMetadata } from "@/lib/pageMetadata";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/IntentLink";
 import { ArrowRight } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 
-export const metadata = pageMetadata("/letter/", "Letter", "A plain-spoken letter from Pritam Chaurasiya — who I am, what I am learning, and what I care about building next.");
+export const metadata = pageMetadata("/letter/", "Letter", "How Pritam Chaurasiya works with you to turn a real business problem into a working website.");
 
 export default function LetterPage() {
   const { letter, identity } = portfolio;
@@ -29,7 +29,7 @@ export default function LetterPage() {
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-6">
             <div className="flex items-center gap-4">
               <Image
-                src={identity.portraitSrc}
+                src={process.env.NODE_ENV === "production" ? "/images/avatar.webp" : identity.portraitSrc}
                 alt={identity.portraitAlt}
                 width={64}
                 height={64}
@@ -65,7 +65,7 @@ export default function LetterPage() {
           <div className="mt-10 border-t border-[var(--border)] pt-6">
             <p className="text-lg font-semibold text-[var(--text)]">{letter.signoff}</p>
             <p className="mt-1 text-sm font-medium text-[var(--text)]">
-              {letter.signature} —{" "}
+              <span className="letter-signature">{letter.signature}</span>
               <span className="text-[var(--text-secondary)]">{letter.signatureRole}</span>
             </p>
           </div>

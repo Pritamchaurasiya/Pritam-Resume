@@ -4,7 +4,7 @@ import { portfolio } from "@/data/portfolio";
 import { ResumeActions } from "@/components/resume/ResumeActions";
 import { ResumeInteractiveExperience } from "@/components/resume/ResumeInteractiveExperience";
 
-export const metadata = pageMetadata("/resume/", "Web Developer Résumé", "Read Pritam Chaurasiya’s developer résumé, review skills and projects, download the PDF or request a website quote.");
+export const metadata = pageMetadata("/resume/", "Forward Deployment Engineer Résumé", "Read Pritam Chaurasiya’s developer résumé, review skills and projects, download the PDF or request a website quote.");
 
 export default function ResumePage() {
   return (

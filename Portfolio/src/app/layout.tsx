@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Dancing_Script } from "next/font/google";
 import "./globals.css";
 import { portfolio } from "@/data/portfolio";
 import { PortfolioProviders } from "@/components/providers/PortfolioProviders";
@@ -18,12 +18,13 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   fallback: ["system-ui", "-apple-system", "sans-serif"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const handwriting = Dancing_Script({
+  weight: "600",
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  variable: "--handwriting",
   display: "swap",
-  preload: true,
-  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+  preload: false,
+  fallback: ["Georgia", "serif"],
 });
 
 export const viewport: Viewport = {
@@ -62,7 +63,7 @@ const structuredData = {
       url: portfolio.siteUrl,
       email: `mailto:${portfolio.contact.email}`,
       image: portfolio.siteUrl + portfolio.identity.portraitSrc,
-      jobTitle: "Student Web Developer",
+      jobTitle: portfolio.identity.positioning,
       sameAs: [portfolio.contact.githubUrl, portfolio.contact.linkedinUrl],
       description: portfolio.identity.aboutSupporting,
     },
@@ -81,7 +82,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plusJakartaSans.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${plusJakartaSans.variable} ${handwriting.variable}`}>
       <head>
         {/* Structured Data */}
         <script

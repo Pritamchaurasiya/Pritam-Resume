@@ -1,5 +1,5 @@
 import { pageMetadata } from "@/lib/pageMetadata";
-import Link from "next/link";
+import Link from "@/components/IntentLink";
 import { ArrowLeft } from "lucide-react";
 import { ArcadeHub } from "@/components/games/ArcadeHub";
 

@@ -101,6 +101,9 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
   }
 
   if (
+    q.includes("whatsapp") ||
+    q.includes("whats app") ||
+    q.includes("वॉट्सऐप") ||
     q.includes("contact") ||
     q.includes("email") ||
     q.includes("linkedin") ||
@@ -111,9 +114,10 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
     return {
       text:
         lang === "hi"
-          ? `Aap Pritam ko direct email (${portfolio.contact.email}) bhej sakte hain, ya LinkedIn aur GitHub par connect kar sakte hain.`
-          : `You can reach Pritam directly at ${portfolio.contact.email}, or connect via LinkedIn and GitHub.`,
+          ? `WhatsApp par jawab ke liye form bharein. Aap Pritam ko direct email (${portfolio.contact.email}) bhej sakte hain, ya LinkedIn aur GitHub par connect kar sakte hain.`
+          : `Request a WhatsApp reply using the short form. You can also reach Pritam directly at ${portfolio.contact.email}, or connect via LinkedIn and GitHub.`,
       links: [
+        { label: lang === "hi" ? "WhatsApp पर जवाब माँगें" : "Request a WhatsApp reply", href: lang === "hi" ? "/request/?via=whatsapp&lang=hi" : "/request/?via=whatsapp" },
         { label: `Email ${portfolio.contact.email}`, href: `mailto:${portfolio.contact.email}`, external: true },
         { label: "LinkedIn", href: portfolio.contact.linkedinUrl, external: true },
         { label: "Contact Page", href: "/contact/" },
@@ -232,8 +236,8 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
     return {
       text:
         lang === "hi"
-          ? `${portfolio.identity.fullName} ek student developer hain jo web technologies, software engineering aur practical product development explore kar rahe hain. Unka focus readable architecture aur real applications banane par hai. Printable résumé /resume par dekha ja sakta hai.`
-          : `${portfolio.identity.aboutSupporting} You can explore his projects or open his printable résumé.`,
+          ? `${portfolio.identity.fullName} ek Forward Deployment Engineer hain. Woh aapke saath enquiries, bookings aur orders ka process samajhte hain, website banate hain aur launch se pehle use test karte hain. Printable résumé /resume par dekha ja sakta hai.`
+          : `${portfolio.identity.aboutSupporting} Explore my projects or open my printable résumé.`,
       links: [
         { label: "About Page", href: "/about/" },
         { label: "Online Résumé", href: "/resume/" },

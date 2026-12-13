@@ -31,13 +31,27 @@ await sharp("public/images/pritam-portrait.jpg")
   .webp()
   .toFile("out/images/avatar.webp");
 
+// Avoid downloading full portraits and illustrations for small profile marks.
+await Promise.all([
+  sharp("public/images/pritam-portrait.jpg")
+    .resize(224, 224, { position: "top" })
+    .webp({ quality: 85 })
+    .toFile("out/images/profile-224.webp"),
+  sharp("public/images/guide-fox.webp")
+    .resize(64, 64)
+    .webp({ quality: 82 })
+    .toFile("out/images/guide-64.webp"),
+]);
+
 // The design studio is a thumbnail on phones. Preserve transparency at each density.
-await Promise.all([220, 380, 560].map((width) =>
-  sharp("public/images/studio-headphones.webp")
-    .resize(width)
-    .webp({ quality: 83 })
-    .toFile(`out/images/studio-headphones-${width}.webp`),
-));
+await Promise.all(
+  [220, 380, 560].map((width) =>
+    sharp("public/images/studio-headphones.webp")
+      .resize(width)
+      .webp({ quality: 83 })
+      .toFile(`out/images/studio-headphones-${width}.webp`),
+  ),
+);
 
 // Refresh the worker whenever its public offline snapshot changes.
 const { createHash } = await import("node:crypto");
@@ -76,3 +90,27 @@ console.log(
   manifest.icons.length,
   "app icons",
 );
+
+// A published route must not reference missing styles, scripts or image variants.
+const assets = new Set();
+for (const path of [
+  ...urls.map((url) => new URL(url).pathname + "index.html"),
+  "/404.html",
+]) {
+  const markup = await readFile("out" + path, "utf8");
+  for (const [, file] of markup.matchAll(
+    /(?:src|href)="(\/(?:v2\/_next\/static|images)\/[^"?#]+)/gi,
+  ))
+    assets.add(file);
+  for (const [, srcSet] of markup.matchAll(/srcset="([^"]+)"/gi)) {
+    for (const candidate of srcSet.split(",")) {
+      const file = candidate.trim().split(/\s+/)[0];
+      if (file.startsWith("/images/")) assets.add(file);
+    }
+  }
+}
+for (const file of assets) {
+  await access("out" + file);
+  if (file.startsWith("/images/")) await sharp("out" + file).metadata();
+}
+console.log("Verified", assets.size, "linked assets across the site");

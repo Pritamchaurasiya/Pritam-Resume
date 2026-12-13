@@ -1,6 +1,6 @@
 import { StartProject } from "@/components/StartProject";
 import { pageMetadata } from "@/lib/pageMetadata";
-import Link from "next/link";
+import Link from "@/components/IntentLink";
 import { ArrowRight } from "lucide-react";
 import { portfolio, getFeaturedProject } from "@/data/portfolio";
 import { FeaturedCaseStudy } from "@/components/work/FeaturedCaseStudy";

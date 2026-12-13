@@ -243,6 +243,18 @@ function CommandPaletteDialog() {
         },
       },
       {
+        id: "reply",
+        label: "Request a WhatsApp reply",
+        hint: "Short form",
+        group: "Connect",
+        keywords: "whatsapp message website estimate quote phone enquiry",
+        icon: MessageSquare,
+        perform: () => {
+          setPaletteOpen(false);
+          router.push("/request/?via=whatsapp");
+        },
+      },
+      {
         id: "github",
         label: "View GitHub",
         hint: "External",

@@ -1,12 +1,12 @@
 import { generateOrganizationSchema } from "@/lib/seo";
 import { pageMetadata } from "@/lib/pageMetadata";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/IntentLink";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 import { SkillsVisualization } from "@/components/skills/SkillsVisualization";
 
-export const metadata = pageMetadata("/about/", "About", "About Pritam Chaurasiya — student developer exploring web technologies, software engineering, and practical product development.");
+export const metadata = pageMetadata("/about/", "About", portfolio.identity.aboutSupporting);
 
 export default function AboutPage() {
   return (
@@ -27,9 +27,10 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="editorial-card flex items-center gap-5 p-5">
+          <div className="editorial-card flex flex-wrap items-center gap-5 p-5 sm:flex-nowrap">
             <Image
-              src={portfolio.identity.portraitSrc}
+              src={process.env.NODE_ENV === "production" ? "/images/profile-224.webp" : portfolio.identity.portraitSrc}
+              loading="eager"
               alt={portfolio.identity.portraitAlt}
               width={112}
               height={112}
@@ -38,7 +39,7 @@ export default function AboutPage() {
             <div className="space-y-1.5 text-sm">
               <p className="font-semibold text-[var(--text)]">{portfolio.identity.manifesto}</p>
               <p className="font-mono text-xs text-[var(--text-secondary)]">
-                Student developer
+                {portfolio.identity.positioning}
               </p>
             </div>
           </div>
@@ -79,7 +80,7 @@ export default function AboutPage() {
               <dl className="divide-y divide-[var(--border)] text-sm">
                 <div className="py-3">
                   <dt className="font-mono text-xs text-[var(--text-secondary)]">Role</dt>
-                  <dd>Student developer</dd>
+                  <dd>{portfolio.identity.positioning}</dd>
                 </div>
                 <div className="py-3">
                   <dt className="font-mono text-xs text-[var(--text-secondary)]">Current Focus</dt>

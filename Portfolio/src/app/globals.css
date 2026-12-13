@@ -80,7 +80,7 @@
 
 @theme inline {
   --font-sans: var(--font-jakarta-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {
@@ -781,3 +781,51 @@ img {
 }
 .panel-notice button {min-height:44px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
 @keyframes notice-in {from{opacity:0}}
+
+/* Keep contact actions readable and visible before any scripts run. */
+.reply-link,.hero-more,.hero-more button {display:inline-flex;align-items:center;gap:8px}
+.reply-link {min-height:46px;background:#e3f4e8;color:#144f36;border:1px solid #b1d8bf;border-radius:99px;padding:10px 16px;font-size:.875rem;font-weight:650;line-height:1.4}
+[data-theme=charcoal] .reply-link {background:#133628;color:#c4f7d8;border-color:#336548}
+.reply-link svg {flex-shrink:0}
+.studio .actions a:first-child {background:var(--text);color:var(--bg)}
+.studio .actions a svg {color:currentColor}
+.studio .actions .reply-link {font-size:.85rem;min-height:50px}
+.hero-more {gap:25px;grid-column:1/-1;margin-top:10px}
+.hero-more button,.hero-more .cv-link {font-size:.875rem;font-weight:600;min-height:44px;margin:0}
+.studio h1 em,.letter-signature {font-family:var(--handwriting),cursive;font-weight:600;letter-spacing:-.045em;font-style:normal}
+.studio h1 em {transform:rotate(-4deg);font-size:1.15em;line-height:1.08;word-spacing:0}
+.studio h1 em svg {top:101%;height:.16em;left:0;width:111%}
+.studio h1 {margin-bottom:2.3rem}
+.letter-signature{display:block;font-size:clamp(2.1rem,5vw,3.5rem);line-height:1.35;color:var(--accent-hover);margin:8px 0}
+@media(max-width:800px) {
+ .studio .bio {display:block}
+ .studio .byline {max-width:none}
+ .studio h1 {margin:16px 0 27px}
+ .studio .actions {gap:8px}
+ .studio .actions a,.studio .actions .reply-link {min-height:46px;gap:6px;padding:8px clamp(11px,3vw,17px);font-size:clamp(.78rem,3.55vw,.9rem)}
+ .hero-more{margin-top:3px}
+}
+@media(max-width:390px){
+ .studio .actions a,.studio .actions .reply-link {flex:auto;justify-content:center;padding:9px 7px}
+ .studio .actions .reply-link svg {display:none}
+}
+@media(prefers-reduced-motion:no-preference) {
+ html:not([data-reduce-motion=true]) {
+  .route-entry header>h1,.route-entry header>.section-eyebrow,.route-entry .letter-signature {animation:settle .38s var(--glide) backwards}
+  .hero-more button svg,.reply-link svg,.editorial-card img {transition:transform .28s var(--glide)}
+  @media(hover:hover){
+    .hero-more button:hover svg {transform:translate(3px,3px)}
+    .reply-link:hover svg {transform:rotate(-9deg) scale(1.08)}
+    .editorial-card:hover img {transform:scale(1.015)}
+  }
+ }
+}
+@media(max-width:440px),(min-width:801px) and (max-width:950px) {
+  .studio .actions{display:grid;grid-template-columns:auto minmax(0,1fr);width:100%;gap:8px}
+  .studio .actions a,.studio .actions .reply-link{width:100%;justify-content:center;padding-inline:11px;font-size:.8rem;text-align:center}
+  .studio .actions .reply-link svg{display:none}
+}
+@media(max-width:355px) {
+  .studio .actions a:first-child svg{display:none}
+  .studio .actions a,.studio .actions .reply-link{padding-inline:7px;font-size:.76rem}
+}
