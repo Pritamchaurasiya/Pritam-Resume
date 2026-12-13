@@ -65,3 +65,42 @@ class NewsletterSubscriber(models.Model):
 
     def __str__(self) -> str:
         return f"{self.email} [{self.status}]"
+
+
+class WebsiteRequest(models.Model):
+    class Stage(models.TextChoices):
+        NEW = "new", "New"
+        CONTACTED = "contacted", "Contacted"
+        QUOTED = "quoted", "Quote sent"
+        ACTIVE = "active", "In progress"
+        COMPLETE = "complete", "Completed"
+        CLOSED = "closed", "Closed"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    status = models.CharField(max_length=16, choices=Stage.choices, default=Stage.NEW)
+    name = models.CharField(max_length=100)
+    email = models.EmailField()
+    mobile = models.CharField(max_length=22)
+    preferred_contact = models.CharField(max_length=15)
+    business = models.CharField(max_length=120, blank=True)
+    site_type = models.CharField(max_length=50)
+    budget_inr = models.PositiveIntegerField(null=True, blank=True)
+    deadline = models.DateField(null=True, blank=True)
+    pages = models.CharField(max_length=100)
+    features = models.JSONField(default=list, blank=True)
+    requirements = models.TextField(max_length=2500)
+    reference_url = models.URLField(max_length=500, blank=True)
+    assets = models.CharField(max_length=80)
+    consent = models.BooleanField()
+    quote_inr = models.PositiveIntegerField(null=True, blank=True)
+    follow_up = models.DateField(null=True, blank=True)
+    private_notes = models.TextField(blank=True)
+    submission_key = models.UUIDField(unique=True, editable=False)
+
+    class Meta:
+        db_table = "website_requests"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.name} · {self.site_type}"

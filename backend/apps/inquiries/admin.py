@@ -7,7 +7,7 @@ import csv
 from django.contrib import admin
 from django.http import HttpResponse
 
-from .models import ContactInquiry, NewsletterSubscriber
+from .models import ContactInquiry, NewsletterSubscriber, WebsiteRequest
 
 
 @admin.action(description="Export selected inquiries as CSV")
@@ -37,3 +37,18 @@ class NewsletterSubscriberAdmin(admin.ModelAdmin):
     list_filter = ("status", "source")
     search_fields = ("email",)
     readonly_fields = ("id", "confirm_token", "unsubscribe_token", "created_at", "confirmed_at")
+
+
+@admin.register(WebsiteRequest)
+class WebsiteRequestAdmin(admin.ModelAdmin):
+    list_display = ("name", "site_type", "mobile", "email", "budget_inr", "deadline", "status", "follow_up", "created_at")
+    list_filter = ("status", "created_at", "preferred_contact")
+    search_fields = ("name", "business", "email", "mobile", "id")
+    list_editable = ("status", "follow_up")
+    exclude = ("submission_key",)
+    readonly_fields = ("id", "created_at", "name", "email", "mobile", "preferred_contact", "business",
+                       "site_type", "budget_inr", "deadline", "pages", "features", "requirements",
+                       "reference_url", "assets", "consent")
+
+    def has_add_permission(self, request):
+        return False
