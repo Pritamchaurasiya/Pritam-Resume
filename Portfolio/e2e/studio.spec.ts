@@ -41,7 +41,10 @@ test("artwork supports arrow keys, horizontal drag and pause", async ({
   page,
 }) => {
   await page.goto("/");
-  const cycle = page.locator(".knot .cycle");
+  // Wait for the interactive control, excluding hidden HTML during page startup.
+  const cycle = page.getByRole("button", { name: "Change sculpture" });
+  await expect(cycle).toHaveCount(1);
+  await expect(cycle).toBeVisible();
   await cycle.focus();
   await cycle.press("ArrowLeft");
   await expect(page.locator(".knot canvas")).toHaveAccessibleName(

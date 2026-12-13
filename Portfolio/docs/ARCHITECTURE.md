@@ -76,13 +76,12 @@ C:\Pritam-Resume\Portfolio\
 │   ├── mdx-components.tsx      # getMDXComponents & useMDXComponents
 │   ├── app/
 │   │   ├── layout.tsx          # Plus Jakarta Sans, JetBrains Mono, Providers, Navbar, Footer
-│   │   ├── page.tsx            # 2.5D Intro + Hero + Reels + Proof + Carousel + Approach + Blog + Contact
+│   │   ├── page.tsx            # Hero, demos, design studio, approach, blog and contact
 │   │   ├── globals.css         # Design tokens, dark mode, print A4 rules, reduced-motion
 │   │   ├── icon.svg            # SVG favicon
 │   │   ├── feed.xml/route.ts   # Static RSS 2.0 XML export
 │   │   ├── robots.ts
 │   │   ├── sitemap.ts
-│   │   ├── loading.tsx
 │   │   ├── error.tsx
 │   │   ├── not-found.tsx
 │   │   ├── about/page.tsx

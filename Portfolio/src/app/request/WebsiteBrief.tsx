@@ -6,8 +6,13 @@ import Link from "next/link";
 import { ArrowRight, Check, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { getApiBaseUrl } from "@/lib/api";
 import { portfolio } from "@/data/portfolio";
+import {
+  DesignPreview,
+  LookPicker,
+  getLook,
+  type Look,
+} from "@/components/DesignPreview";
 import { examples } from "./examples";
-import "./brief.css";
 
 const initial = {
   name: "",
@@ -71,15 +76,23 @@ export function PresetBrief() {
   const params = useSearchParams();
   const type = params.get("type");
   const preset = websiteTypes.find(([key]) => key === type)?.[1] ?? "";
-  return <WebsiteBrief preset={preset} hindi={params.get("lang") === "hi"} />;
+  return (
+    <WebsiteBrief
+      preset={preset}
+      hindi={params.get("lang") === "hi"}
+      initialLook={getLook(params.get("style"))}
+    />
+  );
 }
 
 export function WebsiteBrief({
   preset = "",
   hindi = false,
+  initialLook,
 }: {
   preset?: string;
   hindi?: boolean;
+  initialLook?: Look;
 }) {
   const [hi, language] = useState(hindi);
   const t = (en: string, hindi: string) => (hi ? hindi : en);
@@ -89,6 +102,13 @@ export function WebsiteBrief({
   const kind = sites.find((name) => name === data.site_type);
   const sample = kind ? examples[kind][hi ? 1 : 0] : undefined;
   const description = useRef<HTMLTextAreaElement>(null);
+  const [look, setLook] = useState(initialLook);
+  const lookLabel = look
+    ? t("Design style · ", "डिज़ाइन · ") +
+      look.name +
+      " — " +
+      (hi ? look.hindi : look.description)
+    : "";
   const [picked, pick] = useState<string[]>([]);
   const [step, setStep] = useState(0);
   const [error, report] = useState("");
@@ -109,11 +129,19 @@ export function WebsiteBrief({
       title.current?.scrollIntoView({ block: "start" });
     });
   }
-  function edit(k: Key, v: string) {
-    update({ ...data, [k]: v });
+  function invalidateRequest() {
     token.current = "";
     agree(false);
     report("");
+  }
+  function edit(k: Key, v: string) {
+    update({ ...data, [k]: v });
+    invalidateRequest();
+  }
+  function chooseLook(value?: Look) {
+    if (look === value) return;
+    setLook(value);
+    invalidateRequest();
   }
   const field = (k: Key) => ({
     name: k,
@@ -152,6 +180,7 @@ export function WebsiteBrief({
       localize(data.site_type),
       t("Pages: ", "पेज: ") + localize(data.pages),
       picked.map(localize).join(", "),
+      lookLabel,
       localize(data.assets),
       data.reference_url,
       data.requirements,
@@ -211,7 +240,11 @@ export function WebsiteBrief({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...data,
-          features: picked,
+          // The API accepts up to 16 feature labels of 60 characters each.
+          // Keep the submitted label stable across UI language changes and retries.
+          features: look
+            ? [...picked, `Design: ${look.name} (${look.description})`]
+            : picked,
           mobile: phone,
           consent,
           submission_key: token.current,
@@ -275,6 +308,9 @@ export function WebsiteBrief({
               <Check size={15} aria-hidden="true" />
               {localize(data.site_type)}
             </div>
+          )}
+          {look && !reference && (
+            <div className="chosen-design">{lookLabel}</div>
           )}
           <ol>
             {labels.map((label, i) => (
@@ -409,6 +445,34 @@ export function WebsiteBrief({
                         ))}
                       </div>
                     </fieldset>
+                    <fieldset className="brief-design">
+                      <legend>
+                        {t("Design style (optional)", "डिज़ाइन (वैकल्पिक)")}
+                      </legend>
+                      <LookPicker
+                        selected={look}
+                        onChoose={chooseLook}
+                        hi={hi}
+                      />
+                      <div className="style-note">
+                        <span aria-live="polite">
+                          {look
+                            ? hi
+                              ? look.hindi
+                              : look.description
+                            : t(
+                                "Pick a style to preview the sample shop.",
+                                "नमूना देखने के लिए डिज़ाइन चुनें।",
+                              )}
+                        </span>
+                        {look && (
+                          <button type="button" onClick={() => chooseLook()}>
+                            {t("Remove style", "डिज़ाइन हटाएँ")}
+                          </button>
+                        )}
+                      </div>
+                      {look && <DesignPreview look={look} hi={hi} />}
+                    </fieldset>
                     {select("pages", t("Approximate pages", "कितने पेज चाहिए?"), [
                       "Not sure",
                       "1",
@@ -431,8 +495,7 @@ export function WebsiteBrief({
                             type="button"
                             aria-pressed={picked.includes(s)}
                             onClick={() => {
-                              token.current = "";
-                              agree(false);
+                              invalidateRequest();
                               pick(
                                 picked.includes(s)
                                   ? picked.filter((f) => f !== s)

@@ -73,8 +73,30 @@ export function HeroSection() {
             </em>
           </h1>
           <p>
-            From a three-question quiz to a Django API, you can try my work
-            here. Have a website in mind? Tell me what you need.
+            Try a quiz, explore a Django API or{" "}
+            <a
+              href="#design"
+              className="studio-link"
+              onClick={(event) => {
+                if (
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey
+                )
+                  return;
+                event.preventDefault();
+                if (location.hash !== "#design")
+                  history.pushState(null, "", "#design");
+                document
+                  .getElementById("start-title")
+                  ?.focus({ preventScroll: true });
+                scrollTo("#design", { offset: -72 });
+              }}
+            >
+              preview three designs
+            </a>{" "}
+            for your next website.
           </p>
           <div className="actions">
             <button

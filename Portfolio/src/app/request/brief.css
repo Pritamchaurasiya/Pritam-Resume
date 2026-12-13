@@ -278,3 +278,20 @@
 @media (prefers-reduced-motion:reduce) {
   .brief * {animation:none!important;transition:none!important}
 }
+
+.chosen-design {margin-top:.8rem;font-size:.9rem;font-weight:600;line-height:1.6}
+.brief .brief-design legend {margin-bottom:12px}
+.brief .style-note {
+  display:flex;align-items:center;justify-content:space-between;gap:4px 10px;
+  flex-wrap:wrap;margin:9px 0;font-size:.85rem;color:var(--text-secondary)
+}
+.brief .style-note button {
+  min-height:44px;padding:3px 5px;color:var(--text);border:none;
+  text-decoration:underline;text-underline-offset:4px;font-size:.83rem
+}
+.brief-loading .brief-mail {overflow-wrap:anywhere}
+.brief-loading {min-height:32rem}
+.brief-loading i {
+  display:block; height:46px; margin-top:32px;
+  border-radius:10px; background:var(--surface-muted)
+}
