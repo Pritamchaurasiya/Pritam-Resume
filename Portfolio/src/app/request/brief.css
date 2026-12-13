@@ -267,3 +267,14 @@
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  html:not([data-reduce-motion=true]) .brief button[type=submit]:hover svg {transform:translateX(3px)}
 }
+
+.brief-example {
+  padding:16px;display:grid;justify-items:start;gap:10px;
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-panel);
+  font-size:.9rem;line-height:1.55
+}
+.brief .brief-example button {display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.brief:lang(hi) .brief-example {font-size:1rem;line-height:1.65}
+@media (prefers-reduced-motion:reduce) {
+  .brief * {animation:none!important;transition:none!important}
+}

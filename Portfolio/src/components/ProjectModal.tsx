@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, CheckCircle2, Clock, Compass, X } from "lucide-react";
 import type { Project } from "@/types/portfolio";
-import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import { useDialogFocus } from "./useDialogFocus";
+import { useMotionPreference } from "./motion/useMotionPreference";
 
 interface ProjectModalProps {
   project: Project | null;
@@ -14,9 +15,6 @@ interface ProjectModalProps {
 }
 
 type ModalTab = "overview" | "architecture" | "status";
-
-const FOCUSABLE_SELECTOR =
-  'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 const TABS: readonly { id: ModalTab; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -32,53 +30,17 @@ function ProjectModalBody({
   onClose: () => void;
 }) {
   const [activeTab, setActiveTab] = useState<ModalTab>("overview");
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const previousActiveRef = useRef<HTMLElement | null>(null);
-  const { pauseScroll, resumeScroll } = useSmoothScroll();
+  const dialogRef = useDialogFocus(onClose);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const reduced = useMotionPreference();
+  function activate(id: ModalTab) {
+    setActiveTab(id);
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+  }
 
-  useEffect(() => {
-    pauseScroll();
-    previousActiveRef.current = document.activeElement as HTMLElement | null;
-    const timer = window.setTimeout(() => closeButtonRef.current?.focus(), 20);
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-        return;
-      }
-
-      if (event.key === "Tab") {
-        const container = dialogRef.current;
-        if (!container) return;
-        const focusable = Array.from(
-          container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-        ).filter((el) => el.offsetParent !== null);
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (!first || !last) return;
-
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.clearTimeout(timer);
-      resumeScroll();
-      window.removeEventListener("keydown", onKeyDown);
-      previousActiveRef.current?.focus({ preventScroll: true });
-    };
-  }, [onClose, pauseScroll, resumeScroll]);
-
-  const isExternalDemo = Boolean(project.liveUrl && /^https?:\/\//i.test(project.liveUrl));
+  const isExternalDemo = Boolean(
+    project.liveUrl && /^https?:\/\//i.test(project.liveUrl),
+  );
 
   return (
     <motion.div
@@ -88,18 +50,19 @@ function ProjectModalBody({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6 backdrop-blur-xs"
+      transition={{ duration: reduced ? 0 : 0.2 }}
+      className="case-layer no-print fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6 backdrop-blur-xs"
       onClick={onClose}
     >
       <motion.div
+        data-lenis-prevent=""
         ref={dialogRef}
-        initial={{ opacity: 0, y: 18, scale: 0.98 }}
+        initial={reduced ? false : { opacity: 0, y: 18, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 12, scale: 0.98 }}
-        transition={{ duration: 0.22 }}
+        exit={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
+        transition={{ duration: reduced ? 0 : 0.22 }}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl"
+        className="case-dialog flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] p-6">
           <div>
@@ -112,10 +75,12 @@ function ProjectModalBody({
             >
               {project.title}
             </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">{project.tagline}</p>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              {project.tagline}
+            </p>
           </div>
           <button
-            ref={closeButtonRef}
+            data-dialog-close=""
             type="button"
             onClick={onClose}
             aria-label="Close project modal"
@@ -130,7 +95,7 @@ function ProjectModalBody({
           role="tablist"
           aria-label={`${project.title} details tabs`}
         >
-          {TABS.map((tab) => {
+          {TABS.map((tab, index) => {
             const active = activeTab === tab.id;
             return (
               <button
@@ -138,7 +103,26 @@ function ProjectModalBody({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setActiveTab(tab.id)}
+                id={"case-" + tab.id}
+                tabIndex={active ? 0 : -1}
+                aria-controls="case-content"
+                onClick={() => activate(tab.id)}
+                onKeyDown={(event) => {
+                  const n = TABS.length;
+                  const next = (
+                    {
+                      ArrowRight: (index + 1) % n,
+                      ArrowLeft: (index + n - 1) % n,
+                      Home: 0,
+                      End: n - 1,
+                    } as Record<string, number>
+                  )[event.key];
+                  if (next === undefined) return;
+                  event.preventDefault();
+                  const id = TABS[next]!.id;
+                  activate(id);
+                  document.getElementById("case-" + id)?.focus();
+                }}
                 className={`relative rounded-full px-3.5 py-1.5 font-mono text-xs transition ${
                   active
                     ? "text-white"
@@ -147,7 +131,7 @@ function ProjectModalBody({
               >
                 {active && (
                   <motion.span
-                    layoutId="project-modal-tab-pill"
+                    layoutId={reduced ? undefined : "project-modal-tab-pill"}
                     transition={{ type: "spring", stiffness: 400, damping: 32 }}
                     className="absolute inset-0 rounded-full bg-[var(--accent)]"
                   />
@@ -158,13 +142,21 @@ function ProjectModalBody({
           })}
         </div>
 
-        <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain p-6">
+        <div
+          ref={bodyRef}
+          tabIndex={0}
+          id="case-content"
+          role="tabpanel"
+          aria-labelledby={"case-" + activeTab}
+          data-lenis-prevent=""
+          className="flex-1 space-y-6 overflow-y-auto overscroll-contain p-6"
+        >
           {activeTab === "overview" && (
             <motion.div
               key="overview"
-              initial={{ opacity: 0.01, y: 6 }}
+              initial={reduced ? false : { opacity: 0.6, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.16 }}
+              transition={{ duration: reduced ? 0 : 0.16 }}
               className="space-y-6"
             >
               {project.image && (
@@ -205,9 +197,9 @@ function ProjectModalBody({
           {activeTab === "architecture" && (
             <motion.div
               key="architecture"
-              initial={{ opacity: 0.01, y: 6 }}
+              initial={reduced ? false : { opacity: 0.6, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.16 }}
+              transition={{ duration: reduced ? 0 : 0.16 }}
               className="space-y-4"
             >
               <h3 className="section-eyebrow">Architecture Notes</h3>
@@ -227,14 +219,17 @@ function ProjectModalBody({
           {activeTab === "status" && (
             <motion.div
               key="status"
-              initial={{ opacity: 0.01, y: 6 }}
+              initial={reduced ? false : { opacity: 0.6, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.16 }}
+              transition={{ duration: reduced ? 0 : 0.16 }}
               className="grid gap-4 sm:grid-cols-3"
             >
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
                 <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text)]">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                  <CheckCircle2
+                    className="h-3.5 w-3.5 text-[var(--accent)]"
+                    aria-hidden="true"
+                  />
                   <span>Implemented</span>
                 </div>
                 <ul className="space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -246,7 +241,10 @@ function ProjectModalBody({
 
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
                 <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text)]">
-                  <Clock className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                  <Clock
+                    className="h-3.5 w-3.5 text-[var(--accent)]"
+                    aria-hidden="true"
+                  />
                   <span>In Progress</span>
                 </div>
                 <ul className="space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -258,7 +256,10 @@ function ProjectModalBody({
 
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
                 <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text)]">
-                  <Compass className="h-3.5 w-3.5 text-[var(--text-secondary)]" aria-hidden="true" />
+                  <Compass
+                    className="h-3.5 w-3.5 text-[var(--text-secondary)]"
+                    aria-hidden="true"
+                  />
                   <span>Planned</span>
                 </div>
                 <ul className="space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -290,7 +291,7 @@ function ProjectModalBody({
                   onClick={onClose}
                   className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
                 >
-                  <span>Open Live Route</span>
+                  <span>Open project</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               ))}
@@ -302,7 +303,7 @@ function ProjectModalBody({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 py-2 text-sm font-medium text-[var(--text)] transition hover:border-[var(--text)]"
               >
-                <span>GitHub Source</span>
+                <span>GitHub</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             )}
@@ -324,7 +325,13 @@ function ProjectModalBody({
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
   return (
     <AnimatePresence>
-      {project && <ProjectModalBody key={project.id} project={project} onClose={onClose} />}
+      {project && (
+        <ProjectModalBody
+          key={project.id}
+          project={project}
+          onClose={onClose}
+        />
+      )}
     </AnimatePresence>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectQueryLanguage, getAssistantReply } from "@/data/assistant";
+import { detectQueryLanguage, getAssistantReply, projectEnquiry } from "@/data/assistant";
 
 describe("Portfolio Guide grounded assistant", () => {
   it("answers LearningHub queries accurately in English", () => {
@@ -117,5 +117,22 @@ describe("Portfolio Guide grounded assistant", () => {
       expect(reply.links?.some((l) => l.href === "/approach/")).toBe(true);
       expect(reply.links?.some((l) => l.href === "/colophon/")).toBe(true);
     });
+  });
+});
+
+describe("project enquiry shortcuts", () => {
+  it.each([
+    ["मेरी कोचिंग के लिए वेबसाइट चाहिए", "/request/?type=education&lang=hi"],
+    ["Mujhe online store banwana hai", "/request/?type=store&lang=hi"],
+    [
+      "I need a portfolio site for client@example.org",
+      "/request/?type=portfolio",
+    ],
+    ["How much does a website cost?", "/request/"],
+  ])("maps %s to a brief without leaking user details", (question, href) => {
+    expect(projectEnquiry(question, "en")?.links?.[0]?.href).toBe(href);
+  });
+  it("does not intercept general portfolio questions", () => {
+    expect(projectEnquiry("How was this portfolio built?", "en")).toBeNull();
   });
 });

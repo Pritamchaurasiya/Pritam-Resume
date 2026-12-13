@@ -363,11 +363,11 @@ img {
 .knot canvas {width:100%;height:100%;touch-action:pan-y pinch-zoom;cursor:grab}
 .knot canvas:active {cursor:grabbing}
 .knot figcaption {position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px}
-.shape-name {font:500 .71rem var(--font-mono);text-transform:uppercase;letter-spacing:.045em;min-width:9.3rem}
+.shape-name {font:500 .71rem var(--font-mono);text-transform:uppercase;letter-spacing:.045em;min-width:5.3rem;text-align:center}
 .knot button {display:flex;gap:7px;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:99px;background:var(--bg);border:1px solid color-mix(in srgb,var(--text) 17%,transparent);font-size:.78rem;font-weight:650}
 .knot button.cycle {padding-inline:16px}
 .knot button:hover {border-color:var(--art)}
-@media(prefers-reduced-motion:reduce){.knot button:not(.cycle){display:none}.knot canvas {cursor:default}}
+@media(prefers-reduced-motion:reduce){.knot .pause-art{display:none}.knot canvas {cursor:default}}
 @media(max-width:800px){
  .studio .editorial-container {grid-template-columns:minmax(0,1fr);gap:.35rem;padding-block:2rem 1.5rem;max-width:600px}
  .studio:before {background:radial-gradient(ellipse 78% 43% at 60% 73%,color-mix(in srgb,var(--art) 24%,transparent),transparent 92%)}
@@ -387,11 +387,11 @@ img {
  .knot {width:min(100%,390px);margin:auto}
  .instrument {width:min(100%,max(260px,calc(100svh - 510px)));margin:auto}
  .knot figcaption {margin-top:8px}
- .shape-name {min-width:8rem;font-size:.64rem}
+ .shape-name {min-width:4.25rem;font-size:.64rem}
 }
 @media(max-width:370px){
  .knot button.cycle {padding-inline:9px;font-size:.72rem}
- .shape-name {min-width:0;font-size:.59rem;letter-spacing:0}
+
 }
 @media(hover:hover){
  .actions>*:hover {box-shadow:var(--shadow-md);border-color:var(--ink)}
@@ -615,3 +615,174 @@ img {
   &:hover span {transform:translateX(4px)}
  }
 }
+
+/* The project gallery uses the same print and accent colours as the cover. */
+.studio:has([data-shape="1"]),.studio:has([data-shape="2"]) {
+  --ink:color-mix(in srgb,var(--art) 72%,var(--text));
+}
+.studio .byline {overflow-wrap:anywhere}
+.lab-head h2 em {font:italic 1.08em/.95 Georgia,serif;letter-spacing:-.06em}
+.lab-head h2:focus {outline-offset:7px}
+.lab-head a {min-height:44px}
+.lab .exhibit {box-shadow:var(--shadow-sm)}
+.lab-links a,.plan-similar,.guide-brief,.attempts,.attempts button,.quiz .answers button {display:flex;align-items:center}
+.plan-similar,.guide-brief {min-height:44px;gap:8px;font-weight:650;letter-spacing:-.02em;font-size:.95rem}
+.plan-similar {width:100%;border-top:1px solid var(--border);padding-top:12px;justify-content:space-between}
+.guide-brief {margin-top:10px;justify-content:center;color:var(--bg);background:var(--text);border-radius:99px;padding:6px 14px;font-size:.84rem;text-align:center}
+.plan-similar svg {color:var(--accent);flex:none}
+.plan-similar:hover {text-decoration:underline;text-underline-offset:4px}
+.nav-fox {width:27px;height:27px;object-fit:contain;transform-origin:50% 86%}
+.explain {gap:.98rem}
+.lab-links {gap:12px 18px;margin-block:.25rem}
+.lab-links a {min-height:44px}
+.demo {padding:clamp(22px,3.2vw,46px);min-height:468px}
+.demo[data-project="0"] {--wash:#244939;--tint:#d0fc91;background:radial-gradient(ellipse at 90% 12%,#385842,transparent 58%),linear-gradient(138deg,#102c29,#101b1c)}
+.demo[data-project="0"]:after {right:-16%;top:-29%;opacity:.29}
+.demo:before {opacity:.72}
+.demo h3 {overflow-wrap:anywhere}
+.demo>div:has(.quiz) {display:block}
+.quiz {display:grid;width:100%;justify-items:start;gap:1rem}
+.quiz-top {display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px}
+.quiz-top>div {min-width:0;flex:1}
+.quiz .round-total {font-size:2.2rem;letter-spacing:-.06em;line-height:1.4;font-weight:650;font-variant-numeric:tabular-nums}
+.round-total span {color:#cadcd3;font-weight:500;font-size:.95rem;letter-spacing:0}
+.round-meter {display:flex;gap:5px;max-width:156px;margin-top:7px}
+.round-meter span {flex:1;height:4px;border-radius:4px;background:#ffffff38}
+.round-meter [data-step=now] {background:#fff}
+.round-meter [data-step=yes] {background:var(--tint)}
+.round-meter [data-step=no] {background:#ffab92}
+.study-fox {width:clamp(98px,9.1vw,132px);height:auto;transform-origin:50% 88%;pointer-events:none}
+.quiz h3 {font-size:clamp(1.36rem,2.25vw,2.06rem);line-height:1.17;max-width:23ch}
+.quiz .answers button {gap:5px;justify-content:center;padding:.56rem clamp(12px,1.2vw,18px)}
+.quiz p {min-height:3.15em;max-width:none;line-height:1.48}
+.quiz p b {color:var(--tint)}
+.quiz button.run:disabled {color:#c8d6d2;background:#ffffff14;border-color:transparent;cursor:default}
+.demo button.reflex {justify-content:center;min-width:min(100%,12rem);min-height:66px;font-size:1.2rem}
+.attempts {justify-content:space-between;gap:12px;flex-wrap:wrap;color:#eee1ff;font-size:.9rem;width:100%}
+.attempts button {gap:6px}
+.attempts b {color:var(--tint);padding-left:6px}
+@media(max-width:800px) {
+ .lab {padding-block:48px}
+ .lab .lab-head {margin-bottom:1rem;gap:.5rem}
+ .lab-head h2 {font-size:clamp(1.65rem,7.45vw,2.65rem)}
+ .lab-head a {font-size:.8rem;gap:3px}
+ .demo {min-height:350px;padding:clamp(18px,5.5vw,32px)}
+ .quiz {gap:.87rem}
+ .quiz .round-total {font-size:1.8rem}
+ .quiz .answers {gap:6px}
+ .quiz .answers button {font-size:.82rem;padding:.48rem .75rem}
+ .quiz p {font-size:.875rem;min-height:3em}
+ .study-fox {width:clamp(86px,22vw,114px)}
+ .explain {padding:clamp(18px,5.5vw,32px);gap:.8rem}
+ .lab-links {gap:6px 16px}
+}
+@media(max-width:400px) {
+ .lab .lab-links>* {font-size:.81rem}
+ .lab .lab-links button {padding-inline:14px}
+ .lab-links {gap:5px 11px}
+ .lab .answers button {padding-inline:10px}
+}
+@keyframes fox-nod {
+  0%,100% {transform:rotate(0)}
+  33% {transform:translateY(-6px) rotate(-6deg)}
+  65% {transform:rotate(3deg)}
+}
+@keyframes demo-lens {
+  from {transform:translate(10%, -8%) scale(.86);opacity:.06}
+}
+@keyframes meter-fill {from {transform:scaleX(.18)}}
+@media (prefers-reduced-motion:no-preference) {
+ html:not([data-reduce-motion=true]) {
+   .studio em,.studio .actions a svg {transition:color .44s ease}
+   .quiz[data-outcome="correct"] .study-fox,
+   button:is(:focus-visible,:hover) .nav-fox {animation:fox-nod .52s var(--glide)}
+   .quiz h3,.quiz:not([data-outcome=ready]) p,.attempts {animation:settle .26s var(--glide)}
+   .round-meter [data-step=now] {animation:meter-fill .36s var(--glide);transform-origin:left}
+
+   .demo:after {animation:demo-lens .6s var(--glide) backwards}
+   .plan-similar svg,.guide-brief svg {transition:transform .28s var(--glide)}
+   .plan-similar:hover svg,.guide-brief:hover svg {transform:translate(3px,-3px)}
+ }
+}
+@media (prefers-reduced-motion:reduce) {
+ .studio .contours,.lab button,.lab-tabs button {transition:none}
+ .demo button:enabled:hover,.lab-links button:hover {transform:none}
+}
+
+/* Keep long project details scrollable, including short landscape screens. */
+.case-dialog [role=tab] {min-height:42px}
+.case-dialog [role=tab][aria-selected=true] {color:var(--bg)}
+.case-dialog [role=tab] > span:first-child:not(:last-child) {background:var(--text)}
+.case-dialog [role=tabpanel] {min-height:0;scroll-padding:12px}
+.case-dialog [role=tabpanel]:focus-visible {outline-offset:-4px}
+.case-dialog [data-dialog-close] {min-width:44px;min-height:44px}
+.guide-panel {max-height:92dvh}
+.guide-panel [role=log] {overflow-wrap:anywhere}
+.guide-panel [role=log] a {white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.guide-panel input {min-width:0;font-size:1rem}
+.guide-panel form button {height:42px;width:42px}
+.guide-options {display:grid;gap:4px}
+.guide-options button {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;min-height:44px;text-align:left;border-bottom:1px solid var(--border);font-size:.86rem;font-weight:550;line-height:1.45}
+.guide-options svg {flex:none;color:var(--accent)}
+.guide-options button:hover {background:var(--bg)}
+@media (prefers-reduced-motion:no-preference) {
+ html:not([data-reduce-motion=true]) {
+  .guide-options button {animation:settle .32s var(--glide) backwards}
+  .guide-options button:nth-child(2) {animation-delay:35ms}
+  .guide-options button:nth-child(3) {animation-delay:70ms}
+  .guide-options button:nth-child(4) {animation-delay:105ms}
+  .guide-options button:nth-child(5) {animation-delay:140ms}
+ }
+}
+@media(max-width:639px), (max-height:560px) {
+ .case-layer {padding:8px}
+ .case-dialog {max-height:94vh;max-height:94dvh}
+ .case-dialog > div:first-child {padding:16px;gap:12px}
+ .case-dialog > div:first-child p:last-child {font-size:.82rem}
+ .case-dialog h2 {font-size:1.32rem}
+ .case-dialog .section-eyebrow {font-size:.62rem;letter-spacing:.08em}
+ .case-dialog [role=tablist] {padding:6px 10px;gap:3px;display:grid;grid-template-columns:1fr 1.25fr 1.3fr}
+ .case-dialog [role=tab] {padding:3px 4px;line-height:1.2;font-family:var(--font-sans);letter-spacing:-.01em}
+ .case-dialog [role=tabpanel] {padding:16px}
+ .case-dialog>div:last-child {padding:10px 14px}
+ .case-dialog>div:last-child>div {width:100%;gap:7px}
+ .case-dialog>div:last-child a {flex:1;justify-content:center;min-height:44px;font-size:.83rem;padding:6px 8px}
+ .case-dialog>div:last-child>button {display:none}
+ .guide-panel>div:first-child {padding:10px 12px;flex-wrap:wrap}
+ .guide-panel>div:first-child button {min-height:40px;min-width:40px}
+ .guide-panel>div:first-child p {display:none}
+ .guide-panel form {padding-bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media(max-width:355px) {
+ .guide-panel>div:first-child img {display:none}
+ .guide-panel>div:first-child {padding-inline:8px}
+}
+@media(max-height:560px) {
+ .case-dialog {display:block;overflow-y:auto;overscroll-behavior:contain}
+ .case-dialog>div:first-child {position:sticky;top:0;background:var(--surface);z-index:2;padding-block:6px}
+ .case-dialog>div:first-child p {display:none}
+ .case-dialog [role=tabpanel] {overflow:visible}
+}
+
+.shape-picks {display:flex;align-items:center;padding:2px;background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--border);border-radius:99px}
+.shape-picks button {background:none;border:1px solid transparent;color:var(--text-secondary)}
+.shape-picks button[aria-pressed=true] {background:var(--text);color:var(--bg)}
+.shape-picks button:nth-child(1) {--pick:#f87549}
+.shape-picks button:nth-child(2) {--pick:#739dff}
+.shape-picks button:nth-child(3) {--pick:#ff7fb9}
+.shape-picks button[aria-pressed=true] svg {color:color-mix(in srgb,var(--pick) 82%,var(--bg))}
+.shape-picks button:hover {border-color:var(--pick)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-reduce-motion=true]) .shape-picks button[aria-pressed=true] svg {animation:pick-art .45s var(--glide)}
+}
+@keyframes pick-art {from{transform:rotate(-38deg) scale(.78)}}
+@media(max-width:980px){
+ .knot .shape-name {position:absolute;overflow:hidden;width:1px;min-width:0;height:1px;clip-path:inset(50%)}
+ .knot button.cycle {padding-inline:12px}
+}
+@media(max-width:375px) {
+ .knot figcaption {gap:4px}
+ .knot button.cycle {padding-inline:9px;gap:4px;font-size:.72rem}
+ .shape-picks button {min-width:38px}
+}
+@media(forced-colors:active){.shape-picks button[aria-pressed=true]{outline:2px solid Highlight}}

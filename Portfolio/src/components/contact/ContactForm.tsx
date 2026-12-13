@@ -170,7 +170,7 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
         playSound("confirm");
         const refId = res.data.inquiry?.id?.slice(0, 8) ?? "saved";
         setStatusNotice(
-          `Inquiry saved securely on backend (Ref #${refId}). Pritam will reply to ${validated.cleanEmail} soon.`,
+          `Message received (Ref #${refId}). I’ll reply to ${validated.cleanEmail}.`,
         );
         setName("");
         setEmail("");
@@ -234,12 +234,12 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-4">
         <div>
           <p className="section-eyebrow">
-            {apiBase ? "Direct Inquiry · Django Backend + Mailto Fallback" : "Direct Message · Mailto Workflow"}
+            {apiBase ? "Send a message" : "Draft an email"}
           </p>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
             {apiBase
-              ? "Submissions save directly via the Django REST API with automatic mailto fallback if offline."
-              : "No backend form server — submitting opens a pre-filled draft in your email client."}
+              ? "You’ll see a reference number once your message arrives. If an email draft opens instead, send it from your email app."
+              : "Review and send the draft in your email app."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -468,7 +468,7 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
           className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition hover:border-[var(--text)]"
         >
           <Mail className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
-          <span>Direct mailto link</span>
+          <span>Email Pritam</span>
         </a>
       </div>
 

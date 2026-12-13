@@ -233,7 +233,7 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
       text:
         lang === "hi"
           ? `${portfolio.identity.fullName} ek student developer hain jo web technologies, software engineering aur practical product development explore kar rahe hain. Unka focus readable architecture aur real applications banane par hai. Printable résumé /resume par dekha ja sakta hai.`
-          : `${portfolio.identity.aboutSupporting} Education and location fields are intentionally kept editable until confirmed, and no unverified employment is claimed.`,
+          : `${portfolio.identity.aboutSupporting} You can explore his projects or open his printable résumé.`,
       links: [
         { label: "About Page", href: "/about/" },
         { label: "Online Résumé", href: "/resume/" },
@@ -244,12 +244,54 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
   return {
     text:
       lang === "hi"
-        ? "Main Portfolio Guide hoon (local knowledge base — bina kisi exposed API key ke). Aap Pritam, LearningHub, tech stack, résumé, games ya contact ke baare me poochh sakte hain."
-        : "I'm Portfolio Guide, powered by a grounded local knowledge base (no model API key exposed in the browser). Ask about Pritam, LearningHub, documented technologies, his résumé, or contact options.",
+        ? "Main Portfolio Guide hoon. Aap Pritam, LearningHub, tech stack, résumé, games ya contact ke baare me poochh sakte hain."
+        : "I'm Portfolio Guide. Ask about Pritam, LearningHub, documented technologies, his résumé, or contact options.",
     links: [
       { label: "Explore Work", href: "/work/" },
       { label: "View Résumé", href: "/resume/" },
       { label: "Contact", href: "/contact/" },
+    ],
+  };
+}
+
+// A website request can be answered locally. Never put chat text into the URL.
+export function projectEnquiry(
+  query: string,
+  preferred: AssistantLanguage,
+): AssistantReply | null {
+  const site =
+    /\b(?:web\s*site|site|web app|online store|portfolio|landing page|e-?commerce)\b|वेबसाइट|पोर्टफोलियो|ऑनलाइन दुकान|वेब ऐप/i;
+  const intent =
+    /\b(?:need|want|hire|quote|cost|price|pricing|budget|estimate|order|chahiy[ae]|banwa\w*|banva\w*|kitn[aei]|kharcha|paisa)\b|build (?:me|a|my)|बनवा|बनानी|बनाना|चाहिए|खर्च|कीमत|कितन|बजट/i;
+  if (!(site.test(query) && intent.test(query))) return null;
+  const hi =
+    preferred === "hi" ||
+    /[\u0900-\u097f]|\b(?:banwa\w*|banva\w*|chahiy[ae]|kitn[aei]|kharcha)\b/i.test(
+      query,
+    );
+  const kinds = [
+    [/online (?:store|shop)|e-?commerce|दुकान|स्टोर/i, "store"],
+    [/education|coaching|school|learning|कोचिंग|स्कूल|पढ़ाई/i, "education"],
+    [/booking|appointment|बुकिंग/i, "booking"],
+    [/portfolio|पोर्टफोलियो/i, "portfolio"],
+    [/business|व्यवसाय/i, "business"],
+    [/web app|वेब ऐप/i, "app"],
+    [/landing page|लैंडिंग पेज/i, "landing"],
+    [/blog|ब्लॉग/i, "blog"],
+  ] as const;
+  const type = kinds.find(([pattern]) => pattern.test(query))?.[1];
+  const params = new URLSearchParams();
+  if (type) params.set("type", type);
+  if (hi) params.set("lang", "hi");
+  return {
+    text: hi
+      ? "वेबसाइट पर लोग क्या कर सकें और कब तक चाहिए? नीचे फ़ॉर्म में बताइए। बजट अभी तय नहीं है तो उसे खाली छोड़ सकते हैं। प्रीतम ज़रूरतें देखकर कीमत बताएँगे।"
+      : "Tell Pritam what visitors should be able to do and when you need the site. You can leave the budget blank and ask for an estimate.",
+    links: [
+      {
+        label: hi ? "वेबसाइट का विवरण भरें" : "Start a project brief",
+        href: "/request/" + (params.toString() ? "?" + params.toString() : ""),
+      },
     ],
   };
 }

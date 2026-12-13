@@ -73,15 +73,18 @@ export function HeroSection() {
             </em>
           </h1>
           <p>
-            I design websites, build learning apps and browser games, and
-            write the Django APIs behind them.
+            From a three-question quiz to a Django API, you can try my work
+            here. Have a website in mind? Tell me what you need.
           </p>
           <div className="actions">
             <button
               onClick={() => {
                 if (location.hash !== "#work")
                   history.pushState(null, "", "#work");
-                scrollTo("#work");
+                document
+                  .getElementById("lab-heading")
+                  ?.focus({ preventScroll: true });
+                scrollTo("#work", { offset: -42 });
               }}
             >
               See the work <ArrowDownRight aria-hidden="true" size={18} />

@@ -55,6 +55,7 @@ vi.mock("@/components/SmoothScrollProvider", () => ({
 }));
 
 vi.mock("@/components/providers/PortfolioProviders", () => ({
+  useOptionalPortfolioUI: () => null,
   usePortfolioUI: () => ({
     theme: "editorial",
     toggleTheme: vi.fn(),

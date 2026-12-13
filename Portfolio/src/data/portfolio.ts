@@ -61,9 +61,9 @@ export const portfolio: PortfolioConfig = {
     githubHandle: "github.com/Pritamchaurasiya",
     linkedinUrl: "https://www.linkedin.com/in/pritam-chaurasiya-261a13367",
     linkedinLabel: "linkedin.com/in/pritam-chaurasiya-261a13367",
-    headline: "Have an idea? Let's build something meaningful.",
+    headline: "What would you like to build?",
     subtext:
-      "Reach out by email or connect via GitHub and LinkedIn. Messages compose directly into your email client — no fake form submissions.",
+      "For a website quote, share your requirements and budget. For a quick question or a collaboration, send me a message.",
   },
   /**
    * Education entries. `confirmed` is false until a real institution is added;
@@ -605,7 +605,7 @@ export const portfolio: PortfolioConfig = {
     {
       question: "How does sending a message from this site work?",
       answer:
-        "This portfolio runs statically without a private backend database. Submitting the inquiry form opens a pre-filled email draft directly in your email client addressed to pritamgamingxyz@gmail.com, and optionally lets you save drafts locally in your browser.",
+        "Choose Send inquiry to submit your message here. A reference number confirms receipt. If an email draft opens instead, review it and press Send in your email app. You can also save a draft on this device.",
     },
     {
       question: "What kind of opportunities or projects is Pritam looking for?",

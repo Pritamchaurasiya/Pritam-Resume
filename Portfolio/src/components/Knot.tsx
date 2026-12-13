@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { Pause, Play, ArrowRight } from "lucide-react";
+import { Pause, Play, ArrowRight, Blend, Orbit, Flower2 } from "lucide-react";
 import { usePortfolioUI } from "./providers/PortfolioProviders";
 
 // Project a trefoil curve and paint its cross sections from back to front.
@@ -11,6 +11,7 @@ const pigments = [
   ["#ffd1ed", "#ff71bc", 327, "#991356", "#490932", "rgba(83,4,61,.55)"],
 ] as const;
 const shapes = ["Trefoil", "Orbit", "Bloom"] as const;
+const shapeIcons = [Blend, Orbit, Flower2] as const;
 const curves = shapes.map((shape) =>
   Array.from({ length: 340 }, (_, i) => {
     const t = (i * Math.PI) / 170;
@@ -57,6 +58,9 @@ export function Knot() {
     // Keep the current geometry when another selection interrupts a morph.
     const curve = curves[0]!.map((point) => [...point]);
     const from = curve.map((point) => [...point]);
+    // Keep points in curve order for tangents and sort only the drawing list.
+    const points = curve.map(() => ({ x: 0, y: 0, z: 0, angle: 0, ratio: 0 }));
+    const slices = points.slice();
     const morphMs = 780;
     let selected = 0,
       elapsed = morphMs,
@@ -134,26 +138,26 @@ export function Knot() {
       const angle = 0.35 + Math.sin(a) * 0.32 + tilt;
       const c = Math.cos(angle),
         s = Math.sin(angle);
-      const points = curve.map(([x = 0, y = 0, z = 0]) => {
+      for (let i = 0; i < curve.length; i++) {
+        const coord = curve[i]!,
+          p = points[i]!;
+        const x = coord[0]!,
+          y = coord[1]!,
+          z = coord[2]!;
         const depth = z * c - x * s;
-        return [
-          x * c + z * s,
-          y * cp - depth * sp,
-          depth * cp + y * sp,
-        ] as const;
-      });
-      const slices = points.map(([x, y, z], i) => {
-        const [nx, ny, nz] = points[(i + 1) % points.length]!;
-        return {
-          x,
-          y,
-          z,
-          angle: Math.atan2(ny - y, nx - x),
-          ratio:
-            Math.abs(nz - z) /
-            Math.max(1e-6, Math.hypot(nx - x, ny - y, nz - z)),
-        };
-      });
+        p.x = x * c + z * s;
+        p.y = y * cp - depth * sp;
+        p.z = depth * cp + y * sp;
+      }
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i]!,
+          next = points[(i + 1) % points.length]!;
+        const dx = next.x - p.x,
+          dy = next.y - p.y,
+          dz = next.z - p.z;
+        p.angle = Math.atan2(dy, dx);
+        p.ratio = Math.abs(dz) / Math.max(1e-6, Math.hypot(dx, dy, dz));
+      }
       ctx.setTransform(pixels / 960, 0, 0, pixels / 960, 0, 0);
       ctx.clearRect(0, 0, 960, 960);
       // Reuse local-space gradients and project each slice into canvas pixels.
@@ -274,10 +278,29 @@ export function Knot() {
         />
       </div>
       <figcaption>
+        <div
+          className="shape-picks"
+          role="group"
+          aria-label="Choose a sculpture"
+        >
+          {shapes.map((name, i) => {
+            const Icon = shapeIcons[i]!;
+            return (
+              <button
+                type="button"
+                key={name}
+                onClick={() => setShape(i)}
+                title={name}
+                aria-label={"Show " + name}
+                aria-pressed={shape === i}
+              >
+                <Icon size={19} aria-hidden="true" />
+              </button>
+            );
+          })}
+        </div>
         <span className="shape-name" aria-live="polite" aria-atomic="true">
-          <span key={shape}>
-            0{shape + 1} / 03 &nbsp; {shapes[shape]}
-          </span>
+          <span key={shape}>{shapes[shape]}</span>
         </span>
         <button
           className="cycle"

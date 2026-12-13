@@ -49,7 +49,7 @@ export function NewsletterSubscribe() {
       `Hi Pritam,\n\nPlease share major project or blog updates to ${cleanEmail}.\n`,
     );
     setNotice(
-      `Opening your email client to send an updates request to ${portfolio.contact.email}. No silent background list is stored.`,
+      `Send the draft in your email app to request updates from ${portfolio.contact.email}.`,
     );
     window.location.href = `mailto:${portfolio.contact.email}?subject=${subject}&body=${body}`;
   };
@@ -66,7 +66,7 @@ export function NewsletterSubscribe() {
               Follow Project &amp; Writing Updates
             </h3>
             <p className="text-sm text-[var(--text-secondary)]">
-              Static portfolio — request email updates via your mail client or follow on GitHub and the Blog.
+              {apiBase ? "Get an email when I publish a new project or article." : "Request updates by email, or follow my blog and GitHub."}
             </p>
           </div>
         </div>

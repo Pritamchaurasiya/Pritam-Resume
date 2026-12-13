@@ -1,9 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
+  Check,
+  X,
+  RotateCcw,
+  TimerReset,
   ArrowRight,
   BookOpen,
   Braces,
@@ -36,56 +41,126 @@ const questions = [
   },
 ];
 
-function Quiz() {
-  const [index, setIndex] = useState(0);
-  const [choice, choose] = useState<number>();
+type Round = { index: number; answers: number[] };
+const freshRound: Round = { index: 0, answers: [] };
+
+function Quiz({
+  round,
+  update,
+}: {
+  round: Round;
+  update: (round: Round) => void;
+}) {
+  const { index, answers } = round;
+  const choice = answers[index];
   const q = questions[index]!;
+  const done = answers.length === questions.length;
+  const score = answers.filter(
+    (answer, i) => answer === questions[i]!.correct,
+  ).length;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const feedback = useRef<HTMLParagraphElement>(null);
+  const outcome =
+    choice === undefined ? "ready" : choice === q.correct ? "correct" : "wrong";
+  function answer(i: number) {
+    if (choice !== undefined) return;
+    update({ index, answers: [...answers, i] });
+    // Keep the next action reachable after the answer buttons become disabled.
+    requestAnimationFrame(() =>
+      feedback.current?.focus({ preventScroll: true }),
+    );
+  }
+  function advance() {
+    update(done ? freshRound : { index: index + 1, answers });
+    requestAnimationFrame(() =>
+      heading.current?.focus({ preventScroll: true }),
+    );
+  }
   return (
-    <>
-      <small>
-        Practice quiz · {index + 1} / {questions.length}
-      </small>
-      <h3>{q.ask}</h3>
-      <div className="answers">
-        {q.options.map((option, i) => (
-          <button
-            key={option}
-            disabled={choice !== undefined}
-            data-result={
-              choice === undefined
-                ? ""
-                : i === q.correct
-                  ? "correct"
-                  : choice === i
-                    ? "wrong"
-                    : ""
-            }
-            onClick={() => choose(i)}
-          >
-            {option}
-          </button>
-        ))}
+    <div className="quiz" data-outcome={outcome}>
+      <div className="quiz-top">
+        <div>
+          <small>{done ? "Final score" : "Practice quiz"}</small>
+          <div className="round-total">
+            {done ? score : index + 1} <span>/ {questions.length}</span>
+          </div>
+          <div className="round-meter" aria-hidden="true">
+            {questions.map((item, i) => (
+              <span
+                key={item.ask}
+                data-step={
+                  i < answers.length
+                    ? answers[i] === item.correct
+                      ? "yes"
+                      : "no"
+                    : i === index
+                      ? "now"
+                      : "later"
+                }
+              />
+            ))}
+          </div>
+        </div>
+        <Image
+          className="study-fox"
+          alt=""
+          width={120}
+          height={120}
+          src="/images/guide-fox.webp"
+        />
       </div>
-      <p role="status">
+      <h3 tabIndex={-1} ref={heading} key={index}>
+        {q.ask}
+      </h3>
+      <div className="answers">
+        {q.options.map((option, i) => {
+          const result =
+            choice === undefined
+              ? ""
+              : i === q.correct
+                ? "correct"
+                : i === choice
+                  ? "wrong"
+                  : "";
+          return (
+            <button
+              key={option}
+              disabled={choice !== undefined}
+              data-result={result}
+              onClick={() => answer(i)}
+            >
+              {result === "correct" ? (
+                <Check size={15} aria-hidden="true" />
+              ) : result === "wrong" ? (
+                <X size={15} aria-hidden="true" />
+              ) : null}
+              {option}
+            </button>
+          );
+        })}
+      </div>
+      <p ref={feedback} role="status" tabIndex={-1} aria-atomic="true">
         {choice === undefined
-          ? "Choose an answer to check your reasoning."
+          ? "Pick an answer to see why."
           : (choice === q.correct
               ? "Correct. "
               : "Answer: " + q.options[q.correct] + ". ") + q.why}
+        {done && (
+          <b>
+            {" "}
+            You got {score} out of {questions.length} right.
+          </b>
+        )}
       </p>
-      {choice !== undefined && (
-        <button
-          className="run"
-          onClick={() => {
-            choose(undefined);
-            setIndex((index + 1) % questions.length);
-          }}
-        >
-          {index === questions.length - 1 ? "Start again" : "Next question"}{" "}
-          <ArrowRight size={16} />
-        </button>
-      )}
-    </>
+      <button className="run" disabled={choice === undefined} onClick={advance}>
+        {done ? "Start again" : "Next question"}
+        {done ? (
+          <RotateCcw size={16} aria-hidden="true" />
+        ) : (
+          <ArrowRight size={16} aria-hidden="true" />
+        )}
+      </button>
+    </div>
   );
 }
 
@@ -151,34 +226,46 @@ function Studio() {
 
 function Reaction() {
   const [stage, setStage] = useState("Start");
-  const timer = useRef<number>(0);
+  const [times, setTimes] = useState<number[]>([]);
+  const clear = () => {
+    setTimes([]);
+    setStage("Start");
+  };
   const start = useRef(0);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  function tap() {
-    if (stage === "Wait…") {
-      clearTimeout(timer.current);
-      setStage("Too early");
-      return;
-    }
-    if (stage === "Tap now") {
-      setStage(Math.round(performance.now() - start.current) + " ms");
-      return;
-    }
-    setStage("Wait…");
-    timer.current = window.setTimeout(
+  useEffect(() => {
+    if (stage !== "Wait…") return;
+    const handle = window.setTimeout(
       () => {
         start.current = performance.now();
         setStage("Tap now");
       },
       1200 + Math.random() * 2400,
     );
+    return () => clearTimeout(handle);
+  }, [stage]);
+  function tap() {
+    if (stage === "Wait…") {
+      setStage("Too early");
+      return;
+    }
+    if (stage === "Tap now") {
+      const time = Math.round(performance.now() - start.current);
+      setTimes((prev) => [...prev.slice(-4), time]);
+      setStage(time + " ms");
+      return;
+    }
+    setStage("Wait…");
   }
   return (
     <>
       <small>Reaction timer</small>
       <h3>How fast are you?</h3>
-      <p>Press start, then tap the button as soon as it says “Tap now”.</p>
-      <button className="run" data-ready={stage === "Tap now"} onClick={tap}>
+      <p>Start a round and wait for “Tap now”. Try to beat your best time.</p>
+      <button
+        className="run reflex"
+        data-ready={stage === "Tap now"}
+        onClick={tap}
+      >
         {stage === "Wait…" || stage === "Tap now"
           ? stage
           : stage === "Start"
@@ -188,6 +275,17 @@ function Reaction() {
       <strong role="status">
         {stage.endsWith("ms") || stage === "Too early" ? stage : ""}
       </strong>
+      {times.length > 0 && (
+        <div className="attempts">
+          <span>
+            Best of last {times.length} <b>{Math.min(...times)} ms</b>
+          </span>
+          <button onClick={clear}>
+            <TimerReset size={16} aria-hidden="true" />
+            Reset
+          </button>
+        </div>
+      )}
     </>
   );
 }
@@ -197,8 +295,10 @@ const exhibits = [
     id: "learninghub",
     label: "LearningHub",
     icon: BookOpen,
-    Demo: Quiz,
-    copy: "Try a sample study session with instant feedback, then explore the full LearningHub project.",
+    Demo: null,
+    type: "education",
+    brief: "Plan a learning site",
+    copy: "I built LearningHub to help students practise a little at a time. Try three questions and see the reasoning behind each answer.",
     url: "https://learninghub-385.pages.dev/",
     action: "Visit LearningHub",
   },
@@ -207,7 +307,9 @@ const exhibits = [
     label: "Backend",
     icon: Braces,
     Demo: Probe,
-    copy: "Explore LearningHub’s backend design. For a live example, test the separate API serving this portfolio.",
+    type: "app",
+    brief: "Plan a web app",
+    copy: "See how I organised the LearningHub API. The live check here tests this portfolio’s own server and database.",
     url: "https://github.com/Pritamchaurasiya/Learning_Hub",
     action: "View source",
   },
@@ -216,7 +318,9 @@ const exhibits = [
     label: "Portfolio",
     icon: Palette,
     Demo: Studio,
-    copy: "A portfolio that adapts to how you read. Try the display controls or open the printable résumé.",
+    type: "portfolio",
+    brief: "Plan my portfolio",
+    copy: "I designed this site for reading on a phone and printing on A4. Try the display settings or open my résumé.",
     url: "/resume/",
     action: "Read résumé",
   },
@@ -225,7 +329,9 @@ const exhibits = [
     label: "Arcade",
     icon: Timer,
     Demo: Reaction,
-    copy: "Test your timing in one round. Visit the arcade for memory, reflex and number games.",
+    type: "app",
+    brief: "Plan an interactive app",
+    copy: "I made a set of short browser games. Try this reflex test, then play the full collection.",
     url: "/games/",
     action: "Enter arcade",
   },
@@ -233,6 +339,7 @@ const exhibits = [
 
 export function ReelShowcase() {
   const [current, select] = useState(0);
+  const [round, update] = useState(freshRound);
   const [open, setOpen] = useState(false);
   const item = exhibits[current]!;
   const project = portfolio.projects.find((p) => p.id === item.id)!;
@@ -240,14 +347,20 @@ export function ReelShowcase() {
     <section id="work" className="lab" aria-labelledby="lab-heading">
       <div className="editorial-container">
         <div className="lab-head">
-          <h2 id="lab-heading">
-            Selected work<span>.</span>
+          <h2 id="lab-heading" tabIndex={-1}>
+            Selected <em>work</em>
+            <span>.</span>
           </h2>
           <Link href="/work/">
             All projects <ArrowUpRight size={18} />
           </Link>
         </div>
-        <div className="lab-tabs" data-current={current} role="tablist" aria-label="Projects">
+        <div
+          className="lab-tabs"
+          data-current={current}
+          role="tablist"
+          aria-label="Projects"
+        >
           {exhibits.map(({ id, label, icon: Icon }, i) => (
             <button
               key={id}
@@ -285,9 +398,13 @@ export function ReelShowcase() {
           className="exhibit"
           tabIndex={0}
         >
-          <div className="demo" data-project={current}>
-            <div key={item.id}>
-              <item.Demo />
+          <div className="demo" key={"demo-" + item.id} data-project={current}>
+            <div>
+              {item.Demo ? (
+                <item.Demo />
+              ) : (
+                <Quiz round={round} update={update} />
+              )}
             </div>
           </div>
           <div className="explain" key={item.id}>
@@ -307,6 +424,10 @@ export function ReelShowcase() {
                 {item.action} <ArrowUpRight size={16} />
               </a>
             </div>
+            <Link className="plan-similar" href={"/request/?type=" + item.type}>
+              {item.brief}
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </div>

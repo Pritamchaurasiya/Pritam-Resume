@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { motion } from "motion/react";
@@ -169,18 +170,7 @@ export function Navbar() {
               title="Portfolio Guide (N)"
               className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 sm:px-3.5 text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
             >
-              <MessageSquare
-                className="sm:hidden"
-                aria-hidden="true"
-                size={16}
-              />
-              <span
-                className="relative hidden sm:flex h-2 w-2"
-                aria-hidden="true"
-              >
-                <span className="absolute inline-flex inset-[-3px] rounded-full bg-[var(--accent-soft)]" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
-              </span>
+              <Image src="/images/guide-fox.webp" className="nav-fox" width={26} height={26} alt=""/>
               <span className="hidden sm:inline">Talk to Guide</span>
             </button>
 

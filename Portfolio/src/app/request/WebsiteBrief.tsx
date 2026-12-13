@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowRight, Check, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { getApiBaseUrl } from "@/lib/api";
 import { portfolio } from "@/data/portfolio";
+import { examples } from "./examples";
 import "./brief.css";
 
 const initial = {
@@ -67,17 +68,27 @@ const hindiLabels: Record<string, string> = {
 };
 
 export function PresetBrief() {
-  const type = useSearchParams().get("type");
+  const params = useSearchParams();
+  const type = params.get("type");
   const preset = websiteTypes.find(([key]) => key === type)?.[1] ?? "";
-  return <WebsiteBrief preset={preset} />;
+  return <WebsiteBrief preset={preset} hindi={params.get("lang") === "hi"} />;
 }
 
-export function WebsiteBrief({ preset = "" }: { preset?: string }) {
-  const [hi, language] = useState(false);
+export function WebsiteBrief({
+  preset = "",
+  hindi = false,
+}: {
+  preset?: string;
+  hindi?: boolean;
+}) {
+  const [hi, language] = useState(hindi);
   const t = (en: string, hindi: string) => (hi ? hindi : en);
   const localize = (value: string) =>
     hi ? (hindiLabels[value] ?? value) : value;
   const [data, update] = useState({ ...initial, site_type: preset });
+  const kind = sites.find((name) => name === data.site_type);
+  const sample = kind ? examples[kind][hi ? 1 : 0] : undefined;
+  const description = useRef<HTMLTextAreaElement>(null);
   const [picked, pick] = useState<string[]>([]);
   const [step, setStep] = useState(0);
   const [error, report] = useState("");
@@ -445,9 +456,35 @@ export function WebsiteBrief({ preset = "" }: { preset?: string }) {
                         "Need everything",
                       ],
                     )}
+                    {sample && !data.requirements && (
+                      <div className="brief-example">
+                        <strong>{t("Example brief", "उदाहरण")}</strong>
+                        <p>{sample}</p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            edit("requirements", sample);
+                            requestAnimationFrame(() => {
+                              description.current?.focus();
+                              description.current?.setSelectionRange(
+                                sample.length,
+                                sample.length,
+                              );
+                            });
+                          }}
+                        >
+                          {t(
+                            "Use and edit this example",
+                            "उदाहरण लेकर बदलाव करें",
+                          )}
+                          <ArrowRight aria-hidden="true" size={16} />
+                        </button>
+                      </div>
+                    )}
                     <label>
                       {t("Project requirements", "पूरी ज़रूरत बताइए")}
                       <textarea
+                        ref={description}
                         required
                         rows={5}
                         minLength={20}
