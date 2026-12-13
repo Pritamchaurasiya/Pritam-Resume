@@ -1,6 +1,7 @@
 import type { NavItem } from "@/types/portfolio";
 
 export const primaryNav: NavItem[] = [
+  { label: "Request a website", href: "/request/", description: "Share a brief and request a quote" },
   { label: "Work", href: "/work/", description: "Featured projects & verified architecture" },
   { label: "Letter", href: "/letter/", description: "A personal letter, not a pitch" },
   { label: "Now", href: "/now/", description: "What I am focused on right now" },
@@ -26,6 +27,7 @@ export const footerExploreNav: NavItem[] = [
 ];
 
 export const footerMoreNav: NavItem[] = [
+  { label: "Request a website", href: "/request/" },
   { label: "Playground", href: "/playground/" },
   { label: "Uses", href: "/uses/" },
   { label: "Games", href: "/games/" },

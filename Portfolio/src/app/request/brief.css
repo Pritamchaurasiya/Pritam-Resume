@@ -1,0 +1,242 @@
+.brief {
+  padding: clamp(24px, 6vw, 76px) 0;
+  background: radial-gradient(
+    circle at 12% 22%,
+    var(--accent-soft),
+    transparent 44%
+  );
+}
+.brief .editorial-container {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: clamp(25px, 6vw, 76px);
+  align-items: start;
+}
+.brief aside {
+  position: sticky;
+  top: 100px;
+}
+.brief-top,
+.brief li,
+.brief-nav,
+.brief-nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brief-top {
+  justify-content: space-between;
+  font: 600 0.78rem var(--font-mono);
+  letter-spacing: 0.1em;
+}
+.brief button {
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 9px 16px;
+  min-height: 42px;
+  background: var(--surface);
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+.brief button:hover {
+  border-color: var(--accent);
+}
+.brief h1 {
+  font-size: clamp(2.5rem, 5vw, 4.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+  font-weight: 650;
+  margin: 25px 0 20px;
+}
+.brief:lang(hi) h1,
+.brief:lang(hi) h2 {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+.brief h1 span {
+  color: var(--accent);
+}
+.brief p,
+.brief small,
+.brief-mail {
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+.brief ol {
+  margin-top: 2rem;
+  display: grid;
+  gap: 16px;
+}
+.brief li {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+.brief li b {
+  display: grid;
+  place-items: center;
+  border-radius: 100%;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  font: 500 0.88rem var(--font-mono);
+}
+.brief li[aria-current] {
+  font-weight: 700;
+  color: var(--text);
+}
+.brief li[aria-current] b,
+.brief button[aria-pressed="true"],
+.brief button[type="submit"] {
+  background: var(--text);
+  color: var(--bg);
+}
+.brief section {
+  padding: clamp(20px, 4vw, 44px);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.brief h2 {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  letter-spacing: -0.04em;
+  font-weight: 650;
+  scroll-margin-top: 96px;
+  margin-bottom: 24px;
+}
+.brief fieldset {
+  min-width: 0;
+}
+.brief form > fieldset,
+.received {
+  display: grid;
+  gap: 18px;
+  animation: arrive 0.25s both;
+}
+.brief label,
+.brief legend {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.brief label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.brief input:not([type="checkbox"]),
+.brief textarea,
+.brief select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  font-size: 16px;
+  font-weight: 400;
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--text);
+}
+.brief small {
+  font-weight: 400;
+}
+.brief .picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+}
+.brief .picks button {
+  font-size: 0.81rem;
+  padding: 7px 12px;
+}
+.brief-nav {
+  margin-top: 24px;
+  justify-content: space-between;
+}
+.brief-nav button[type="submit"] {
+  margin-left: auto;
+  padding: 12px 22px;
+}
+.brief button:disabled {
+  opacity: 0.6;
+}
+.brief .consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-weight: 400;
+}
+.brief .consent input {
+  height: 20px;
+  width: 20px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.brief-mail {
+  display: block;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  text-decoration: underline;
+  font-size: 0.85rem;
+}
+.brief .summary {
+  white-space: pre-wrap;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--bg);
+  font-size: 0.9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.brief .summary button {
+  margin-bottom: 10px;
+}
+.brief [role="alert"],
+.brief [role="status"] {
+  margin-top: 16px;
+  padding: 12px;
+  background: var(--accent-soft);
+  color: var(--text);
+  border-left: 3px solid var(--accent);
+}
+.received code {
+  background: var(--bg);
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.received svg {
+  color: var(--accent);
+}
+@media (max-width: 760px) {
+  .brief .editorial-container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .brief aside {
+    position: static;
+  }
+  .brief h1 {
+    font-size: 2.2rem;
+    margin: 14px 0;
+  }
+  .brief ol {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 18px;
+  }
+  .brief li {
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.76rem;
+  }
+  .brief section {
+    padding: 18px;
+  }
+  .brief aside p {
+    font-size: 0.9rem;
+  }
+}

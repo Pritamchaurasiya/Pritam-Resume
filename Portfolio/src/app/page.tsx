@@ -1,3 +1,4 @@
+import { RequestLink } from "@/components/RequestLink";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
 import { portfolio, getVisibleTestimonials } from "@/data/portfolio";
@@ -181,6 +182,7 @@ export default function HomePage() {
                 <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
                   {portfolio.contact.subtext}
                 </p>
+                <div className="mt-5"><RequestLink /></div>
                 <div className="mt-6 space-y-2 text-sm">
                   <p className="break-all">
                     <span className="font-mono text-xs text-[var(--text-secondary)]">EMAIL: </span>

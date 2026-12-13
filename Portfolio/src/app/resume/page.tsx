@@ -1,3 +1,4 @@
+import { RequestLink } from "@/components/RequestLink";
 import type { Metadata } from "next";
 import { portfolio } from "@/data/portfolio";
 import { ResumeActions } from "@/components/resume/ResumeActions";
@@ -19,6 +20,7 @@ export default function ResumePage() {
             <p className="section-eyebrow">Online Résumé</p>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">{portfolio.resume.pdfNote}</p>
           </div>
+          <RequestLink />
           <ResumeActions />
         </div>
 

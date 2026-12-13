@@ -1,3 +1,4 @@
+import { RequestLink } from "@/components/RequestLink";
 import type { Metadata } from "next";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
@@ -22,6 +23,7 @@ export default function ContactPage() {
           <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)]">
             {portfolio.contact.subtext}
           </p>
+          <div className="mt-5"><RequestLink /></div>
         </header>
 
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">

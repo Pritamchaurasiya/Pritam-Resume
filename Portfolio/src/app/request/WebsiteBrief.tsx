@@ -1,0 +1,534 @@
+"use client";
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, Check, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { getApiBaseUrl } from "@/lib/api";
+import { portfolio } from "@/data/portfolio";
+import "./brief.css";
+
+const initial = {
+  name: "",
+  email: "",
+  mobile: "",
+  preferred_contact: "Email",
+  business: "",
+  site_type: "",
+  pages: "Not sure",
+  assets: "Need guidance",
+  requirements: "",
+  reference_url: "",
+  budget_inr: "",
+  deadline: "",
+  trap: "",
+};
+type Key = keyof typeof initial;
+const stages = [
+  ["Contact", "संपर्क"],
+  ["Website", "वेबसाइट"],
+  ["Budget", "बजट"],
+  ["Review", "जाँचें"],
+];
+const features = [
+  "Contact form",
+  "WhatsApp",
+  "Online payments",
+  "Shopping cart",
+  "Bookings",
+  "User login",
+  "Admin panel",
+  "Blog",
+  "Hindi & English",
+  "Search / SEO",
+  "Domain & hosting",
+  "Maintenance",
+];
+const sites = [
+  "Business",
+  "Online store",
+  "Portfolio",
+  "Education",
+  "Booking",
+  "Blog",
+  "Landing page",
+  "Web app",
+  "Redesign",
+  "Other",
+];
+export function WebsiteBrief() {
+  const [hi, language] = useState(false);
+  const t = (en: string, hindi: string) => (hi ? hindi : en);
+  const [data, update] = useState(initial);
+  const [picked, pick] = useState<string[]>([]);
+  const [step, setStep] = useState(0);
+  const [error, report] = useState("");
+  const [busy, wait] = useState(false);
+  const [reference, receipt] = useState("");
+  const [consent, agree] = useState(false);
+  const token = useRef("");
+  const title = useRef<HTMLHeadingElement>(null);
+  const lock = useRef(false);
+  const today = new Date().toLocaleDateString("sv-SE", {
+    timeZone: "Asia/Kolkata",
+  });
+  function go(n: number) {
+    report("");
+    setStep(n);
+    requestAnimationFrame(() => {
+      title.current?.focus({ preventScroll: true });
+      title.current?.scrollIntoView({ block: "start" });
+    });
+  }
+  function edit(k: Key, v: string) {
+    update({ ...data, [k]: v });
+    token.current = "";
+    agree(false);
+    report("");
+  }
+  const field = (k: Key) => ({
+    name: k,
+    value: data[k],
+    onChange: (
+      e: React.ChangeEvent<
+        HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+      >,
+    ) => edit(k, e.target.value),
+  });
+  const select = (k: Key, label: string, items: string[]) => (
+    <label>
+      {label}
+      <select {...field(k)}>
+        {items.map((s) => (
+          <option key={s}>{s}</option>
+        ))}
+      </select>
+    </label>
+  );
+  const labels = stages.map((x) => x[hi ? 1 : 0]);
+  const flexible = t("Flexible", "लचीली तारीख");
+  const price = data.budget_inr
+    ? "₹" + Number(data.budget_inr).toLocaleString("en-IN")
+    : t("Request an estimate", "कीमत का सुझाव चाहिए");
+  const review = [
+    [
+      data.name,
+      data.business,
+      data.email,
+      data.mobile + " · " + data.preferred_contact,
+    ],
+    [
+      data.site_type,
+      t("Pages: ", "पेज: ") + data.pages,
+      picked.join(", "),
+      data.assets,
+      data.reference_url,
+      data.requirements,
+    ],
+    [price, t("Launch: ", "लॉन्च: ") + (data.deadline || flexible)],
+  ];
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (lock.current) return;
+    const phone = data.mobile.replace(/[ ()-]/g, "");
+    if (step === 0) {
+      if (data.name.trim().length < 2)
+        return report(t("Enter your full name.", "पूरा नाम लिखें।"));
+      if (!/^(?:[6-9][0-9]{9}|\+[1-9][0-9]{7,14})$/.test(phone))
+        return report(
+          t(
+            "Enter a 10-digit Indian mobile or use + and your country code.",
+            "10 अंकों का भारतीय मोबाइल नंबर या + के साथ देश का कोड लिखें।",
+          ),
+        );
+    }
+    if (step === 1) {
+      if (!data.site_type)
+        return report(t("Choose a website type.", "वेबसाइट का प्रकार चुनें।"));
+      if (data.requirements.trim().length < 20)
+        return report(
+          t(
+            "Describe your project in at least 20 characters.",
+            "कम से कम 20 अक्षरों में ज़रूरत समझाएँ।",
+          ),
+        );
+      if (data.reference_url && !/^https?:\/\//i.test(data.reference_url))
+        return report(
+          t(
+            "Use a link starting with https:// or http://",
+            "लिंक https:// या http:// से शुरू करें।",
+          ),
+        );
+    }
+    if (step < 3) {
+      go(step + 1);
+      return;
+    }
+    if (!consent) return;
+    lock.current = true;
+    wait(true);
+    report("");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 75000);
+    try {
+      const base = getApiBaseUrl();
+      if (!base) throw Error();
+      token.current ||= crypto.randomUUID();
+      const res = await fetch(base + "/api/v1/website-requests/", {
+        method: "POST",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...data,
+          features: picked,
+          mobile: phone,
+          consent,
+          submission_key: token.current,
+          budget_inr: data.budget_inr ? Number(data.budget_inr) : null,
+          deadline: data.deadline || null,
+        }),
+      });
+      if (res.status === 429)
+        return report(
+          t(
+            "Too many attempts. Please try later or email Pritam.",
+            "बहुत बार प्रयास हुआ। बाद में कोशिश करें या ईमेल करें।",
+          ),
+        );
+      if (res.status === 400) {
+        const errors = await res.json();
+        return report(
+          t("Check these fields: ", "ये फ़ील्ड जाँचें: ") +
+            Object.keys(errors).join(", ").replaceAll("_", " "),
+        );
+      }
+      const result = await res.json();
+      if (!res.ok || !result.reference) throw Error();
+      receipt(result.reference);
+      go(4);
+    } catch {
+      report(
+        t(
+          "Could not confirm delivery. Retry with the same details or use email below.",
+          "पुष्टि नहीं मिली। वही जानकारी दोबारा भेजें या नीचे ईमेल करें।",
+        ),
+      );
+    } finally {
+      clearTimeout(timeout);
+      lock.current = false;
+      wait(false);
+    }
+  }
+  return (
+    <div className="brief" lang={hi ? "hi" : "en"}>
+      <div className="editorial-container">
+        <aside>
+          <div className="brief-top">
+            <span>PRITAM / STUDIO</span>
+            <button type="button" onClick={() => language(!hi)}>
+              {hi ? "English" : "हिन्दी"}
+            </button>
+          </div>
+          <h1>
+            {t("Request a website", "वेबसाइट बनवाएँ")}
+            <span>.</span>
+          </h1>
+          <p>
+            {t(
+              "Tell me what your visitors should be able to do. I’ll review the scope before quoting a price.",
+              "आपके ग्राहक वेबसाइट पर क्या कर सकें? आपकी ज़रूरत देखकर मैं कीमत और समय बताऊँगा।",
+            )}
+          </p>
+          <ol>
+            {labels.map((label, i) => (
+              <li key={i} aria-current={step === i ? "step" : undefined}>
+                <b>{step > i ? <Check size={16} /> : i + 1}</b>
+                {label}
+              </li>
+            ))}
+          </ol>
+        </aside>
+        <section>
+          <h2 ref={title} tabIndex={-1}>
+            {
+              [
+                t("How can I reach you?", "आपसे कैसे संपर्क करूँ?"),
+                t("What are we building?", "कैसी वेबसाइट चाहिए?"),
+                t("Budget & launch", "बजट और समय"),
+                t("Check your request", "अपनी जानकारी जाँचें"),
+                t("Request received", "अनुरोध मिल गया"),
+              ][step]
+            }
+          </h2>
+          {reference ? (
+            <div className="received">
+              <CheckCircle2 size={40} />
+              <p>
+                {t(
+                  "Save this reference for follow-up. I’ll review your brief and contact you. No payment has been taken.",
+                  "इस नंबर को सुरक्षित रखें। जानकारी देखने के बाद मैं आपसे संपर्क करूँगा। कोई भुगतान नहीं लिया गया है।",
+                )}
+              </p>
+              <code>{reference}</code>
+              <Link href="/resume/">
+                {t("Back to résumé", "रिज़्यूमे पर वापस जाएँ")}
+              </Link>
+            </div>
+          ) : (
+            <form onSubmit={submit}>
+              <fieldset key={step} disabled={busy}>
+                {step === 0 && (
+                  <>
+                    <label>
+                      {t("Full name", "पूरा नाम")}
+                      <input
+                        required
+                        autoComplete="name"
+                        maxLength={100}
+                        {...field("name")}
+                      />
+                    </label>
+                    <label>
+                      {t("Email address", "ईमेल आईडी")}
+                      <input
+                        required
+                        type="email"
+                        autoComplete="email"
+                        maxLength={254}
+                        {...field("email")}
+                      />
+                    </label>
+                    <label>
+                      {t("Mobile number", "मोबाइल नंबर")}
+                      <input
+                        required
+                        type="tel"
+                        autoComplete="tel"
+                        placeholder="+91 98765 43210"
+                        maxLength={22}
+                        {...field("mobile")}
+                      />
+                    </label>
+                    {select(
+                      "preferred_contact",
+                      t("Preferred contact", "संपर्क का तरीका"),
+                      ["Email", "Phone", "WhatsApp"],
+                    )}
+                    <label>
+                      {t(
+                        "Business or organisation (optional)",
+                        "व्यवसाय या संस्था (वैकल्पिक)",
+                      )}
+                      <input
+                        autoComplete="organization"
+                        maxLength={120}
+                        {...field("business")}
+                      />
+                    </label>
+                    <input
+                      hidden
+                      tabIndex={-1}
+                      autoComplete="off"
+                      {...field("trap")}
+                    />
+                  </>
+                )}
+                {step === 1 && (
+                  <>
+                    <fieldset>
+                      <legend>{t("Website type", "वेबसाइट का प्रकार")}</legend>
+                      <div className="picks">
+                        {sites.map((s) => (
+                          <button
+                            key={s}
+                            type="button"
+                            aria-pressed={s === data.site_type}
+                            onClick={() => edit("site_type", s)}
+                          >
+                            {s}
+                          </button>
+                        ))}
+                      </div>
+                    </fieldset>
+                    {select("pages", t("Approximate pages", "कितने पेज चाहिए?"), [
+                      "Not sure",
+                      "1",
+                      "2–5",
+                      "6–10",
+                      "11–20",
+                      "21+",
+                    ])}
+                    <fieldset>
+                      <legend>
+                        {t(
+                          "Features (select all that apply)",
+                          "ज़रूरी सुविधाएँ चुनें",
+                        )}
+                      </legend>
+                      <div className="picks">
+                        {features.map((s) => (
+                          <button
+                            key={s}
+                            type="button"
+                            aria-pressed={picked.includes(s)}
+                            onClick={() => {
+                              token.current = "";
+                              agree(false);
+                              pick(
+                                picked.includes(s)
+                                  ? picked.filter((f) => f !== s)
+                                  : [...picked, s],
+                              );
+                            }}
+                          >
+                            {s}
+                          </button>
+                        ))}
+                      </div>
+                    </fieldset>
+                    {select(
+                      "assets",
+                      t("Logo, photos & text", "लोगो, फ़ोटो और सामग्री"),
+                      [
+                        "Need guidance",
+                        "Ready",
+                        "Partially ready",
+                        "Need everything",
+                      ],
+                    )}
+                    <label>
+                      {t("Project requirements", "पूरी ज़रूरत बताइए")}
+                      <textarea
+                        required
+                        rows={5}
+                        maxLength={2500}
+                        placeholder={t(
+                          "Who is the site for? List pages, design ideas, languages, integrations and what visitors should do.",
+                          "जैसे मेरी कोचिंग के लिए कोर्स, फीस, ऑनलाइन एडमिशन और हिंदी व अंग्रेज़ी में जानकारी चाहिए।",
+                        )}
+                        {...field("requirements")}
+                      />
+                      <small>
+                        {data.requirements.length}/2500 ·{" "}
+                        {t(
+                          "Minimum 20 characters. No passwords or payment details.",
+                          "न्यूनतम 20 अक्षर। पासवर्ड या बैंक विवरण न लिखें।",
+                        )}
+                      </small>
+                    </label>
+                    <label>
+                      {t(
+                        "Existing site or reference (optional)",
+                        "पुरानी वेबसाइट या उदाहरण (वैकल्पिक)",
+                      )}
+                      <input
+                        type="url"
+                        maxLength={500}
+                        placeholder="https://example.com"
+                        {...field("reference_url")}
+                      />
+                    </label>
+                  </>
+                )}
+                {step === 2 && (
+                  <>
+                    <label>
+                      {t(
+                        "Total budget in rupees (optional)",
+                        "कुल बजट रुपये में (वैकल्पिक)",
+                      )}
+                      <input
+                        type="number"
+                        min="1"
+                        max="999999999"
+                        step="1"
+                        inputMode="numeric"
+                        placeholder="₹ INR"
+                        {...field("budget_inr")}
+                      />
+                      <small>
+                        {t(
+                          "Leave blank if you need an estimate.",
+                          "बजट तय नहीं है तो खाली छोड़ें।",
+                        )}
+                      </small>
+                    </label>
+                    <label>
+                      {t(
+                        "Preferred launch date (optional)",
+                        "लॉन्च की तारीख (वैकल्पिक)",
+                      )}
+                      <input type="date" min={today} {...field("deadline")} />
+                    </label>
+                    <p>
+                      {t(
+                        "This is a request for a quote. Price, delivery date and payment terms will be agreed separately.",
+                        "यह कीमत पूछने का अनुरोध है। अंतिम कीमत, समय और भुगतान की शर्तें बातचीत के बाद तय होंगी।",
+                      )}
+                    </p>
+                  </>
+                )}
+                {step === 3 && (
+                  <>
+                    {review.map((rows, i) => (
+                      <div className="summary" key={i}>
+                        <button type="button" onClick={() => go(i)}>
+                          {t("Edit", "बदलें")} · {labels[i]}
+                        </button>
+                        {rows.filter(Boolean).map((v, j) => (
+                          <div key={j}>{v}</div>
+                        ))}
+                      </div>
+                    ))}
+                    <label className="consent">
+                      <input
+                        type="checkbox"
+                        required
+                        checked={consent}
+                        onChange={(e) => agree(e.target.checked)}
+                      />
+                      {t(
+                        "I agree that Pritam may store these details privately and contact me about this project.",
+                        "मैं सहमत हूँ कि प्रीतम इस जानकारी को निजी रूप से सुरक्षित रख सकते हैं और इस काम के लिए मुझसे संपर्क कर सकते हैं।",
+                      )}
+                    </label>
+                  </>
+                )}
+              </fieldset>
+              {error && <p role="alert">{error}</p>}
+              {busy && (
+                <p role="status">
+                  {t(
+                    "Saving your request… Please keep this page open.",
+                    "अनुरोध भेज रहे हैं… पेज खुला रखें।",
+                  )}
+                </p>
+              )}
+              <div className="brief-nav">
+                {step > 0 && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => go(step - 1)}
+                  >
+                    <ArrowLeft size={16} />
+                    {t("Back", "पीछे")}
+                  </button>
+                )}
+                <button type="submit" disabled={busy}>
+                  {step === 3
+                    ? t("Send request", "भेजें")
+                    : step === 2
+                      ? t("Review", "जाँचें")
+                      : t("Continue", "आगे")}
+                  <ArrowRight size={17} />
+                </button>
+              </div>
+            </form>
+          )}
+          <a className="brief-mail" href={"mailto:" + portfolio.contact.email}>
+            {portfolio.contact.email}
+          </a>
+        </section>
+      </div>
+    </div>
+  );
+}
