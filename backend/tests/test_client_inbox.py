@@ -183,3 +183,30 @@ def test_owner_invite(client, settings):
         ).url
         == "/dashboard/"
     )
+
+
+@override_settings(INQUIRY_MAIL_PROVIDER="formsubmit")
+@patch("apps.inquiries.notifications.requests.post")
+def test_rejected_server_mail_offers_one_browser_attempt(post, api_client, order):
+    post.return_value.status_code = 403
+    path = "/api/v1/website-requests/"
+    receipt = api_client.post(path, order, format="json").json()
+    assert "delivery_ticket" in receipt and "email" not in receipt
+    assert WebsiteRequest.objects.get().mail_status == MailState.BROWSER
+    assert "delivery_ticket" not in api_client.post(path, order, format="json").json()
+    report = "/api/v1/mail/report/"
+    assert api_client.post(report, {"ticket": "fake"}, format="json").status_code == 400
+    data = {"ticket": receipt["delivery_ticket"]}
+    for _ in range(2):
+        assert api_client.post(report, data, format="json").status_code == 204
+    assert WebsiteRequest.objects.get().mail_status == MailState.REPORTED
+    assert post.call_count == 1
+
+
+@override_settings(INQUIRY_MAIL_PROVIDER="formsubmit")
+@patch("apps.inquiries.notifications.requests.post")
+def test_timeouts_do_not_duplicate_notifications(post, api_client, order):
+    post.side_effect = requests.ReadTimeout()
+    result = api_client.post("/api/v1/website-requests/", order, format="json")
+    assert "delivery_ticket" not in result.json()
+    assert WebsiteRequest.objects.get().mail_status == MailState.FAILED

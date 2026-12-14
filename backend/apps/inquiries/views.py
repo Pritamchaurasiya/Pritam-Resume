@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from django.core import signing
 from django.db import IntegrityError
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
@@ -14,8 +15,8 @@ from rest_framework.views import APIView
 
 from apps.core.privacy import hash_visitor
 
-from .models import ContactInquiry, MailState, NewsletterSubscriber
-from .notifications import notify_owner
+from .models import ContactInquiry, MailState, NewsletterSubscriber, WebsiteRequest
+from .notifications import delivery_receipt, notify_owner
 from .serializers import (
     ContactInquiryCreateSerializer,
     ContactInquiryOutputSerializer,
@@ -92,11 +93,13 @@ class ContactInquiryView(APIView):
         notify_owner(inquiry)
         return Response(
             {
+                **delivery_receipt(inquiry),
                 "duplicate": False,
                 "message": "Inquiry saved successfully. Pritam will review your note shortly.",
                 "inquiry": {"id": str(inquiry.id)},
             },
             status=status.HTTP_201_CREATED,
+            headers={"Cache-Control": "no-store"},
         )
 
 
@@ -174,3 +177,27 @@ class NewsletterUnsubscribeView(APIView):
         sub.status = NewsletterSubscriber.Status.UNSUBSCRIBED
         sub.save(update_fields=["status"])
         return Response({"status": sub.status, "message": "You have been unsubscribed."})
+
+
+class BrowserMailReport(APIView):
+    """Record a browser report separately from server acceptance. Never send mail here."""
+    throttle_scope = "anon"
+    permission_classes = []
+    authentication_classes = []
+
+    @extend_schema(request=dict, responses={204: None, 400: dict})
+    def post(self, request):
+        ticket = request.data.get("ticket") if isinstance(request.data, dict) else None
+        if not isinstance(ticket, str) or not 1 <= len(ticket) <= 512:
+            return Response(status=400)
+        try:
+            kind, pk, attempted = signing.loads(ticket, salt="inquiries.mail", max_age=180)
+        except (signing.BadSignature, ValueError, UnicodeError):
+            return Response(status=400)
+        model = {"websiterequest": WebsiteRequest, "contactinquiry": ContactInquiry}.get(kind)
+        if model is None:
+            return Response(status=400)
+        model.objects.filter(pk=pk, mail_status=MailState.BROWSER, mail_attempted_at=attempted).update(
+            mail_status=MailState.REPORTED
+        )
+        return Response(status=204)

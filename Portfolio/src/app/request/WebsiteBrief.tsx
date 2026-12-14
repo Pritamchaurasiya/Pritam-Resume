@@ -6,6 +6,7 @@ import { sitePlans } from "@/data/sitePlans";
 import { websiteTypes } from "@/data/websiteTypes";
 import Link from "@/components/IntentLink";
 import { ArrowRight, Check, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { notifyOwner } from "@/lib/notifyOwner";
 import { getApiBaseUrl } from "@/lib/api";
 import { portfolio } from "@/data/portfolio";
 import {
@@ -266,23 +267,24 @@ export function WebsiteBrief({
       const base = getApiBaseUrl();
       if (!base) throw Error();
       token.current ||= crypto.randomUUID();
+      const submission = {
+        ...data,
+        // The API accepts up to 16 feature labels of 60 characters each.
+        // Keep the submitted label stable across UI language changes and retries.
+        features: look
+          ? [...picked, `Design: ${look.name} (${look.description})`]
+          : picked,
+        mobile: phone,
+        consent,
+        submission_key: token.current,
+        budget_inr: data.budget_inr ? Number(data.budget_inr) : null,
+        deadline: data.deadline || null,
+      };
       const res = await fetch(base + "/api/v1/website-requests/", {
         method: "POST",
         signal: controller.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...data,
-          // The API accepts up to 16 feature labels of 60 characters each.
-          // Keep the submitted label stable across UI language changes and retries.
-          features: look
-            ? [...picked, `Design: ${look.name} (${look.description})`]
-            : picked,
-          mobile: phone,
-          consent,
-          submission_key: token.current,
-          budget_inr: data.budget_inr ? Number(data.budget_inr) : null,
-          deadline: data.deadline || null,
-        }),
+        body: JSON.stringify(submission),
       });
       if (res.status === 429)
         return report(
@@ -300,6 +302,7 @@ export function WebsiteBrief({
       }
       const result = await res.json();
       if (!res.ok || !result.reference) throw Error();
+      void notifyOwner(result.delivery_ticket, result.reference, submission);
       receipt(result.reference);
       go(4);
     } catch {

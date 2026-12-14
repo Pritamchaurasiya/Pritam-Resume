@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Dancing_Script } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { portfolio } from "@/data/portfolio";
 import { PortfolioProviders } from "@/components/providers/PortfolioProviders";
@@ -10,17 +10,18 @@ import { OptionalTools } from "@/components/layout/OptionalTools";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { PerformanceMonitor } from "@/lib/performance";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
+const plusJakartaSans = localFont({
+  src: "../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
+  weight: "200 800",
   variable: "--font-jakarta-sans",
   display: "swap",
   preload: true,
   fallback: ["system-ui", "-apple-system", "sans-serif"],
 });
 
-const handwriting = Dancing_Script({
+const handwriting = localFont({
+  src: "../../node_modules/@fontsource/dancing-script/files/dancing-script-latin-600-normal.woff2",
   weight: "600",
-  subsets: ["latin"],
   variable: "--handwriting",
   display: "swap",
   preload: false,

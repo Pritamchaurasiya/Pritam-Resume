@@ -1,5 +1,6 @@
 "use client";
 
+import { notifyOwner } from "@/lib/notifyOwner";
 import { usePrepareIntake } from "./usePrepareIntake";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { Bookmark, Check, Copy, Mail, Send, Trash2 } from "lucide-react";
@@ -158,25 +159,29 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
         attempt.current = { key: generateIdempotencyKey("inquiry"), fingerprint };
       }
       const idempotencyKey = attempt.current.key;
+      const submission = {
+        name: validated.cleanName,
+        email: validated.cleanEmail,
+        message: validated.cleanMessage,
+        project_type: projectType,
+        timeline,
+        scope_size: scopeSize,
+        idempotency_key: idempotencyKey,
+        website,
+      };
       const res = await apiRequest<ContactInquiryResponse>("/api/v1/contact/inquiries/", {
         method: "POST",
         timeoutMs: 75_000,
         headers: { "X-Idempotency-Key": idempotencyKey },
-        body: {
-          name: validated.cleanName,
-          email: validated.cleanEmail,
-          message: validated.cleanMessage,
-          project_type: projectType,
-          timeline,
-          scope_size: scopeSize,
-          idempotency_key: idempotencyKey,
-          website,
-        },
+        body: submission,
       });
       setSubmitting(false);
 
       if (res.ok) {
         attempt.current = null;
+        if (res.data.inquiry?.id) {
+          void notifyOwner(res.data.delivery_ticket, res.data.inquiry.id, submission);
+        }
         playSound("confirm");
         const refId = res.data.inquiry?.id?.slice(0, 8) ?? "saved";
         setStatusNotice(

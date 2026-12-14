@@ -153,6 +153,7 @@ export function sendBeaconOrKeepalive(path: string, payload: Record<string, unkn
 }
 
 export interface ContactInquiryResponse {
+  readonly delivery_ticket?: string;
   readonly duplicate: boolean;
   readonly message: string;
   readonly inquiry: {

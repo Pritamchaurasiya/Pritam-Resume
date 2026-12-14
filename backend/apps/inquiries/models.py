@@ -18,6 +18,8 @@ class MailState(models.TextChoices):
     SENDING = "sending", "Sending"
     ACCEPTED = "accepted", "Accepted by mail service"
     FAILED = "failed", "Delivery unconfirmed"
+    BROWSER = "browser", "Waiting for browser confirmation"
+    REPORTED = "reported", "Browser reported mail service acceptance"
 
 
 class ClientMessage(models.Model):

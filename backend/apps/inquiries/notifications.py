@@ -6,6 +6,7 @@ from datetime import timedelta
 
 import requests
 from django.conf import settings
+from django.core import signing
 from django.core.mail import EmailMessage
 from django.db.models import Q
 from django.utils import timezone
@@ -67,6 +68,10 @@ def notification(item):
     return subject, {key: value for key, value in fields.items() if value}
 
 
+class BrowserDelivery(Exception):
+    """The mail service did not accept this server-side request."""
+
+
 def dispatch(item):
     subject, fields = notification(item)
     if settings.INQUIRY_MAIL_PROVIDER == "formsubmit":
@@ -77,10 +82,22 @@ def dispatch(item):
             "https://formsubmit.co/ajax/" + settings.NOTIFY_EMAIL,
             json={**fields, "_subject": subject, "_template": "table", "_url": form},
             headers={"Accept": "application/json", "Origin": ORIGIN, "Referer": form},
-            timeout=(3.1, 8),
+            timeout=(5, 12),
             allow_redirects=False,
         )
-        return response.status_code == 200 and str(response.json().get("success")).lower() == "true"
+        # Record only a category and HTTP status. Provider bodies may contain PII.
+        if response.status_code != 200:
+            logger.warning("Mail service response HTTP %s", response.status_code)
+            if response.status_code in (400, 403, 405, 415, 422):
+                raise BrowserDelivery()
+            return False
+        result = response.json()
+        if str(result.get("success")).lower() == "true":
+            return True
+        logger.warning("Mail service did not accept submission")
+        if str(result.get("success")).lower() == "false":
+            raise BrowserDelivery()
+        return False
     if settings.INQUIRY_MAIL_PROVIDER == "django" and not settings.EMAIL_BACKEND.endswith(
         ("console.EmailBackend", "dummy.EmailBackend")
     ):
@@ -102,7 +119,7 @@ def retryable():
     stalled = timezone.now() - timedelta(minutes=3)
     return (
         Q(mail_status=MailState.FAILED)
-        | Q(mail_status=MailState.SENDING, mail_attempted_at__lt=stalled)
+        | Q(mail_status__in=[MailState.SENDING, MailState.BROWSER], mail_attempted_at__lt=stalled)
         | Q(mail_status=MailState.QUEUED, created_at__lt=stalled)
     )
 
@@ -110,15 +127,31 @@ def retryable():
 def notify_owner(item: ContactInquiry | WebsiteRequest, *, retry=False):
     row = type(item).objects.filter(pk=item.pk)
     eligible = retryable() if retry else Q(mail_status=MailState.QUEUED)
-    if not row.filter(eligible).update(
-        mail_status=MailState.SENDING, mail_attempted_at=timezone.now()
-    ):
+    attempted = timezone.now()
+    if not row.filter(eligible).update(mail_status=MailState.SENDING, mail_attempted_at=attempted):
         return False
     try:
-        accepted = dispatch(item)
-    except (requests.RequestException, ValueError, AttributeError, OSError):
-        accepted = False
-    if not accepted:
-        logger.warning("Owner notification unconfirmed for request %s", item.pk)
-    row.update(mail_status=MailState.ACCEPTED if accepted else MailState.FAILED)
-    return accepted
+        state = MailState.ACCEPTED if dispatch(item) else MailState.FAILED
+    except (BrowserDelivery, requests.ConnectTimeout, requests.exceptions.SSLError) as exc:
+        logger.warning("Mail submission unavailable (%s)", type(exc).__name__)
+        state = MailState.FAILED if retry else MailState.BROWSER
+    except (requests.RequestException, ValueError, AttributeError, OSError) as exc:
+        # A read timeout can occur after acceptance. Do not automatically resend.
+        logger.warning("Mail result unknown (%s)", type(exc).__name__)
+        state = MailState.FAILED
+    row.filter(mail_attempted_at=attempted).update(mail_status=state)
+    item.mail_attempted_at = attempted
+    item.mail_status = state
+    return state == MailState.ACCEPTED
+
+
+def delivery_receipt(item):
+    """No customer fields are returned. Only the original POST can get a ticket."""
+    if item.mail_status != MailState.BROWSER:
+        return {}
+    return {
+        "delivery_ticket": signing.dumps(
+            [item._meta.model_name, str(item.pk), item.mail_attempted_at.isoformat()],
+            salt="inquiries.mail",
+        )
+    }

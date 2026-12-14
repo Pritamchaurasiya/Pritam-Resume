@@ -52,3 +52,5 @@ Both contact forms save to Postgres first. Set `INQUIRY_MAIL_PROVIDER=formsubmit
 The portfolio footer opens `/dashboard/`. A signed-in user needs view and change permissions for both inquiry models. A new owner gets those four permissions only. Setup requires a random single-use invitation. Keep its SHA-256 digest and expiration in `inquiries_inboxinvite` and share the original only with the owner in the URL fragment of `/dashboard/setup/`. The invitation cannot reset an existing account. Keep links and passwords out of Git.
 
 Run the read-only Postman smoke checks with `newman run postman/inbox.postman_collection.json`. The Django tests use in-memory email and mocked delivery for private data and retry cases.
+
+If the server cannot connect or the mail service explicitly declines the initial submission, the original browser can submit the copy through the provider’s AJAX form. The signed receipt expires after three minutes and can only update that attempt. Browser-reported acceptance is labelled separately. A read timeout is ambiguous and does not cause an automatic resend. When a delivery report is missing, use the **Check email** filter after three minutes.

@@ -2,6 +2,7 @@ from django.urls import path
 
 from .orders import WebsiteRequestView
 from .views import (
+    BrowserMailReport,
     ContactInquiryView,
     NewsletterConfirmView,
     NewsletterSubscribeView,
@@ -9,6 +10,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path("mail/report/", BrowserMailReport.as_view(), name="browser-mail-report"),
     path("website-requests/", WebsiteRequestView.as_view(), name="website-requests"),
     path("contact/inquiries/", ContactInquiryView.as_view(), name="contact-inquiries"),
     path("newsletter/subscribe/", NewsletterSubscribeView.as_view(), name="newsletter-subscribe"),

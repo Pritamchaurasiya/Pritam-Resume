@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import MailState, WebsiteRequest
-from .notifications import notify_owner
+from .notifications import delivery_receipt, notify_owner
 
 
 class Brief(serializers.ModelSerializer):
@@ -65,5 +65,6 @@ class WebsiteRequestView(APIView):
             return Response({"detail": "Request reference already used."}, status=409)
         if created:
             notify_owner(order)
-        return Response({"reference": str(order.pk)}, status=201 if created else 200,
+        receipt = delivery_receipt(order) if created else {}
+        return Response({"reference": str(order.pk), **receipt}, status=201 if created else 200,
                         headers={"Cache-Control": "no-store"})
