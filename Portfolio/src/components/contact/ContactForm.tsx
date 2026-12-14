@@ -1,5 +1,6 @@
 "use client";
 
+import { usePrepareIntake } from "./usePrepareIntake";
 import { useState, useSyncExternalStore } from "react";
 import { Bookmark, Check, Copy, Mail, Send, Trash2 } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
@@ -77,6 +78,7 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
   const [scopeSize, setScopeSize] = useState(4);
   const [scopeExpanded, setScopeExpanded] = useState(showScopeControls);
   const [website, setWebsite] = useState("");
+  const prepareIntake = usePrepareIntake();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
@@ -152,6 +154,7 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
       const idempotencyKey = generateIdempotencyKey("inquiry");
       const res = await apiRequest<ContactInquiryResponse>("/api/v1/contact/inquiries/", {
         method: "POST",
+        timeoutMs: 75_000,
         headers: { "X-Idempotency-Key": idempotencyKey },
         body: {
           name: validated.cleanName,
@@ -220,7 +223,7 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
   };
 
   return (
-    <form onSubmit={validateAndCompose} noValidate className="editorial-card space-y-5 p-6 sm:p-8">
+    <form onInputCapture={prepareIntake} onSubmit={validateAndCompose} noValidate className="editorial-card space-y-5 p-6 sm:p-8">
       <input
         type="text"
         name="website"

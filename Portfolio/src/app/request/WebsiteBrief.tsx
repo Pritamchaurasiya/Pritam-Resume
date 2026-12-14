@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { usePrepareIntake } from "@/components/contact/usePrepareIntake";
 import { useSearchParams } from "next/navigation";
 import { sitePlans } from "@/data/sitePlans";
 import { websiteTypes } from "@/data/websiteTypes";
@@ -130,7 +131,9 @@ export function WebsiteBrief({
   const [picked, pick] = useState<string[]>([]);
   const [step, setStep] = useState(0);
   const [error, report] = useState("");
+  const prepareIntake = usePrepareIntake();
   const [busy, wait] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [reference, receipt] = useState("");
   const [consent, agree] = useState(false);
   const token = useRef("");
@@ -257,7 +260,8 @@ export function WebsiteBrief({
     wait(true);
     report("");
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 75000);
+    const delayed = setTimeout(() => setSlow(true), 4500);
+    const timeout = setTimeout(() => controller.abort(), 90_000);
     try {
       const base = getApiBaseUrl();
       if (!base) throw Error();
@@ -307,6 +311,8 @@ export function WebsiteBrief({
       );
     } finally {
       clearTimeout(timeout);
+      clearTimeout(delayed);
+      setSlow(false);
       lock.current = false;
       wait(false);
     }
@@ -432,7 +438,11 @@ export function WebsiteBrief({
               </Link>
             </div>
           ) : (
-            <form onSubmit={submit} data-stage={quick ? "quick" : step}>
+            <form
+              onInputCapture={prepareIntake}
+              onSubmit={submit}
+              data-stage={quick ? "quick" : step}
+            >
               <fieldset key={step} disabled={busy}>
                 {step === 0 && (
                   <>
@@ -744,10 +754,15 @@ export function WebsiteBrief({
               {error && <p role="alert">{error}</p>}
               {busy && (
                 <p role="status">
-                  {t(
-                    "Saving your request… Please keep this page open.",
-                    "अनुरोध भेज रहे हैं… पेज खुला रखें।",
-                  )}
+                  {slow
+                    ? t(
+                        "Still waiting for confirmation. Your details are here. Keep this page open while I check delivery.",
+                        "पुष्टि का इंतज़ार है। आपकी जानकारी इसी फ़ॉर्म में है। कृपया यह पेज खुला रखें।",
+                      )
+                    : t(
+                        "Saving your request… Please keep this page open.",
+                        "अनुरोध भेज रहे हैं… पेज खुला रखें।",
+                      )}
                 </p>
               )}
               <div className="brief-nav">

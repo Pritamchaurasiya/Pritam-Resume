@@ -86,3 +86,46 @@ test("reply request can become a detailed brief without retyping or silent conse
   await expect(form.locator(".consent input")).not.toBeChecked();
   await expect(form.locator(".summary").first()).toContainText("WhatsApp");
 });
+
+test("the reply form prepares the API only on input and sends no personal data before consent", async ({
+  page,
+}) => {
+  const checks: {
+    method: string;
+    body: string | null;
+    referrer: string | undefined;
+    url: string;
+  }[] = [];
+  let submissions = 0;
+  await page.route("**/healthz/**", async (route) => {
+    const req = route.request();
+    checks.push({
+      method: req.method(),
+      body: req.postData(),
+      referrer: req.headers().referer,
+      url: req.url(),
+    });
+    await route.abort("failed");
+  });
+  await page.route("**/api/v1/website-requests/", async (route) => {
+    submissions++;
+    await route.fulfill({ status: 201, json: { reference: "CHECK-ONLY" } });
+  });
+  await page.goto("/request/?via=whatsapp&plan=booking");
+  await expect(page.locator("textarea")).toHaveValue(/booking/);
+  expect(checks).toEqual([]);
+  await fillContact(page);
+  await expect.poll(() => checks.length).toBe(1);
+  expect(checks[0]).toMatchObject({
+    method: "HEAD",
+    body: null,
+    referrer: undefined,
+  });
+  expect(checks[0]?.url).toMatch(/\/healthz\/$/);
+  expect(submissions).toBe(0);
+  await page.locator(".consent input").check();
+  await page.locator(".brief [type=submit]").click();
+  await expect(page.locator(".received code")).toHaveText("CHECK-ONLY");
+  expect(checks).toHaveLength(1);
+  expect(submissions).toBe(1);
+});
