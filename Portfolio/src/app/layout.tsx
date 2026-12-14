@@ -47,7 +47,11 @@ export const metadata: Metadata = {
   authors: [{ name: portfolio.identity.fullName, url: portfolio.siteUrl }],
   icons: { apple: [{ url: "/app-180.png", sizes: "180x180" }] },
   manifest: "/app.webmanifest",
-  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION?.split(",")
+      .map((value) => value.trim().replace(/^google-site-verification=/, ""))
+      .filter(Boolean),
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
