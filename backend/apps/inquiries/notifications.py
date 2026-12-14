@@ -72,15 +72,19 @@ class BrowserDelivery(Exception):
     """The mail service did not accept this server-side request."""
 
 
-def dispatch(item):
+def provider_fields(item):
     subject, fields = notification(item)
+    return {**fields, "_subject": subject, "_template": "table", "_url": ORIGIN + "/contact/"}
+
+
+def dispatch(item):
     if settings.INQUIRY_MAIL_PROVIDER == "formsubmit":
         # A single activated form URL covers both intake paths. Never forward
         # arbitrary POST keys, request headers, account data, or private notes.
         form = ORIGIN + "/contact/"
         response = requests.post(
             "https://formsubmit.co/ajax/" + settings.NOTIFY_EMAIL,
-            json={**fields, "_subject": subject, "_template": "table", "_url": form},
+            json=provider_fields(item),
             headers={"Accept": "application/json", "Origin": ORIGIN, "Referer": form},
             timeout=(5, 12),
             allow_redirects=False,
@@ -101,6 +105,7 @@ def dispatch(item):
     if settings.INQUIRY_MAIL_PROVIDER == "django" and not settings.EMAIL_BACKEND.endswith(
         ("console.EmailBackend", "dummy.EmailBackend")
     ):
+        subject, fields = notification(item)
         body = "\n\n".join(f"{key}: {value}" for key, value in fields.items())
         return (
             EmailMessage(
@@ -154,4 +159,23 @@ def delivery_receipt(item):
             [item._meta.model_name, str(item.pk), item.mail_attempted_at.isoformat()],
             salt="inquiries.mail",
         )
+    }
+
+
+def browser_retry(item):
+    """Reserve one owner-requested attempt. Never return private notes or credentials."""
+    if settings.INQUIRY_MAIL_PROVIDER != "formsubmit":
+        return None
+    attempted = timezone.now()
+    claimed = type(item).objects.filter(retryable(), pk=item.pk).update(
+        mail_status=MailState.BROWSER, mail_attempted_at=attempted
+    )
+    if not claimed:
+        return None
+    item.mail_status = MailState.BROWSER
+    item.mail_attempted_at = attempted
+    return {
+        **delivery_receipt(item),
+        "recipient": settings.NOTIFY_EMAIL,
+        "fields": provider_fields(item),
     }

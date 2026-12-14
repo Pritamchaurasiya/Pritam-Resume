@@ -4,20 +4,21 @@ from datetime import timedelta
 from urllib.parse import quote, urlencode
 
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.views import LoginView
 from django.core.paginator import Paginator
 from django.db.models import CharField, Count, Q, Value
-from django.http import HttpResponseBadRequest
+from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from .models import ContactInquiry, WebsiteRequest
-from .notifications import notify_owner, retryable, whatsapp_link
+from .models import ContactInquiry, MailState, WebsiteRequest
+from .notifications import browser_retry, notify_owner, retryable, whatsapp_link
 
 INBOX_PERMISSIONS = tuple(
     f"inquiries.{action}_{model}"
@@ -77,6 +78,15 @@ def update_item(request):
         else:
             form.save(commit=False).save(update_fields=form.Meta.fields)
             messages.success(request, "Changes saved.")
+    elif action == "confirm":
+        if not model.objects.filter(retryable(), pk=item.pk).update(mail_status=MailState.CONFIRMED):
+            return HttpResponseBadRequest()
+        messages.success(request, "Gmail receipt confirmed. No email was sent.")
+    elif action == "browser-retry":
+        payload = browser_retry(item)
+        if payload is None:
+            return JsonResponse({"error": "retry_unavailable"}, status=409)
+        return JsonResponse(payload)
     elif action == "retry" and model.objects.filter(retryable(), pk=item.pk).exists():
         if notify_owner(item, retry=True):
             messages.success(request, "The email service accepted the notification.")
@@ -181,6 +191,8 @@ def inbox(request):
         "ops/inbox.html",
         {
             "page_title": "Client inbox · Pritam",
+            "browser_mail": settings.INQUIRY_MAIL_PROVIDER == "formsubmit",
+            "mailbox": settings.NOTIFY_EMAIL,
             "label": label,
             "tabs": tabs,
             "view": view,

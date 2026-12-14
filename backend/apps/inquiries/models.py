@@ -20,6 +20,7 @@ class MailState(models.TextChoices):
     FAILED = "failed", "Delivery unconfirmed"
     BROWSER = "browser", "Waiting for browser confirmation"
     REPORTED = "reported", "Browser reported mail service acceptance"
+    CONFIRMED = "confirmed", "Receipt verified in Gmail"
 
 
 class ClientMessage(models.Model):

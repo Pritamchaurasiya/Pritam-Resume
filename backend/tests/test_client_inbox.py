@@ -210,3 +210,43 @@ def test_timeouts_do_not_duplicate_notifications(post, api_client, order):
     result = api_client.post("/api/v1/website-requests/", order, format="json")
     assert "delivery_ticket" not in result.json()
     assert WebsiteRequest.objects.get().mail_status == MailState.FAILED
+
+
+@override_settings(INQUIRY_MAIL_PROVIDER="formsubmit")
+@patch("apps.inquiries.notifications.requests.post")
+def test_owner_browser_retry_private_and_single_use(post, client, staff_user, order):
+    item = WebsiteRequest.objects.create(**order, mail_status=MailState.FAILED, private_notes="secret note")
+    data = {"action": "browser-retry", "item": str(item.pk), "kind": "order"}
+    assert client.post("/dashboard/", data).status_code == 302
+    client.force_login(staff_user)
+    page = client.get("/dashboard/?view=failed")
+    assert b"Find in Gmail" in page.content and b"inbox-mail.js" in page.content
+    response = client.post("/dashboard/", data)
+    assert "no-store" in response["Cache-Control"]
+    content = response.json()
+    assert content["fields"]["Reference"] == str(item.pk)
+    assert content["fields"]["message"] == item.requirements
+    assert "secret note" not in str(content) and str(item.submission_key) not in str(content)
+    assert client.post("/dashboard/", data).status_code == 409
+    assert client.post("/api/v1/mail/report/", {"ticket": content["delivery_ticket"]}).status_code == 204
+    item.refresh_from_db()
+    assert item.mail_status == MailState.REPORTED
+    assert client.post("/dashboard/", data).status_code == 409
+    post.assert_not_called()
+
+
+@override_settings(INQUIRY_MAIL_PROVIDER="formsubmit")
+@patch("apps.inquiries.notifications.requests.post")
+def test_confirm_existing_email_never_resends(post, client, staff_user):
+    item = ContactInquiry.objects.create(
+        name="Example", email="client@example.com", message="Quote", mail_status=MailState.FAILED
+    )
+    data = {"action": "confirm", "item": str(item.pk), "kind": "message"}
+    assert client.post("/dashboard/", data).status_code == 302
+    client.force_login(staff_user)
+    assert client.post("/dashboard/", data).status_code == 302
+    item.refresh_from_db()
+    assert item.mail_status == MailState.CONFIRMED
+    assert client.post("/dashboard/", {**data, "action": "browser-retry"}).status_code == 409
+    assert b"Retry email" not in client.get("/dashboard/?view=failed").content
+    post.assert_not_called()
