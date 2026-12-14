@@ -4,7 +4,7 @@ export const INDEPENDENT_STUDY =
   "Independent study in software engineering, data structures and full-stack web development.";
 
 function educationSummary(): string {
-  if (!portfolio.education.confirmed) return INDEPENDENT_STUDY;
+  if (!portfolio.education.confirmed || !portfolio.education.entries.length) return INDEPENDENT_STUDY;
   return portfolio.education.entries
     .map((e) => `${e.program}, ${e.institution} (${e.period})`)
     .join("; ");
@@ -97,11 +97,14 @@ const escapeVCard = (value: string) =>
 
 export function buildVCard(): string {
   const { fullName, positioning } = portfolio.identity;
-  const [first = "", ...rest] = fullName.split(" ");
+  // vCard order: family; given; additional (middle) names.
+  const words = fullName.trim().split(/\s+/);
+  const family = words.length > 1 ? words.pop()! : "";
+  const [given = "", ...middle] = words;
   return [
     "BEGIN:VCARD",
     "VERSION:3.0",
-    `N:${escapeVCard(rest.join(" "))};${escapeVCard(first)};;;`,
+    `N:${escapeVCard(family)};${escapeVCard(given)};${escapeVCard(middle.join(" "))};;`,
     `FN:${escapeVCard(fullName)}`,
     `TITLE:${escapeVCard(positioning)}`,
     `EMAIL;TYPE=INTERNET:${portfolio.contact.email}`,

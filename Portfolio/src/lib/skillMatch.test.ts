@@ -32,6 +32,30 @@ describe("matchJobDescription", () => {
   });
 });
 
+describe("matchJobDescription wording", () => {
+  const found = (text: string) => matchJobDescription(text, []).notListed;
+
+  it("recognises common spellings", () => {
+    expect(found("Golang developer")).toEqual(["Go"]);
+    expect(found("Go developer")).toEqual(["Go"]);
+    expect(found("Skills: Python, Go")).toEqual(["Python", "Go"]);
+    expect(found("Node, ASP.NET")).toEqual(["C#", "Node.js"]);
+    expect(found("rest apis")).toEqual(["REST APIs"]);
+  });
+
+  it("does not count everyday English as a skill", () => {
+    expect(found("Go to each node swiftly and add guard rails")).toEqual([]);
+    expect(found("Be responsive to clients from our accessible office")).toEqual([]);
+  });
+
+  it("still reads the résumé's own wording", () => {
+    expect(matchJobDescription("responsive design, accessibility", ["Responsive & Accessible UI"])).toEqual({
+      listed: ["Accessibility", "Responsive design"],
+      notListed: [],
+    });
+  });
+});
+
 describe("résumé exports", () => {
   it("includes education in both copy formats", () => {
     expect(buildPlainTextResume()).toContain("EDUCATION\n");

@@ -13,6 +13,10 @@ const term = (label: string, source: string, flags = "i"): Term => ({
   pattern: new RegExp(`(?<![A-Za-z0-9_])(?:${source})(?![A-Za-z0-9_+#])`, flags),
 });
 
+// "Go" and "Node" are ordinary words too: count them only in a list or beside a role.
+const IN_A_LIST_OR_ROLE =
+  "(?=\\s*(?:[,/);]|$)|\\.(?!\\w)|\\s+(?:developer|engineer|programming|backend|services)\\b)";
+
 const TERMS: readonly Term[] = [
   term("TypeScript", "typescript"),
   term("JavaScript", "javascript|ecmascript|ES6"),
@@ -25,10 +29,10 @@ const TERMS: readonly Term[] = [
   term("React", "react(?:\\.?js)?(?! native)"),
   term("Tailwind CSS", "tailwind(?:\\s*css)?"),
   term("Flutter", "flutter"),
-  term("Accessibility", "accessibility|accessible|a11y|wcag"),
-  term("Responsive design", "responsive"),
+  term("Accessibility", "accessibility|a11y|wcag|accessible\\s+(?:UI|design|web|interfaces?|components?)"),
+  term("Responsive design", "responsive(?=(?:\\s*(?:&|and|,))?(?:\\s+accessible)?\\s+(?:design|web|UI|layouts?|interfaces?))"),
   term("Django", "django"),
-  term("REST APIs", "REST(?:ful)?(?:\\s+APIs?)?", ""),
+  term("REST APIs", "REST(?:ful)?|[Rr]estful|[Rr]est\\s+(?:APIs?|apis?)", ""),
   term("PostgreSQL", "postgres(?:ql)?"),
   term("Redis", "redis"),
   term("Celery", "celery"),
@@ -40,17 +44,17 @@ const TERMS: readonly Term[] = [
   // Common requirements that may not be on the résumé, reported honestly.
   term("Java", "java"),
   term("C++", "c\\+\\+"),
-  term("C#", "c#|\\.net"),
-  term("Go", "golang|Go(?=\\s*[,/)])", ""),
+  term("C#", "c#|(?:asp)?\\.net"),
+  term("Go", `[Gg]o[Ll]ang|Go${IN_A_LIST_OR_ROLE}`, ""),
   term("Rust", "rust"),
   term("PHP", "php|laravel"),
-  term("Ruby", "ruby|rails"),
-  term("Swift", "swift(?:ui)?"),
+  term("Ruby", "[Rr]uby|Rails", ""),
+  term("Swift", "Swift(?:UI)?", ""),
   term("Kotlin", "kotlin"),
   term("React Native", "react native"),
   term("Angular", "angular"),
   term("Vue", "vue(?:\\.?js)?"),
-  term("Node.js", "node(?:\\.?js)"),
+  term("Node.js", `[Nn]ode\\.?(?:js|JS)|Node${IN_A_LIST_OR_ROLE}`, ""),
   term("GraphQL", "graphql"),
   term("MongoDB", "mongo(?:db)?"),
   term("MySQL", "mysql"),

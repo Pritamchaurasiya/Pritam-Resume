@@ -643,7 +643,7 @@ export const portfolio: PortfolioConfig = {
       {
         layer: "Styling",
         choice: "Tailwind CSS v4 + CSS custom properties",
-        rationale: "Warm editorial palette (#F7F5F0 paper, #BB3D26 terracotta accent) with print A4 rules.",
+        rationale: "Warm editorial palette (#FAF9F6 paper, #BB3D26 terracotta accent) with print A4 rules.",
       },
       {
         layer: "Typography",
