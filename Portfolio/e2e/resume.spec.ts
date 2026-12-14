@@ -95,4 +95,23 @@ test.describe("Resume", () => {
       page.getByRole("textbox", { name: "Résumé for manual copying" }),
     ).toHaveCount(0);
   });
+
+  test("job match shows which requirements are listed", async ({ page }) => {
+    await page.getByText("Check this résumé against your job description").click();
+    const box = page.getByLabel(/Paste the job description/);
+    // Retried because typing can land before the dev server finishes hydrating.
+    await expect(async () => {
+      await box.fill("");
+      await box.fill("We need React and AWS.");
+      await expect(page.getByText("1 of 2")).toBeVisible({ timeout: 1000 });
+    }).toPass();
+  });
+
+  test("Save contact downloads a vCard", async ({ page }) => {
+    await expect(async () => {
+      const download = page.waitForEvent("download", { timeout: 2000 });
+      await page.getByRole("button", { name: "Save contact" }).click();
+      expect((await download).suggestedFilename()).toBe("Pritam-Chaurasiya.vcf");
+    }).toPass();
+  });
 });

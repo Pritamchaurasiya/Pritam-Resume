@@ -10,16 +10,16 @@ interface Term {
 // Whole-term matching, so "Java" is not found inside "JavaScript".
 const term = (label: string, source: string, flags = "i"): Term => ({
   label,
-  pattern: new RegExp(`(?<![A-Za-z0-9_])(?:${source})(?![A-Za-z0-9_+#])`, flags),
+  pattern: new RegExp(`(?<![A-Za-z0-9_])(?:${source})(?![A-Za-z0-9_])`, flags),
 });
 
 // "Go" and "Node" are ordinary words too: count them only in a list or beside a role.
 const IN_A_LIST_OR_ROLE =
-  "(?=\\s*(?:[,/);]|$)|\\.(?!\\w)|\\s+(?:developer|engineer|programming|backend|services)\\b)";
+  "(?=[^\\S\\r\\n]*(?:[,/);\\r\\n]|$)|\\.(?!\\w)|\\s+(?:[Dd]eveloper|[Ee]ngineer|[Pp]rogramming|[Bb]ackend|[Ss]ervices)\\b)";
 
 const TERMS: readonly Term[] = [
   term("TypeScript", "typescript"),
-  term("JavaScript", "javascript|ecmascript|ES6"),
+  term("JavaScript", "javascript|ecmascript|ES6\\+?"),
   term("Python", "python"),
   term("Dart", "dart"),
   term("SQL", "sql"),

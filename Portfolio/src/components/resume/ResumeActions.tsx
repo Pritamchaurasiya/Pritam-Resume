@@ -115,7 +115,7 @@ export function ResumeActions() {
             href={resolvedPdfUrl}
             download="Pritam-Chaurasiya-Resume.pdf"
             onClick={() => trackInteraction.downloadResume()}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 sm:px-5 py-2.5 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
+            className={`inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 sm:px-5 py-2.5 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)] ${apiBase ? "" : "col-span-2"}`}
           >
             <Download className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
             <span>Download PDF</span>

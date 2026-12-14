@@ -43,6 +43,12 @@ describe("matchJobDescription wording", () => {
     expect(found("rest apis")).toEqual(["REST APIs"]);
   });
 
+  it("handles title case, one skill per line and plus signs", () => {
+    expect(found("Go Engineer and Node Developer")).toEqual(["Go", "Node.js"]);
+    expect(found("Go\nDocker\nNode\n")).toEqual(["Docker", "Go", "Node.js"]);
+    expect(found("HTML+CSS, ES6+")).toEqual(["JavaScript", "HTML", "CSS"]);
+  });
+
   it("does not count everyday English as a skill", () => {
     expect(found("Go to each node swiftly and add guard rails")).toEqual([]);
     expect(found("Be responsive to clients from our accessible office")).toEqual([]);
