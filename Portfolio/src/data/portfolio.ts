@@ -489,18 +489,18 @@ export const portfolio: PortfolioConfig = {
     principles: [
       {
         number: "01",
-        title: "Build for real people.",
-        detail: "A product is only useful when someone can navigate, understand, and rely on it comfortably.",
+        title: "Start with the customer.",
+        detail: "Show me where your last customer got stuck. That’s the first thing we’ll work on.",
       },
       {
         number: "02",
-        title: "Prefer clear architecture.",
-        detail: "Readable abstractions and verified contracts outlast clever shortcuts.",
+        title: "Make one task work.",
+        detail: "We’ll follow a real enquiry from the first tap on your site to the message in your inbox.",
       },
       {
         number: "03",
-        title: "Iterate with honesty.",
-        detail: "Small, testable improvements compound faster than big unverified promises.",
+        title: "Try it on your phone.",
+        detail: "Before launch, we’ll check that you can see a booking, change the time and get back to the customer.",
       },
     ],
   },

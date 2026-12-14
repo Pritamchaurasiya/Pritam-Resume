@@ -1,7 +1,7 @@
 "use client";
 
 import { usePrepareIntake } from "./usePrepareIntake";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Bookmark, Check, Copy, Mail, Send, Trash2 } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 import { usePortfolioUI } from "@/components/providers/PortfolioProviders";
@@ -78,6 +78,7 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
   const [scopeSize, setScopeSize] = useState(4);
   const [scopeExpanded, setScopeExpanded] = useState(showScopeControls);
   const [website, setWebsite] = useState("");
+  const attempt = useRef<{ key: string; fingerprint: string } | null>(null);
   const prepareIntake = usePrepareIntake();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -151,7 +152,12 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
 
     if (apiBase) {
       setSubmitting(true);
-      const idempotencyKey = generateIdempotencyKey("inquiry");
+      setStatusNotice(null);
+      const fingerprint = JSON.stringify([validated, projectType, timeline, scopeSize, website]);
+      if (attempt.current?.fingerprint !== fingerprint) {
+        attempt.current = { key: generateIdempotencyKey("inquiry"), fingerprint };
+      }
+      const idempotencyKey = attempt.current.key;
       const res = await apiRequest<ContactInquiryResponse>("/api/v1/contact/inquiries/", {
         method: "POST",
         timeoutMs: 75_000,
@@ -170,6 +176,7 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
       setSubmitting(false);
 
       if (res.ok) {
+        attempt.current = null;
         playSound("confirm");
         const refId = res.data.inquiry?.id?.slice(0, 8) ?? "saved";
         setStatusNotice(
@@ -241,7 +248,7 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
           </p>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
             {apiBase
-              ? "You’ll see a reference number once your message arrives. If an email draft opens instead, send it from your email app."
+              ? "Your message is saved in my private inbox. FormSubmit also sends a copy to my email. Please leave out passwords and payment details."
               : "Review and send the draft in your email app."}
           </p>
         </div>

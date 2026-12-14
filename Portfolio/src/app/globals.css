@@ -829,3 +829,26 @@ img {
   .studio .actions a:first-child svg{display:none}
   .studio .actions a,.studio .actions .reply-link{padding-inline:7px;font-size:.76rem}
 }
+
+.voice-strip,.voice-strip button,.voice-feedback,.sound-wave { display:flex; align-items:center; gap:7px }
+.voice-strip { padding:5px 14px; border-bottom:1px solid var(--border); font-size:.75rem; color:var(--text-secondary); background:var(--bg); flex-wrap:wrap }
+.voice-strip button { min-height:40px; min-width:44px; justify-content:center; font-weight:650; border-radius:99px; color:var(--text); padding:0 10px; border:1px solid var(--border); background:var(--surface) }
+.voice-strip button:first-child { margin-right:auto; color:var(--accent-hover) }
+.voice-strip button:hover { border-color:currentColor }
+.voice-feedback { font-size:.8rem; color:var(--text-secondary); line-height:1.5 }
+.voice-feedback:empty { display:none }
+.sound-wave { gap:2px; height:18px }
+.sound-wave i { width:2px; background:var(--accent); height:45%; border-radius:3px }
+.sound-wave i:nth-child(even) {height:80%;animation-delay:-.3s}
+.sound-wave i:nth-child(3) {height:100%;animation-delay:-.15s}
+@media (prefers-reduced-motion:no-preference) {
+  .sound-wave i { animation:voice-pulse .6s ease-in-out alternate infinite }
+  @keyframes voice-pulse { to {transform:scaleY(.35)} }
+}
+@media(max-width:365px){.voice-strip {padding:4px 8px}.voice-strip>span{display:none}}
+@media(max-height:490px) {
+  .guide-panel {height:100dvh;max-height:100dvh}
+  .guide-panel>div:first-child {padding-block:4px}
+  .guide-panel>div:first-child p,.guide-panel .no-scrollbar {display:none}
+  .guide-panel form {padding-block:5px}
+}

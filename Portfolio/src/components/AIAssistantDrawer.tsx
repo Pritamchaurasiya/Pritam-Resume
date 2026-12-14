@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  detectQueryLanguage,
   getAssistantReply,
   projectEnquiry,
   suggestedQuestions,
@@ -22,6 +23,8 @@ import {
   type AssistantReply,
 } from "@/data/assistant";
 import { usePortfolioUI } from "@/components/providers/PortfolioProviders";
+import { useDictation } from "./voice/useDictation";
+import { stopNarration, useNarration } from "./voice/useNarration";
 import { useDialogFocus } from "./useDialogFocus";
 import {
   apiRequest,
@@ -36,23 +39,6 @@ interface ChatMessage {
   links?: AssistantReply["links"];
 }
 
-interface SpeechRecognitionInstance {
-  lang: string;
-  interimResults: boolean;
-  maxAlternatives: number;
-  start: () => void;
-  stop: () => void;
-  onresult:
-    | ((event: {
-        results: ArrayLike<ArrayLike<{ transcript: string }>>;
-      }) => void)
-    | null;
-  onerror: ((event: { error: string }) => void) | null;
-  onend: (() => void) | null;
-}
-
-type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
-
 function AssistantDrawerPanel() {
   const reduceMotion = useMotionPreference();
   const { setAssistantOpen, playSound } = usePortfolioUI();
@@ -61,9 +47,13 @@ function AssistantDrawerPanel() {
   const [lang, setLang] = useState<AssistantLanguage>("en");
   const [input, setInput] = useState("");
   const [speakReplies, setSpeakReplies] = useState(false);
-  const [micState, setMicState] = useState<
-    "idle" | "listening" | "denied" | "unsupported"
-  >("idle");
+  const mic = useDictation(lang, input, setInput);
+  const voice = useNarration();
+  const autoRead = useRef(false);
+  const sequence = useRef(0);
+  const hi = lang === "hi";
+  const welcomeHi =
+    "प्रीतम के प्रोजेक्ट, स्किल्स या रिज़्यूमे के बारे में पूछें। वेबसाइट बनवाने के लिए नीचे अपनी ज़रूरतें बताएँ।";
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
@@ -74,15 +64,18 @@ function AssistantDrawerPanel() {
 
   const inputRef = useRef<HTMLInputElement>(null);
   const listEndRef = useRef<HTMLDivElement>(null);
-  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
-  const idCounterRef = useRef(0);
+  useEffect(() => {
+    stopNarration();
+    return () => {
+      autoRead.current = false;
+    };
+  }, []);
 
-  useEffect(
-    () => () => {
-      recognitionRef.current?.stop();
-    },
-    [],
-  );
+  function stopAudio() {
+    sequence.current++;
+    mic.cancel();
+    voice.stop();
+  }
 
   useEffect(() => {
     if (messages.length < 2) return;
@@ -92,30 +85,47 @@ function AssistantDrawerPanel() {
     });
   }, [messages, reduceMotion]);
 
-  const speakText = (text: string) => {
-    if (
-      !speakReplies ||
-      typeof window === "undefined" ||
-      !("speechSynthesis" in window)
-    )
-      return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang === "hi" ? "hi-IN" : "en-US";
-    utterance.rate = 1;
-    window.speechSynthesis.speak(utterance);
-  };
+  const readable = (text: string) =>
+    text
+      .replace(
+        /[\w.+-]+@[\w.-]+\.\w+/g,
+        /[ऀ-ॿ]/.test(text) ? "नीचे दिए गए पते" : "the address below",
+      )
+      .replaceAll("LearningHub", "Learning Hub")
+      .replaceAll("/resume/", "résumé")
+      .replaceAll("/feed.xml", "the RSS feed");
+
+  const lastReply = [...messages].reverse().find(
+    (message) => message.role === "guide" && !message.text.endsWith("…"),
+  );
+  const lastText =
+    lastReply?.id === "welcome" && hi ? welcomeHi : lastReply?.text;
+
+  function replay() {
+    stopAudio();
+    if (lastText)
+      voice.read([readable(lastText)], /[ऀ-ॿ]/.test(lastText) ? "hi" : "en");
+  }
 
   const askQuestion = async (questionText: string) => {
     const trimmed = questionText.trim();
     if (!trimmed) return;
     playSound("tick");
 
-    idCounterRef.current += 1;
-    const seq = idCounterRef.current;
+    stopAudio();
+    const seq = sequence.current;
+    const language = detectQueryLanguage(trimmed, lang);
+    const speakText = (text: string) => {
+      if (seq === sequence.current && autoRead.current)
+        voice.read([readable(text)], /[ऀ-ॿ]/.test(text) ? "hi" : "en");
+    };
 
     const brief = projectEnquiry(trimmed, lang);
-    if (brief || !isBackendEnabled()) {
+    // Keep Hindi speech and contact details local, including when the API sleeps.
+    const local =
+      language === "hi" ||
+      /whats\s*app|[\w.-]+@|\d[\d\s-]{7,}|\bletter\b/i.test(trimmed);
+    if (brief || local || !isBackendEnabled()) {
       const reply = brief ?? getAssistantReply(trimmed, lang);
       setMessages((prev) => [
         ...prev,
@@ -159,47 +169,6 @@ function AssistantDrawerPanel() {
     speakText(reply.text);
   };
 
-  const startVoiceInput = () => {
-    if (typeof window === "undefined") return;
-    const win = window as unknown as {
-      SpeechRecognition?: SpeechRecognitionCtor;
-      webkitSpeechRecognition?: SpeechRecognitionCtor;
-    };
-    const Ctor = win.SpeechRecognition ?? win.webkitSpeechRecognition;
-    if (!Ctor) {
-      setMicState("unsupported");
-      return;
-    }
-
-    if (micState === "listening") {
-      recognitionRef.current?.stop();
-      setMicState("idle");
-      return;
-    }
-
-    const recognition = new Ctor();
-    recognition.lang = lang === "hi" ? "en-IN" : "en-US";
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-    recognition.onresult = (event) => {
-      const spoken = event.results?.[0]?.[0]?.transcript ?? "";
-      if (spoken.trim()) {
-        askQuestion(spoken);
-      }
-      setMicState("idle");
-    };
-    recognition.onerror = (event) => {
-      setMicState(event.error === "not-allowed" ? "denied" : "idle");
-    };
-    recognition.onend = () => {
-      setMicState((prev) => (prev === "listening" ? "idle" : prev));
-    };
-
-    recognitionRef.current = recognition;
-    setMicState("listening");
-    recognition.start();
-  };
-
   const starterChips = suggestedQuestions.map((item) => ({
     id: item.id,
     label: lang === "hi" ? item.labelHi : item.labelEn,
@@ -216,7 +185,10 @@ function AssistantDrawerPanel() {
       exit={{ opacity: 0 }}
       transition={{ duration: reduceMotion ? 0 : 0.18 }}
       className="no-print fixed inset-0 z-50 flex items-end justify-end bg-black/40 p-0 backdrop-blur-xs sm:p-5"
-      onClick={() => setAssistantOpen(false)}
+      onClick={() => {
+        stopAudio();
+        setAssistantOpen(false);
+      }}
     >
       <motion.div
         initial={reduceMotion ? false : { x: "100%" }}
@@ -251,7 +223,10 @@ function AssistantDrawerPanel() {
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setLang((prev) => (prev === "en" ? "hi" : "en"))}
+              onClick={() => {
+                stopAudio();
+                setLang(hi ? "en" : "hi");
+              }}
               aria-label="Switch guide language between English and Hindi/Hinglish"
               className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
             >
@@ -260,7 +235,12 @@ function AssistantDrawerPanel() {
 
             <button
               type="button"
-              onClick={() => setSpeakReplies((prev) => !prev)}
+              onClick={() => {
+                autoRead.current = !speakReplies;
+                setSpeakReplies(!speakReplies);
+                if (speakReplies) stopAudio();
+                else replay();
+              }}
               aria-pressed={speakReplies}
               aria-label={
                 speakReplies
@@ -281,7 +261,10 @@ function AssistantDrawerPanel() {
 
             <button
               type="button"
-              onClick={() => setAssistantOpen(false)}
+              onClick={() => {
+                stopAudio();
+                setAssistantOpen(false);
+              }}
               data-dialog-close=""
               aria-label="Close Portfolio Guide (Escape)"
               className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-secondary)] transition hover:text-[var(--text)]"
@@ -291,6 +274,55 @@ function AssistantDrawerPanel() {
           </div>
         </div>
 
+        <div className="voice-strip">
+          <button
+            type="button"
+            onClick={voice.current === null ? replay : stopAudio}
+          >
+            {voice.current === null ? (
+              <Volume2 size={15} aria-hidden />
+            ) : (
+              <span aria-hidden className="sound-wave">
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+            )}
+            {voice.current !== null
+              ? hi
+                ? "रोकें"
+                : "Stop audio"
+              : messages.length === 1
+                ? hi
+                  ? "परिचय सुनें"
+                  : "Listen to intro"
+                : hi
+                  ? "फिर सुनें"
+                  : "Replay reply"}
+          </button>
+          <span>
+            {speakReplies
+              ? hi
+                ? "जवाब सुनें · चालू"
+                : "Auto-read on"
+              : hi
+                ? "हिन्दी"
+                : "English"}
+          </span>
+          <button
+            type="button"
+            aria-label={"Reading speed " + voice.speed + "×"}
+            onClick={() =>
+              voice.changeSpeed(
+                voice.speed === 1 ? 1.2 : voice.speed === 1.2 ? 0.85 : 1,
+              )
+            }
+          >
+            {voice.speed}×
+          </button>
+        </div>
         <div
           data-lenis-prevent=""
           className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4"
@@ -310,14 +342,17 @@ function AssistantDrawerPanel() {
                 >
                   <p>
                     {msg.id === "welcome" && lang === "hi"
-                      ? "प्रीतम के प्रोजेक्ट, स्किल्स या रिज़्यूमे के बारे में पूछें। वेबसाइट बनवाने के लिए नीचे अपनी ज़रूरतें बताएँ।"
+                      ? welcomeHi
                       : msg.text}
                   </p>
                   {msg.id === "welcome" && (
                     <Link
                       href={lang === "hi" ? "/request/?lang=hi" : "/request/"}
                       className="guide-brief"
-                      onClick={() => setAssistantOpen(false)}
+                      onClick={() => {
+                        stopAudio();
+                        setAssistantOpen(false);
+                      }}
                     >
                       {lang === "hi" ? "वेबसाइट बनवाएँ" : "Request a website"}
                       <ArrowUpRight size={16} aria-hidden="true" />
@@ -344,7 +379,10 @@ function AssistantDrawerPanel() {
                           <Link
                             key={item.href}
                             href={item.href}
-                            onClick={() => setAssistantOpen(false)}
+                            onClick={() => {
+                              stopAudio();
+                              setAssistantOpen(false);
+                            }}
                             className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 font-mono text-[11px] text-[var(--accent)] hover:border-[var(--accent)]"
                           >
                             <span>{item.label}</span>
@@ -374,9 +412,7 @@ function AssistantDrawerPanel() {
           <div ref={listEndRef} />
         </div>
 
-        {(messages.length > 1 ||
-          micState === "denied" ||
-          micState === "unsupported") && (
+        {(messages.length > 1 || mic.label || voice.problem) && (
           <div className="border-t border-[var(--border)] bg-[var(--bg)] px-4 py-2.5">
             {messages.length > 1 && (
               <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
@@ -392,16 +428,18 @@ function AssistantDrawerPanel() {
                 ))}
               </div>
             )}
-            {micState === "denied" && (
-              <p className="mt-1 text-[11px] text-[var(--accent)]">
-                Microphone access was denied. Please type your question below.
-              </p>
-            )}
-            {micState === "unsupported" && (
-              <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
-                Speech recognition is unavailable in this browser.
-              </p>
-            )}
+            <p role="status" className="voice-feedback">
+              {mic.listening && (
+                <span className="sound-wave" aria-hidden>
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              )}
+              {mic.label || voice.problem}
+            </p>
           </div>
         )}
 
@@ -415,17 +453,19 @@ function AssistantDrawerPanel() {
         >
           <button
             type="button"
-            onClick={startVoiceInput}
-            aria-label={
-              micState === "listening" ? "Stop listening" : "Start voice input"
-            }
+            onClick={() => {
+              sequence.current++;
+              mic.toggle();
+            }}
+            aria-pressed={mic.listening}
+            aria-label={mic.listening ? "Stop listening" : "Start voice input"}
             className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition ${
-              micState === "listening"
+              mic.listening
                 ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
                 : "border-[var(--border)] bg-[var(--bg)] text-[var(--text-secondary)] hover:text-[var(--text)]"
             }`}
           >
-            {micState === "listening" ? (
+            {mic.listening ? (
               <MicOff className="h-4 w-4" aria-hidden="true" />
             ) : (
               <Mic className="h-4 w-4" aria-hidden="true" />
@@ -436,7 +476,11 @@ function AssistantDrawerPanel() {
             ref={inputRef}
             type="text"
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            maxLength={500}
+            onChange={(e) => {
+              mic.cancel();
+              setInput(e.target.value);
+            }}
             placeholder={
               lang === "hi"
                 ? "Pritam ya LearningHub ke baare me puchhein..."

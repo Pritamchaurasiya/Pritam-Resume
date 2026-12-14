@@ -157,8 +157,6 @@ export interface ContactInquiryResponse {
   readonly message: string;
   readonly inquiry: {
     readonly id: string;
-    readonly status: string;
-    readonly created_at: string;
   };
 }
 

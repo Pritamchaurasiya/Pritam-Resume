@@ -65,7 +65,7 @@ export function Footer() {
               {portfolio.identity.fullName} — {portfolio.identity.positioning}. I build websites, booking tools and web apps.
             </p>
             <p className="font-mono text-xs text-[var(--text-secondary)]">
-              Ask the Guide about Pritam’s projects in English or Hinglish.
+              Ask the Guide about Pritam’s projects in English, Hindi or Hinglish.
             </p>
             <InstallApp />
           </div>
@@ -162,6 +162,9 @@ export function Footer() {
             <Link href="/colophon/" className="transition hover:text-[var(--text)]">
               Built with Next.js, React &amp; TypeScript
             </Link>
+            <a href="https://pritam-resume-api.onrender.com/dashboard/" rel="nofollow noreferrer" className="transition hover:text-[var(--text)]">
+              Owner dashboard
+            </a>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">

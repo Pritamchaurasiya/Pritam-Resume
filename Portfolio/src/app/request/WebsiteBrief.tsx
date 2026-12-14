@@ -748,6 +748,12 @@ export function WebsiteBrief({
                             "मैं सहमत हूँ कि प्रीतम इस जानकारी को निजी रूप से सुरक्षित रख सकते हैं और इस काम के लिए मुझसे संपर्क कर सकते हैं।",
                           )}
                     </label>
+                    <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {t(
+                        "FormSubmit emails me a copy of your details. Please leave out passwords and payment details.",
+                        "FormSubmit आपकी जानकारी की एक कॉपी मुझे ईमेल करता है। पासवर्ड या भुगतान की जानकारी यहाँ न लिखें।",
+                      )}
+                    </p>
                   </>
                 )}
               </fieldset>

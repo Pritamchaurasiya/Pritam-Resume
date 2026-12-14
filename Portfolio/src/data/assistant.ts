@@ -44,6 +44,7 @@ export const suggestedQuestions: SuggestedQuestion[] = [
 const lh = portfolio.projects[0]!;
 
 export function detectQueryLanguage(query: string, preferred: AssistantLanguage): AssistantLanguage {
+  if (/[ऀ-ॿ]/.test(query)) return "hi";
   const lower = query.toLowerCase();
   const hinglishMarkers = [
     "kya",
@@ -76,7 +77,15 @@ export function detectQueryLanguage(query: string, preferred: AssistantLanguage)
 export function getAssistantReply(rawQuery: string, preferredLang: AssistantLanguage = "en"): AssistantReply {
   const query = rawQuery.trim();
   const lang = detectQueryLanguage(query, preferredLang);
-  const q = query.toLowerCase();
+  const q = query.toLowerCase()
+    .replace(/व्?ह?[ॉा]ट्स\s*(?:ऐ|ए|अ)?प{1,2}/g, "whatsapp")
+    .replace(/संपर्क|सम्पर्क|फ़ोन|मोबाइल|ईमेल|ई-मेल|कॉन्टैक्ट|कांटेक्ट|बात कर/g, "contact")
+    .replace(/गिट\s*हब/g, "github")
+    .replace(/टेक्नोलॉजी|स्किल|तकनीक|कौशल/g, "tech")
+    .replace(/लर्निंग\s*हब|प्रोजेक्ट|परियोजना|डेमो/g, "project")
+    .replace(/चिट्ठी|पत्र|लेटर/g, "letter")
+    .replace(/प्रीतम|प्रितम|रिज़?्यूमे|रेज़?्यूमे|बायोडाटा/g, "pritam")
+    .replace(/ब्लॉग/g, "blog").replace(/गेम/g, "game");
 
   if (!query) {
     return {
@@ -91,7 +100,7 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
     return {
       text:
         lang === "hi"
-          ? `Pritam ka GitHub profile ${portfolio.contact.githubHandle} par hai, aur featured project LearningHub ka source repository GitHub par available hai.`
+          ? `प्रीतम की गिटहब प्रोफ़ाइल और लर्निंग हब का कोड नीचे दिए गए लिंक पर मिलेंगे।`
           : `Pritam's GitHub profile is at ${portfolio.contact.githubHandle}, and the LearningHub repository is public on GitHub.`,
       links: [
         { label: "GitHub Profile", href: portfolio.contact.githubUrl, external: true },
@@ -114,7 +123,7 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
     return {
       text:
         lang === "hi"
-          ? `WhatsApp par jawab ke liye form bharein. Aap Pritam ko direct email (${portfolio.contact.email}) bhej sakte hain, ya LinkedIn aur GitHub par connect kar sakte hain.`
+          ? `वॉट्सऐप पर जवाब पाने के लिए छोटा फ़ॉर्म भरें। आप प्रीतम को ${portfolio.contact.email} पर ईमेल भी कर सकते हैं।`
           : `Request a WhatsApp reply using the short form. You can also reach Pritam directly at ${portfolio.contact.email}, or connect via LinkedIn and GitHub.`,
       links: [
         { label: lang === "hi" ? "WhatsApp पर जवाब माँगें" : "Request a WhatsApp reply", href: lang === "hi" ? "/request/?via=whatsapp&lang=hi" : "/request/?via=whatsapp" },
@@ -137,7 +146,7 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
     return {
       text:
         lang === "hi"
-          ? `LearningHub repository me yeh documented technologies hain: ${stackList}. Yeh portfolio khud Next.js 16, React, TypeScript aur Tailwind CSS me bana hai.`
+          ? `लर्निंग हब में ${stackList} का इस्तेमाल हुआ है। इस वेबसाइट के लिए प्रीतम ने Next.js, React और TypeScript का इस्तेमाल किया है।`
           : `Documented technologies in the LearningHub repository include: ${stackList}. This portfolio itself is built with Next.js 16 App Router, React, TypeScript, and Tailwind CSS.`,
       links: [
         { label: "Inspect Work Details", href: "/work/" },
@@ -150,7 +159,7 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
     return {
       text:
         lang === "hi"
-          ? `LearningHub ek e-learning platform project hai jo structured courses, interactive ebooks, assessments aur AI-assisted tutoring explore karta hai. Iska live demo Cloudflare Pages par available hai aur status abhi "in-progress" rakha gaya hai taaki sab claims repository ke actual code se match karein.`
+          ? `लर्निंग हब पढ़ाई के लिए एक ऑनलाइन प्लेटफ़ॉर्म है। इसमें कोर्स, किताबें और अभ्यास के लिए टेस्ट हैं। अभी इस पर काम चल रहा है। आप नीचे इसका डेमो देख सकते हैं।`
           : `${lh.description} The repository organizes Django REST Framework domain apps (users, courses, ebooks, tests_engine, ai_tutor, gamification) alongside Flutter and React web workspaces, with a public demo on Cloudflare Pages. It is marked honestly as in-progress.`,
       links: [
         { label: "Live Demo", href: lh.liveUrl ?? "#", external: true },
@@ -164,7 +173,7 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
     return {
       text:
         lang === "hi"
-          ? "Pritam ke technical articles /blog par available hain (jaise LearningHub architecture aur workflow breakdown), aur /feed.xml RSS feed bhi export hota hai."
+          ? "प्रीतम के ब्लॉग में पढ़िए कि उन्होंने लर्निंग हब कैसे बनाया।"
           : "You can read technical articles on /blog/ (covering LearningHub architecture and workflow verification) or subscribe via the static RSS feed at /feed.xml.",
       links: [
         { label: "Read Blog", href: "/blog/" },
@@ -177,7 +186,7 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
     return {
       text:
         lang === "hi"
-          ? "/approach page par 4-stage philosophy aur 19-step engineering workflow diya hai, aur /colophon par design tokens + interactive CLI inspector milta hai."
+          ? "प्रीतम के काम करने का तरीका चार चरणों में समझें। नीचे डिज़ाइन की जानकारी भी है।"
           : "Check /approach/ for the 4-stage methodology and interactive 19-step lifecycle, or visit /colophon/ for architecture notes and the interactive CLI inspector.",
       links: [
         { label: "19-Step Approach", href: "/approach/" },
@@ -190,7 +199,7 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
     return {
       text:
         lang === "hi"
-          ? "/playground par client-side Pomodoro Timer, Unit Converter, WCAG Contrast Checker, JSON Formatter, terminal CLI aur live Theme Studio sab ek saath milte hain."
+          ? "प्लेग्राउंड में आप टाइमर चला सकते हैं, इकाइयाँ बदल सकते हैं और रंगों का कंट्रास्ट जाँच सकते हैं।"
           : "Visit /playground/ for browser-based tools (Pomodoro Timer, Unit Converter, WCAG Contrast Checker, JSON Formatter), the interactive terminal CLI, and live Theme Studio controls.",
       links: [
         { label: "Open Playground", href: "/playground/" },
@@ -203,8 +212,8 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
     return {
       text:
         lang === "hi"
-          ? "Aap /letter (personal manifesto), /now (current focus), /uses (daily setup), aur /notes (short learning notes) pages explore kar sakte hain."
-          : "You can read Pritam's personal manifesto on /letter/, see current priorities on /now/, inspect daily tools on /uses/, and expand quick takeaways on /notes/.",
+          ? "प्रीतम के पत्र में पढ़िए या सुनिए कि वे आपके साथ वेबसाइट कैसे बनाएँगे।"
+          : "Read or listen to Pritam’s letter about building a website with you, or explore his current work and notes.",
       links: [
         { label: "Letter", href: "/letter/" },
         { label: "Now", href: "/now/" },
@@ -218,7 +227,7 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
     return {
       text:
         lang === "hi"
-          ? "Portfolio me /games arcade hai jahan 4 interactive games hain: featured Pi Rush (60s math/memory/tap sprint), Reaction Timer, Memory Match, aur Orbit Dodge."
+          ? "गेम्स पेज पर पाई रश, रिएक्शन टाइमर, मेमोरी मैच और ऑर्बिट डॉज खेल सकते हैं।"
           : "The /games/ playground hosts four lazy-loaded browser games: Pi Rush (60s 3-round brain arcade), Reaction Timer, Memory Match, and Orbit Dodge (with local best scores).",
       links: [{ label: "Open Arcade", href: "/games/" }],
     };
@@ -236,7 +245,7 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
     return {
       text:
         lang === "hi"
-          ? `${portfolio.identity.fullName} ek Forward Deployment Engineer hain. Woh aapke saath enquiries, bookings aur orders ka process samajhte hain, website banate hain aur launch se pehle use test karte hain. Printable résumé /resume par dekha ja sakta hai.`
+          ? `प्रीतम चौरसिया एक फ़ॉरवर्ड डिप्लॉयमेंट इंजीनियर हैं। वे आपके साथ मिलकर बुकिंग और ऑर्डर जैसी ज़रूरतों के लिए वेबसाइट बनाते हैं। आप नीचे उनका रिज़्यूमे देख सकते हैं।`
           : `${portfolio.identity.aboutSupporting} Explore my projects or open my printable résumé.`,
       links: [
         { label: "About Page", href: "/about/" },
@@ -248,7 +257,7 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
   return {
     text:
       lang === "hi"
-        ? "Main Portfolio Guide hoon. Aap Pritam, LearningHub, tech stack, résumé, games ya contact ke baare me poochh sakte hain."
+        ? "आप प्रीतम के काम के बारे में पूछ सकते हैं। वेबसाइट बनवाने के लिए बताइए कि आपके ग्राहक उस पर क्या कर सकें।"
         : "I'm Portfolio Guide. Ask about Pritam, LearningHub, documented technologies, his résumé, or contact options.",
     links: [
       { label: "Explore Work", href: "/work/" },
@@ -285,6 +294,7 @@ export function projectEnquiry(
   ] as const;
   const type = kinds.find(([pattern]) => pattern.test(query))?.[1];
   const params = new URLSearchParams();
+  if (/whats\s*app|व्?ह?[ॉा]ट्स/i.test(query)) params.set("via", "whatsapp");
   if (type) params.set("type", type);
   if (hi) params.set("lang", "hi");
   return {
