@@ -8,36 +8,9 @@ from celery import shared_task
 from django.conf import settings
 from django.core.mail import send_mail
 
-from .models import ContactInquiry, NewsletterSubscriber
+from .models import NewsletterSubscriber
 
 logger = logging.getLogger(__name__)
-
-
-@shared_task(ignore_result=True)
-def send_inquiry_notification_task(inquiry_id: str) -> None:
-    inquiry = ContactInquiry.objects.filter(id=inquiry_id).first()
-    if inquiry is None:
-        return
-    subject = f"[Portfolio Inquiry] {inquiry.project_type} from {inquiry.name}"
-    body = (
-        f"Name: {inquiry.name}\n"
-        f"Reply-To: {inquiry.email}\n"
-        f"Project Type: {inquiry.project_type}\n"
-        f"Timeline: {inquiry.timeline}\n"
-        f"Scope Size: {inquiry.scope_size}\n"
-        f"Reference ID: {inquiry.id}\n\n"
-        f"{inquiry.message}\n"
-    )
-    try:
-        send_mail(
-            subject=subject,
-            message=body,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[settings.NOTIFY_EMAIL],
-            fail_silently=True,
-        )
-    except Exception as exc:  # pragma: no cover
-        logger.warning("Failed to dispatch inquiry email notification: %s", exc)
 
 
 @shared_task(ignore_result=True)

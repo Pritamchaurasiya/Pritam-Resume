@@ -1,0 +1,196 @@
+"""Private client inbox. Portfolio visitors never receive a client list."""
+
+from datetime import timedelta
+from urllib.parse import quote, urlencode
+
+from django import forms
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.views import LoginView
+from django.core.paginator import Paginator
+from django.db.models import CharField, Count, Q, Value
+from django.http import HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods
+
+from .models import ContactInquiry, WebsiteRequest
+from .notifications import notify_owner, retryable, whatsapp_link
+
+INBOX_PERMISSIONS = tuple(
+    f"inquiries.{action}_{model}"
+    for model in ("contactinquiry", "websiterequest")
+    for action in ("view", "change")
+)
+
+
+class InboxLogin(LoginView):
+    template_name = "ops/login.html"
+    next_page = "client-inbox"
+
+
+class OrderUpdate(forms.ModelForm):
+    class Meta:
+        model = WebsiteRequest
+        fields = ("status", "follow_up", "quote_inr", "private_notes")
+        widgets = {
+            "follow_up": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "private_notes": forms.Textarea(attrs={"rows": 2}),
+        }
+
+
+class MessageUpdate(forms.ModelForm):
+    class Meta:
+        model = ContactInquiry
+        fields = ("status", "admin_notes")
+        widgets = {"admin_notes": forms.Textarea(attrs={"rows": 2})}
+
+
+def due_soon(today):
+    return (Q(follow_up__lte=today) | Q(deadline__lte=today + timedelta(days=7))) & ~Q(
+        status__in=["complete", "closed"]
+    )
+
+
+def update_item(request):
+    kind = request.POST.get("kind")
+    if kind not in ("order", "message"):
+        return HttpResponseBadRequest()
+    order = kind == "order"
+    model = WebsiteRequest if order else ContactInquiry
+    item = get_object_or_404(model, pk=forms.UUIDField().clean(request.POST["item"]))
+    action = request.POST.get("action")
+    if action == "flag":
+        item.important = not item.important
+        item.save(update_fields=["important"])
+        messages.success(
+            request, "Marked important." if item.important else "Removed from important."
+        )
+    elif action == "update":
+        form = (OrderUpdate if order else MessageUpdate)(request.POST, instance=item)
+        if not form.is_valid():
+            messages.error(
+                request, "Check the status, follow-up date or quote. Changes were not saved."
+            )
+        else:
+            form.save(commit=False).save(update_fields=form.Meta.fields)
+            messages.success(request, "Changes saved.")
+    elif action == "retry" and model.objects.filter(retryable(), pk=item.pk).exists():
+        if notify_owner(item, retry=True):
+            messages.success(request, "The email service accepted the notification.")
+        else:
+            messages.error(request, "Delivery could not be confirmed. The original is safe here.")
+    else:
+        return HttpResponseBadRequest()
+    return redirect(request.get_full_path())
+
+
+def index_rows(query, kind):
+    return (
+        query.order_by()
+        .annotate(kind=Value(kind, output_field=CharField()))
+        .values("pk", "created_at", "kind")
+    )
+
+
+@never_cache
+@login_required(login_url="inbox-login")
+@permission_required(INBOX_PERMISSIONS, raise_exception=True)
+@require_http_methods(["GET", "POST"])
+def inbox(request):
+    if request.method == "POST":
+        try:
+            return update_item(request)
+        except (KeyError, forms.ValidationError):
+            return HttpResponseBadRequest()
+
+    today = timezone.localdate()
+    orders = WebsiteRequest.objects.all()
+    notes = ContactInquiry.objects.all()
+    views = {
+        "new": ("New", orders.filter(status="new"), notes.filter(status="new")),
+        "orders": ("Orders", orders, notes.none()),
+        "messages": ("Messages", orders.none(), notes),
+        "important": ("Important", orders.filter(important=True), notes.filter(important=True)),
+        "due": ("Due soon", orders.filter(due_soon(today)), notes.none()),
+        "failed": ("Check email", orders.filter(retryable()), notes.filter(retryable())),
+        "all": ("All", orders, notes),
+    }
+    view = request.GET.get("view", "new")
+    if view not in views:
+        view = "new"
+    label, filtered_orders, filtered_notes = views[view]
+    shared = {
+        "total": Count("pk"),
+        "new": Count("pk", filter=Q(status="new")),
+        "important": Count("pk", filter=Q(important=True)),
+        "failed": Count("pk", filter=retryable()),
+    }
+    order_counts = orders.aggregate(**shared, due=Count("pk", filter=due_soon(today)))
+    message_counts = notes.aggregate(**shared)
+    counts = {key: order_counts[key] + message_counts[key] for key in shared}
+    counts.update(
+        orders=order_counts["total"],
+        messages=message_counts["total"],
+        due=order_counts["due"],
+        all=counts["total"],
+    )
+    tabs = [(key, title, counts[key]) for key, (title, _, _) in views.items()]
+    rows = (
+        index_rows(filtered_orders, "order")
+        .union(index_rows(filtered_notes, "message"), all=True)
+        .order_by("-created_at", "kind", "pk")
+    )
+    page = Paginator(rows, 15).get_page(request.GET.get("page"))
+    by_type = {
+        kind: qs.annotate(needs_retry=retryable()).in_bulk(
+            [r["pk"] for r in page if r["kind"] == kind]
+        )
+        for kind, qs in (("order", orders), ("message", notes))
+    }
+    cards = []
+    for row in page:
+        item = by_type[row["kind"]].get(row["pk"])
+        if not item:
+            continue
+        order = row["kind"] == "order"
+        form = (OrderUpdate if order else MessageUpdate)(
+            instance=item, auto_id=f"field-{item.pk}-%s"
+        )
+        cards.append(
+            {
+                "item": item,
+                "order": order,
+                "form": form,
+                "kind": row["kind"],
+                "whatsapp": whatsapp_link(item),
+                "retry": item.needs_retry,
+                "reply": "mailto:"
+                + quote(item.email, safe="@+")
+                + "?"
+                + urlencode({"subject": f"Your website enquiry · {str(item.pk)[:8]}"}).replace(
+                    "+", "%20"
+                ),
+            }
+        )
+
+    response = render(
+        request,
+        "ops/inbox.html",
+        {
+            "page_title": "Client inbox · Pritam",
+            "label": label,
+            "tabs": tabs,
+            "view": view,
+            "cards": cards,
+            "page": page,
+            "refresh": reverse("client-inbox") + "?view=" + view,
+            "today": today,
+            "near": today + timedelta(days=7),
+        },
+    )
+    response["Referrer-Policy"] = "same-origin"
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response

@@ -12,7 +12,24 @@ def _generate_token() -> str:
     return secrets.token_urlsafe(24)
 
 
-class ContactInquiry(models.Model):
+class MailState(models.TextChoices):
+    LEGACY = "legacy", "No delivery record"
+    QUEUED = "queued", "Queued"
+    SENDING = "sending", "Sending"
+    ACCEPTED = "accepted", "Accepted by mail service"
+    FAILED = "failed", "Delivery unconfirmed"
+
+
+class ClientMessage(models.Model):
+    mail_status = models.CharField(max_length=12, choices=MailState.choices, default=MailState.LEGACY)
+    mail_attempted_at = models.DateTimeField(null=True, blank=True, editable=False)
+    important = models.BooleanField(default=False)
+
+    class Meta:
+        abstract = True
+
+
+class ContactInquiry(ClientMessage):
     class Status(models.TextChoices):
         NEW = "new", "New"
         REVIEWED = "reviewed", "Reviewed"
@@ -67,7 +84,7 @@ class NewsletterSubscriber(models.Model):
         return f"{self.email} [{self.status}]"
 
 
-class WebsiteRequest(models.Model):
+class WebsiteRequest(ClientMessage):
     class Stage(models.TextChoices):
         NEW = "new", "New"
         CONTACTED = "contacted", "Contacted"
@@ -104,3 +121,13 @@ class WebsiteRequest(models.Model):
 
     def __str__(self):
         return f"{self.name} · {self.site_type}"
+
+
+class InboxInvite(models.Model):
+    """Only the digest of a single-use owner invitation is kept server-side."""
+
+    digest = models.CharField(primary_key=True, max_length=64)
+    expires_at = models.DateTimeField()
+
+    def __str__(self):
+        return "Client inbox setup"

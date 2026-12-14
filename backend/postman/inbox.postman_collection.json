@@ -1,0 +1,88 @@
+{
+  "info": {
+    "name": "Pritam • Client inbox smoke tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://pritam-resume-api.onrender.com"
+    }
+  ],
+  "item": [
+    {
+      "name": "Database and cache are ready",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/readyz/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Database ready\", () => pm.expect(pm.response.json().database.ok).to.equal(true));",
+              "pm.test(\"Cache ready\", () => pm.expect(pm.response.json().cache.ok).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inbox requires a session",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/dashboard/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sign-in required\", () => pm.expect(pm.response.text()).to.include(\"Open inbox\"));",
+              "pm.test(\"No client data\", () => pm.expect(pm.response.text()).not.to.include(\"Reply on WhatsApp\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "No public order listing",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/website-requests/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Orders are write-only for visitors\", () => pm.response.to.have.status(405));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "No public message listing",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/contact/inquiries/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Private messages\", () => pm.expect(pm.response.code).to.be.oneOf([401,403]));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

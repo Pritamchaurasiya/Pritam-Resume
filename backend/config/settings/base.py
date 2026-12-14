@@ -272,6 +272,7 @@ CELERY_TIMEZONE = TIME_ZONE
 # Email
 EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@pritam.local")
+INQUIRY_MAIL_PROVIDER = os.environ.get("INQUIRY_MAIL_PROVIDER", "django")
 NOTIFY_EMAIL = os.environ.get("NOTIFY_EMAIL", "pritamgamingxyz@gmail.com")
 
 # Portfolio Integration Paths

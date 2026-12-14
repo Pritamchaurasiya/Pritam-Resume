@@ -1,0 +1,16 @@
+{% extends "ops/private.html" %}
+{% block content %}
+<section class="card access">
+  <p class="eyebrow">Client inbox</p>
+  <h1>Sign in</h1>
+  <p class="muted">Manage your website requests and contact messages.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <p><label for="id_username">Email or username</label>{{ form.username }}{{ form.username.errors }}</p>
+    <p>{{ form.password.label_tag }}{{ form.password }}{{ form.password.errors }}</p>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn solid">Open inbox →</button>
+  </form>
+</section>
+{% endblock %}

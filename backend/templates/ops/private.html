@@ -1,0 +1,22 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="same-origin">
+  <title>{{ page_title|default:"Private inbox · Pritam" }}</title>
+  <link rel="stylesheet" href="{% static 'backend-editorial.css' %}">
+  <link rel="stylesheet" href="{% static 'inbox.css' %}">
+</head>
+<body>
+  <header class="container head">
+    <span class="brand">pritam<span>.</span> <small>Private workspace</small></span>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'inbox-logout' %}">{% csrf_token %}<button class="btn">Sign out</button></form>
+    {% endif %}
+  </header>
+  <main class="container inbox" id="inbox">{% block content %}{% endblock %}</main>
+</body>
+</html>

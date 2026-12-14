@@ -1,0 +1,27 @@
+{% extends "ops/private.html" %}
+{% block content %}
+<section class="card access">
+  <p class="eyebrow">Private setup</p>
+  {% if invalid %}
+    <h1>Link unavailable</h1>
+    <p>This link is invalid, expired or already used. If you set a password, use your email address to sign in.</p>
+    <a class="btn solid" href="{% url 'inbox-login' %}">Sign in</a>
+  {% else %}
+    <h1>Set your inbox password</h1>
+    <p>Use a new password for this portfolio. Keep your Gmail password separate.</p>
+    <form method="post" id="setup">
+      {% csrf_token %}
+      <input type="hidden" name="invite" id="invite">
+      {{ form.as_p }}
+      <button class="btn solid">Set password &amp; open inbox</button>
+    </form>
+    <p id="missing" hidden>Open the complete setup link from your private draft, including the text following the #.</p>
+    <script>
+      const token = location.hash.slice(1);
+      document.getElementById("invite").value = token;
+      document.getElementById("missing").hidden = Boolean(token);
+      document.getElementById("setup").hidden = !token;
+    </script>
+  {% endif %}
+</section>
+{% endblock %}

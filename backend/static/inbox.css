@@ -1,0 +1,44 @@
+.head,.title,.actions,.tabs,.summary,.delivery{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.head,.title,.delivery{justify-content:space-between}
+.head{min-height:74px;border-bottom:1px solid var(--border);padding-block:.7rem}
+.brand span,.flag[aria-pressed=true],.urgent,.errorlist{color:#ad351e}
+.brand small,.meta,.delivery,.actions span{color:var(--text-secondary);font-size:.83rem;font-weight:400}
+.brand small{margin-left:.4rem}
+.inbox{padding-block:2rem 5rem;overflow-wrap:anywhere}
+h1,h2{margin:0;line-height:1.15;letter-spacing:-.04em}
+h1{font-size:clamp(2rem,5vw,3.3rem)}
+h2{font-size:clamp(1.35rem,3.3vw,1.85rem);margin:.65rem 0}
+.access{max-width:28rem;margin:4vh auto}
+.access h1{font-size:2.1rem}
+.btn,.tabs a{min-height:44px;max-width:100%;white-space:normal;text-align:center;font-weight:600}
+.tabs{margin:1.4rem 0;gap:.42rem}
+.tabs a{border-radius:99px;font-size:.88rem;display:flex;align-items:center;padding:.55rem .95rem;text-decoration:none;gap:.5rem;border:1px solid var(--border)}
+.tabs b{font-size:.76rem}
+.tabs a[aria-current],.solid{background:#1c2b41;color:#fff}
+.tabs a:hover,.btn:hover{border-color:var(--accent)}
+.alert,.whatsapp{color:#154f39;background:#e3f4e8}
+.alert{padding:.6rem 1rem;border-radius:.8rem}
+.entry{margin-block:1rem;box-shadow:0 6px 14px #18243805}
+.entry .summary>*{font-size:.84rem;background:var(--bg);border-radius:6px;padding:.18rem .6rem}
+.entry .summary strong{background:#e9eef6;color:#243a58}
+.body{white-space:pre-wrap;line-height:1.6;margin-block:1.2rem}
+.actions{margin-bottom:1rem}
+.entry details{border-block:1px solid var(--border);padding:.7rem 0}
+summary{cursor:pointer;font-weight:600;font-size:.94rem;padding:.5rem 0}
+.delivery{margin-top:.8rem}
+.empty{text-align:center;padding-block:3rem}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.4rem}
+.fields p:last-child{grid-column:1/-1}
+label{font-weight:600;font-size:.85rem}
+input,select,textarea{width:100%;min-height:44px;padding:.6rem .8rem;color:inherit;background:var(--bg);font:inherit;border-radius:.7rem;border:1px solid #b9b5af;display:block;margin-top:.3rem}
+textarea{resize:vertical}
+:focus-visible{outline:3px solid #aa3d21;outline-offset:3px}
+@media(max-width:570px){
+  .entry{padding:1rem}
+  .meta{font-size:.78rem}
+  .tabs a,.entry .btn{padding:.5rem .75rem;font-size:.82rem}
+  .fields p{margin-block:.4rem}
+  .fields{margin-bottom:.8rem}
+  .brand small{display:block;margin:0}
+  .inbox{padding-top:1.2rem}
+}

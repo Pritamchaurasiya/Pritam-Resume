@@ -4,12 +4,15 @@ from __future__ import annotations
 
 from django.conf import settings
 from django.contrib import admin
+from django.contrib.auth.views import LogoutView
 from django.http import HttpResponse
 from django.urls import include, path, re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
 from apps.accounts.views import ops_dashboard_view
 from apps.core.views import healthz, readyz, serve_portfolio_static
+from apps.inquiries.dashboard import InboxLogin, inbox
+from apps.inquiries.setup import setup_inbox
 from apps.resume_profile.html_views import live_resume_view
 
 _FAVICON_SVG = (
@@ -44,6 +47,10 @@ urlpatterns = [
     path("api/redoc/", SpectacularRedocView.as_view(url_name="api-schema"), name="api-redoc"),
     path("api/v1/", include(api_v1_patterns)),
     path("resume/live/", live_resume_view, name="live-resume"),
+    path("dashboard/", inbox, name="client-inbox"),
+    path("dashboard/setup/", setup_inbox, name="inbox-setup"),
+    path("dashboard/login/", InboxLogin.as_view(), name="inbox-login"),
+    path("dashboard/logout/", LogoutView.as_view(next_page="inbox-login"), name="inbox-logout"),
     path("ops/", ops_dashboard_view, name="ops-dashboard"),
     path("admin/", admin.site.urls),
     path("", include("django_prometheus.urls")),

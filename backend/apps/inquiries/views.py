@@ -14,13 +14,14 @@ from rest_framework.views import APIView
 
 from apps.core.privacy import hash_visitor
 
-from .models import ContactInquiry, NewsletterSubscriber
+from .models import ContactInquiry, MailState, NewsletterSubscriber
+from .notifications import notify_owner
 from .serializers import (
     ContactInquiryCreateSerializer,
     ContactInquiryOutputSerializer,
     NewsletterSubscribeSerializer,
 )
-from .tasks import send_inquiry_notification_task, send_newsletter_confirmation_task
+from .tasks import send_newsletter_confirmation_task
 
 
 class ContactInquiryView(APIView):
@@ -65,7 +66,7 @@ class ContactInquiryView(APIView):
                     {
                         "duplicate": True,
                         "message": "Your inquiry was already saved.",
-                        "inquiry": ContactInquiryOutputSerializer(existing).data,
+                        "inquiry": {"id": str(existing.id)},
                     },
                     status=status.HTTP_200_OK,
                 )
@@ -74,7 +75,7 @@ class ContactInquiryView(APIView):
         data["user_agent"] = str(request.META.get("HTTP_USER_AGENT", ""))[:255]
 
         try:
-            inquiry = ContactInquiry.objects.create(**data)
+            inquiry = ContactInquiry.objects.create(mail_status=MailState.QUEUED, **data)
         except IntegrityError:
             existing = ContactInquiry.objects.filter(idempotency_key=data.get("idempotency_key")).first()
             if existing is not None:
@@ -82,18 +83,18 @@ class ContactInquiryView(APIView):
                     {
                         "duplicate": True,
                         "message": "Your inquiry was already saved.",
-                        "inquiry": ContactInquiryOutputSerializer(existing).data,
+                        "inquiry": {"id": str(existing.id)},
                     },
                     status=status.HTTP_200_OK,
                 )
             raise
 
-        send_inquiry_notification_task.delay(str(inquiry.id))
+        notify_owner(inquiry)
         return Response(
             {
                 "duplicate": False,
                 "message": "Inquiry saved successfully. Pritam will review your note shortly.",
-                "inquiry": ContactInquiryOutputSerializer(inquiry).data,
+                "inquiry": {"id": str(inquiry.id)},
             },
             status=status.HTTP_201_CREATED,
         )

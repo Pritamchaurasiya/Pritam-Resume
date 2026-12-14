@@ -7,7 +7,8 @@ from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import WebsiteRequest
+from .models import MailState, WebsiteRequest
+from .notifications import notify_owner
 
 
 class Brief(serializers.ModelSerializer):
@@ -59,8 +60,10 @@ class WebsiteRequestView(APIView):
         serializer.is_valid(raise_exception=True)
         fields = dict(serializer.validated_data)
         key = fields.pop("submission_key")
-        order, created = WebsiteRequest.objects.get_or_create(submission_key=key, defaults=fields)
+        order, created = WebsiteRequest.objects.get_or_create(submission_key=key, defaults={**fields, "mail_status": MailState.QUEUED})
         if not created and any(getattr(order, name) != value for name, value in fields.items()):
             return Response({"detail": "Request reference already used."}, status=409)
+        if created:
+            notify_owner(order)
         return Response({"reference": str(order.pk)}, status=201 if created else 200,
                         headers={"Cache-Control": "no-store"})
