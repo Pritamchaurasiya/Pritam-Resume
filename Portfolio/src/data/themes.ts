@@ -39,8 +39,8 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     label: "Warm Paper + Terracotta",
     description: "Default · light editorial paper",
     baseTheme: "editorial",
-    accent: "#D94E34",
-    accentHover: "#BE3F27",
+    accent: "#BB3D26",
+    accentHover: "#9E321F",
     accentSoft: "#F9EAE5",
   },
   {
@@ -100,7 +100,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
 ];
 
 export const ACCENT_SWATCHES: readonly string[] = [
-  "#D94E34",
+  "#BB3D26",
   "#6B2436",
   "#0F766E",
   "#166534",
@@ -112,7 +112,7 @@ export const ACCENT_SWATCHES: readonly string[] = [
 export const DEFAULT_PREFERENCES: PortfolioPreferences = {
   presetId: "editorial",
   baseTheme: "editorial",
-  accent: "#D94E34",
+  accent: "#BB3D26",
   radius: "soft",
   fontSize: "M",
   reduceMotion: false,

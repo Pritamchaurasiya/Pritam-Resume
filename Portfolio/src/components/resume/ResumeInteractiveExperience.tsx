@@ -8,6 +8,7 @@ import { getFeaturedProject, portfolio } from "@/data/portfolio";
 import { useOptionalPortfolioUI } from "@/components/providers/PortfolioProviders";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { Reveal } from "@/components/motion/Reveal";
+import { INDEPENDENT_STUDY } from "@/lib/resumeExport";
 
 type ResumeViewMode = "interactive" | "a4-preview";
 
@@ -275,7 +276,7 @@ export function ResumeInteractiveExperience() {
         <Reveal delay={0.04}>
           <section id="resume-education" className="scroll-mt-36">
             <h2 className="section-eyebrow mb-3">02 · Education</h2>
-            {!portfolio.education.confirmed ? <p className="text-sm">Independent study in software engineering, data structures and full-stack web development.</p> : portfolio.education.entries.map((entry) => (
+            {!portfolio.education.confirmed ? <p className="text-sm">{INDEPENDENT_STUDY}</p> : portfolio.education.entries.map((entry) => (
               <div
                 key={entry.program}
                 className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 transition hover:border-[var(--accent)]/40"

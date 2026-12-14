@@ -1,6 +1,7 @@
 import { pageMetadata } from "@/lib/pageMetadata";
 import { RequestLink } from "@/components/RequestLink";
 import { portfolio } from "@/data/portfolio";
+import { JobMatch } from "@/components/resume/JobMatch";
 import { ResumeActions } from "@/components/resume/ResumeActions";
 import { ResumeInteractiveExperience } from "@/components/resume/ResumeInteractiveExperience";
 
@@ -18,6 +19,8 @@ export default function ResumePage() {
           <RequestLink />
           <ResumeActions />
         </div>
+
+        <JobMatch />
 
         <ResumeInteractiveExperience />
       </div>
