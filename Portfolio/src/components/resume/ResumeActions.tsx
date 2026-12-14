@@ -54,16 +54,16 @@ export function ResumeActions() {
   };
 
   const extra =
-    "inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)]";
+    "inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 sm:px-4 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)]";
 
   return (
-    <div className="no-print flex flex-wrap items-center gap-2.5">
+    <div className="no-print grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2.5">
       <motion.button
         type="button"
         whileHover={reduceMotion ? undefined : { y: -1 }}
         whileTap={reduceMotion ? undefined : { scale: 0.97 }}
         onClick={handlePrint}
-        className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
+        className="col-span-2 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
       >
         <Printer className="h-4 w-4" aria-hidden="true" />
         <span>Print / Save as PDF</span>
@@ -74,7 +74,7 @@ export function ResumeActions() {
         whileHover={reduceMotion ? undefined : { y: -1 }}
         whileTap={reduceMotion ? undefined : { scale: 0.97 }}
         onClick={() => copy(buildPlainTextResume(), setCopiedText)}
-        className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
+        className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 sm:px-4 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
       >
         {copiedText ? (
           <Check className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
@@ -89,7 +89,7 @@ export function ResumeActions() {
         whileHover={reduceMotion ? undefined : { y: -1 }}
         whileTap={reduceMotion ? undefined : { scale: 0.97 }}
         onClick={() => copy(buildMarkdownResume(), setCopiedMarkdown)}
-        className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
+        className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 sm:px-4 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
       >
         {copiedMarkdown ? (
           <Check className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
@@ -115,7 +115,7 @@ export function ResumeActions() {
             href={resolvedPdfUrl}
             download="Pritam-Chaurasiya-Resume.pdf"
             onClick={() => trackInteraction.downloadResume()}
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 sm:px-5 py-2.5 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
           >
             <Download className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
             <span>Download PDF</span>
@@ -125,7 +125,7 @@ export function ResumeActions() {
               href={getJsonResumeUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 font-mono text-xs text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--text)]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 font-mono text-xs text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--text)]"
             >
               <FileJson className="h-3.5 w-3.5" aria-hidden="true" />
               <span>JSON Resume</span>
@@ -133,12 +133,12 @@ export function ResumeActions() {
           )}
         </>
       ) : (
-        <span className="font-mono text-xs text-[var(--text-secondary)]">
+        <span className="col-span-2 font-mono text-xs text-[var(--text-secondary)]">
           Browser Print dialog → Save as PDF (A4 optimized)
         </span>
       )}
       {manual && (
-        <div className="w-full min-w-0 rounded-xl border border-[var(--border)] p-4 text-sm">
+        <div className="col-span-2 w-full min-w-0 rounded-xl border border-[var(--border)] p-4 text-sm">
           <p role="status">Automatic copying is unavailable. Select the text below to copy it manually.</p>
           <textarea
             className="my-3 w-full rounded-lg bg-[var(--bg)] p-3 font-mono text-base"
