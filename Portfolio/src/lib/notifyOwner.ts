@@ -26,8 +26,8 @@ interface Order {
   consent: boolean;
 }
 
-// The server only supplies a ticket when the provider rejected the initial
-// connection or submission. A saved record never depends on this second step.
+// New submissions get one signed ticket after the private record is saved.
+// Never retry an ambiguous send or include the ticket in the external request.
 export async function notifyOwner(
   ticket: unknown,
   id: string,
@@ -78,6 +78,24 @@ export async function notifyOwner(
     fields.Timeline = entry.timeline;
     fields.Scope = String(entry.scope_size);
   }
+  const api = getApiBaseUrl();
+  try {
+    // Old workers can control an open tab until it closes. Use only a worker
+    // that understands this message and the production report endpoint.
+    const worker =
+      typeof navigator !== "undefined" && navigator.serviceWorker?.controller;
+    if (
+      worker &&
+      worker.state === "activated" &&
+      worker.scriptURL === new URL("/sw.js?mail=1", location.origin).href &&
+      api === "https://pritam-resume-api.onrender.com"
+    ) {
+      worker.postMessage({ type: "owner-copy-v1", fields, ticket });
+      return;
+    }
+  } catch {
+    // A blocked or detached worker cannot accept a message. Use the page.
+  }
   try {
     const result = await fetch(
       "https://formsubmit.co/ajax/" + portfolio.contact.email,
@@ -93,7 +111,7 @@ export async function notifyOwner(
       },
     );
     if (!result.ok || String((await result.json()).success) !== "true") return;
-    await fetch(getApiBaseUrl() + "/api/v1/mail/report/", {
+    await fetch(api + "/api/v1/mail/report/", {
       method: "POST",
       credentials: "omit",
       keepalive: true,

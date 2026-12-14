@@ -19,13 +19,14 @@ class Brief(serializers.ModelSerializer):
     budget_inr = serializers.IntegerField(min_value=1, max_value=999999999, allow_null=True)
     requirements = serializers.CharField(min_length=20, max_length=2500)
     name = serializers.CharField(min_length=2, max_length=100)
+    mail_transport = serializers.ChoiceField(choices=["browser"], required=False, write_only=True)
     trap = serializers.CharField(required=False, allow_blank=True, write_only=True)
 
     class Meta:
         model = WebsiteRequest
         fields = ("submission_key", "name", "mobile", "email", "preferred_contact", "business",
                   "site_type", "pages", "budget_inr", "deadline", "features", "requirements",
-                  "reference_url", "assets", "consent", "trap")
+                  "reference_url", "assets", "consent", "trap", "mail_transport")
 
     def validate_mobile(self, value):
         number = re.sub(r"[ ()-]", "", value)
@@ -60,11 +61,12 @@ class WebsiteRequestView(APIView):
         serializer.is_valid(raise_exception=True)
         fields = dict(serializer.validated_data)
         key = fields.pop("submission_key")
+        browser = fields.pop("mail_transport", None) == "browser"
         order, created = WebsiteRequest.objects.get_or_create(submission_key=key, defaults={**fields, "mail_status": MailState.QUEUED})
         if not created and any(getattr(order, name) != value for name, value in fields.items()):
             return Response({"detail": "Request reference already used."}, status=409)
         if created:
-            notify_owner(order)
+            notify_owner(order, browser=browser)
         receipt = delivery_receipt(order) if created else {}
         return Response({"reference": str(order.pk), **receipt}, status=201 if created else 200,
                         headers={"Cache-Control": "no-store"})

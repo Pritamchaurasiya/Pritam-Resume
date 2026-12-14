@@ -250,3 +250,29 @@ def test_confirm_existing_email_never_resends(post, client, staff_user):
     assert client.post("/dashboard/", {**data, "action": "browser-retry"}).status_code == 409
     assert b"Retry email" not in client.get("/dashboard/?view=failed").content
     post.assert_not_called()
+
+
+@pytest.mark.parametrize("is_order", [True, False])
+@override_settings(INQUIRY_MAIL_PROVIDER="formsubmit")
+@patch("apps.inquiries.notifications.requests.post")
+def test_browser_transport_saves_first_and_never_dispatches_twice(post, is_order, api_client, order):
+    body = order if is_order else {
+        "name": "Example", "email": "customer@example.org",
+        "message": "Please provide an estimate.", "idempotency_key": "inquiry-1",
+    }
+    path = "/api/v1/website-requests/" if is_order else "/api/v1/contact/inquiries/"
+    model = WebsiteRequest if is_order else ContactInquiry
+    body["mail_transport"] = "browser"
+    first = api_client.post(path, body, format="json")
+    assert first.status_code == 201 and first.json()["delivery_ticket"]
+    assert "no-store" in first["Cache-Control"]
+    assert model.objects.get().mail_status == MailState.BROWSER
+    duplicate = api_client.post(path, body, format="json")
+    assert duplicate.status_code == 200 and "delivery_ticket" not in duplicate.json()
+    assert api_client.post(path, {**body, "name": "Changed"}, format="json").status_code == 409
+    assert model.objects.count() == 1
+    assert api_client.post(
+        "/api/v1/mail/report/", {"ticket": first.json()["delivery_ticket"]}, format="json"
+    ).status_code == 204
+    assert model.objects.get().mail_status == MailState.REPORTED
+    post.assert_not_called()

@@ -203,14 +203,7 @@
   color: var(--text);
   border-left: 3px solid var(--accent);
 }
-.received code {
-  background: var(--bg);
-  padding: 12px;
-  overflow-wrap: anywhere;
-}
-.received svg {
-  color: var(--accent);
-}
+.received { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 760px) {
   .brief .editorial-container {
     grid-template-columns: minmax(0, 1fr);

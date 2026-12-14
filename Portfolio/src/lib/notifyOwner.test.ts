@@ -59,3 +59,36 @@ it("never confirms an unaccepted delivery or retries on its own", async () => {
     (post.mock.calls[0]?.[1]?.body as URLSearchParams).has("WhatsApp reply"),
   ).toBe(false);
 });
+
+it("delegates only the public fields to a compatible worker and does not send twice", async () => {
+  const post = vi.spyOn(globalThis, "fetch");
+  const postMessage = vi.fn();
+  vi.stubGlobal("document", {
+    documentElement: {
+      dataset: { apiUrl: "https://pritam-resume-api.onrender.com" },
+    },
+  });
+  vi.stubGlobal("location", { origin: "https://pritam-resume.pages.dev" });
+  vi.stubGlobal("window", { location: { port: "" } });
+  vi.stubGlobal("navigator", {
+    serviceWorker: {
+      controller: {
+        state: "activated",
+        scriptURL: "https://pritam-resume.pages.dev/sw.js?mail=1",
+        postMessage,
+      },
+    },
+  });
+  try {
+    await notifyOwner("proof", "REF-123", example);
+    expect(postMessage).toHaveBeenCalledTimes(1);
+    const job = postMessage.mock.calls[0]![0];
+    expect(job.ticket).toBe("proof");
+    expect(JSON.stringify(job.fields)).not.toMatch(
+      /PRIVATE|proof|trap|submission_key/,
+    );
+    expect(post).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

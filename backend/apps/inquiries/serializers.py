@@ -8,6 +8,7 @@ from .models import ContactInquiry
 
 
 class ContactInquiryCreateSerializer(serializers.ModelSerializer):
+    mail_transport = serializers.ChoiceField(choices=["browser"], required=False, write_only=True)
     website = serializers.CharField(required=False, allow_blank=True, write_only=True)
     idempotency_key = serializers.CharField(required=False, allow_blank=True, max_length=128)
     scope_size = serializers.IntegerField(required=False, min_value=1, max_value=24, default=4)
@@ -25,6 +26,7 @@ class ContactInquiryCreateSerializer(serializers.ModelSerializer):
             "message",
             "idempotency_key",
             "website",
+            "mail_transport",
         ]
 
     def validate_name(self, value: str) -> str:

@@ -129,10 +129,18 @@ def retryable():
     )
 
 
-def notify_owner(item: ContactInquiry | WebsiteRequest, *, retry=False):
+def notify_owner(item: ContactInquiry | WebsiteRequest, *, retry=False, browser=False):
     row = type(item).objects.filter(pk=item.pk)
     eligible = retryable() if retry else Q(mail_status=MailState.QUEUED)
     attempted = timezone.now()
+    # The web app can use the activated FormSubmit AJAX endpoint directly.
+    # Issue one receipt only after saving, without blocking the response on a
+    # provider call. API integrations and older clients keep server delivery.
+    if browser and not retry and settings.INQUIRY_MAIL_PROVIDER == "formsubmit":
+        if row.filter(eligible).update(mail_status=MailState.BROWSER, mail_attempted_at=attempted):
+            item.mail_attempted_at = attempted
+            item.mail_status = MailState.BROWSER
+        return False
     if not row.filter(eligible).update(mail_status=MailState.SENDING, mail_attempted_at=attempted):
         return False
     try:

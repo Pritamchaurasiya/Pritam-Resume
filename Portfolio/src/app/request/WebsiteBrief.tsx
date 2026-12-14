@@ -5,9 +5,10 @@ import { useSearchParams } from "next/navigation";
 import { sitePlans } from "@/data/sitePlans";
 import { websiteTypes } from "@/data/websiteTypes";
 import Link from "@/components/IntentLink";
-import { ArrowRight, Check, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Check, ArrowLeft } from "lucide-react";
 import { notifyOwner } from "@/lib/notifyOwner";
-import { getApiBaseUrl } from "@/lib/api";
+import { Receipt } from "@/components/contact/Receipt";
+import { getApiBaseUrl, isIntakeReceipt } from "@/lib/api";
 import { portfolio } from "@/data/portfolio";
 import {
   DesignPreview,
@@ -266,6 +267,12 @@ export function WebsiteBrief({
     try {
       const base = getApiBaseUrl();
       if (!base) throw Error();
+      if (navigator.onLine === false) {
+        return report(t(
+          "You’re offline. Your details are still here. Reconnect and send again.",
+          "इंटरनेट बंद है। आपकी जानकारी यहीं है। कनेक्शन आने पर फिर भेजें।",
+        ));
+      }
       token.current ||= crypto.randomUUID();
       const submission = {
         ...data,
@@ -277,6 +284,7 @@ export function WebsiteBrief({
         mobile: phone,
         consent,
         submission_key: token.current,
+        mail_transport: "browser",
         budget_inr: data.budget_inr ? Number(data.budget_inr) : null,
         deadline: data.deadline || null,
       };
@@ -301,7 +309,7 @@ export function WebsiteBrief({
         );
       }
       const result = await res.json();
-      if (!res.ok || !result.reference) throw Error();
+      if (!res.ok || !isIntakeReceipt(res.status, result?.reference)) throw Error();
       void notifyOwner(result.delivery_ticket, result.reference, submission);
       receipt(result.reference);
       go(4);
@@ -423,19 +431,7 @@ export function WebsiteBrief({
           </h2>
           {reference ? (
             <div className="received">
-              <CheckCircle2 size={40} />
-              <p>
-                {data.preferred_contact === "WhatsApp"
-                  ? t(
-                      "Save this reference. You requested a reply on WhatsApp. I’ll review your project before getting in touch.",
-                      "यह संदर्भ नंबर संभालकर रखें। आपने WhatsApp पर जवाब माँगा है। आपका प्रोजेक्ट देखने के बाद मैं संपर्क करूँगा।",
-                    )
-                  : t(
-                      "Save this reference for follow-up. I’ll review your brief and contact you. No payment has been taken.",
-                      "इस नंबर को सुरक्षित रखें। जानकारी देखने के बाद मैं आपसे संपर्क करूँगा। कोई भुगतान नहीं लिया गया है।",
-                    )}
-              </p>
-              <code>{reference}</code>
+              <Receipt reference={reference} channel={data.preferred_contact} hindi={hi} />
               <Link href="/resume/">
                 {t("Back to résumé", "रिज़्यूमे पर वापस जाएँ")}
               </Link>
@@ -799,7 +795,7 @@ export function WebsiteBrief({
                   </button>
                 )}
                 <button type="submit" disabled={busy}>
-                  {step === 3 || quick
+                  {busy ? t("Saving…", "सहेज रहे हैं…") : step === 3 || quick
                     ? t("Send request", "भेजें")
                     : step === 2
                       ? t("Review", "जाँचें")

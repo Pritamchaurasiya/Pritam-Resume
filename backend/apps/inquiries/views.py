@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from django.core import signing
-from django.db import IntegrityError
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
@@ -51,6 +50,8 @@ class ContactInquiryView(APIView):
         serializer.is_valid(raise_exception=True)
         data = dict(serializer.validated_data)
 
+        browser = data.pop("mail_transport", None) == "browser"
+
         # Silent honeypot drop for automated bots
         if (data.pop("website", "") or "").strip():
             return Response(
@@ -58,39 +59,33 @@ class ContactInquiryView(APIView):
                 status=status.HTTP_202_ACCEPTED,
             )
 
-        idempotency_key = data.get("idempotency_key") or request.META.get("HTTP_X_IDEMPOTENCY_KEY") or None
-        if idempotency_key:
-            data["idempotency_key"] = str(idempotency_key)[:128]
-            existing = ContactInquiry.objects.filter(idempotency_key=data["idempotency_key"]).first()
-            if existing is not None:
+        key = data.pop("idempotency_key", None) or request.META.get("HTTP_X_IDEMPOTENCY_KEY") or None
+        if key and len(key) > 128:
+            return Response({"detail": "Invalid message reference."}, status=400)
+        defaults = {
+            **data,
+            "mail_status": MailState.QUEUED,
+            "ip_hash": hash_visitor(request, rotate_daily=True),
+            "user_agent": str(request.META.get("HTTP_USER_AGENT", ""))[:255],
+        }
+        if key:
+            inquiry, created = ContactInquiry.objects.get_or_create(idempotency_key=key, defaults=defaults)
+            if not created:
+                if any(getattr(inquiry, field) != value for field, value in data.items()):
+                    return Response({"detail": "Message reference already used."}, status=409)
                 return Response(
                     {
                         "duplicate": True,
                         "message": "Your inquiry was already saved.",
-                        "inquiry": {"id": str(existing.id)},
+                        "inquiry": {"id": str(inquiry.id)},
                     },
                     status=status.HTTP_200_OK,
+                    headers={"Cache-Control": "no-store"},
                 )
+        else:
+            inquiry = ContactInquiry.objects.create(**defaults)
 
-        data["ip_hash"] = hash_visitor(request, rotate_daily=True)
-        data["user_agent"] = str(request.META.get("HTTP_USER_AGENT", ""))[:255]
-
-        try:
-            inquiry = ContactInquiry.objects.create(mail_status=MailState.QUEUED, **data)
-        except IntegrityError:
-            existing = ContactInquiry.objects.filter(idempotency_key=data.get("idempotency_key")).first()
-            if existing is not None:
-                return Response(
-                    {
-                        "duplicate": True,
-                        "message": "Your inquiry was already saved.",
-                        "inquiry": {"id": str(existing.id)},
-                    },
-                    status=status.HTTP_200_OK,
-                )
-            raise
-
-        notify_owner(inquiry)
+        notify_owner(inquiry, browser=browser)
         return Response(
             {
                 **delivery_receipt(inquiry),

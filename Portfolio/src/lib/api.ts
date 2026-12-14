@@ -152,6 +152,11 @@ export function sendBeaconOrKeepalive(path: string, payload: Record<string, unkn
   }
 }
 
+// A redirect, a proxy HTML response or a honeypot 202 is not a receipt.
+export function isIntakeReceipt(status: number, id: unknown): id is string {
+  return (status === 200 || status === 201) && typeof id === "string" && /^[a-zA-Z0-9-]{6,64}$/.test(id);
+}
+
 export interface ContactInquiryResponse {
   readonly delivery_ticket?: string;
   readonly duplicate: boolean;

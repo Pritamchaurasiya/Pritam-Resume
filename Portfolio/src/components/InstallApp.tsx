@@ -39,7 +39,7 @@ export function InstallApp() {
     display.addEventListener?.("change", detect);
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
       navigator.serviceWorker
-        .register("/sw.js")
+        .register("/sw.js?mail=1", { updateViaCache: "none" })
         .then(() => navigator.serviceWorker.ready)
         .then(() => setReady(true))
         .catch(() => setReady(false));

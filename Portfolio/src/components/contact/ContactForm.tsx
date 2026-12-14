@@ -2,7 +2,8 @@
 
 import { notifyOwner } from "@/lib/notifyOwner";
 import { usePrepareIntake } from "./usePrepareIntake";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { Receipt } from "./Receipt";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Bookmark, Check, Copy, Mail, Send, Trash2 } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 import { usePortfolioUI } from "@/components/providers/PortfolioProviders";
@@ -10,6 +11,7 @@ import {
   apiRequest,
   type ContactInquiryResponse,
   generateIdempotencyKey,
+  isIntakeReceipt,
   useApiBaseUrl,
 } from "@/lib/api";
 
@@ -60,13 +62,14 @@ function readSavedDrafts(): readonly SavedDraft[] {
   }
 }
 
-function writeSavedDrafts(next: readonly SavedDraft[]): void {
-  if (typeof window === "undefined") return;
+function writeSavedDrafts(next: readonly SavedDraft[]): boolean {
+  if (typeof window === "undefined") return false;
   try {
     window.localStorage.setItem(DRAFTS_STORAGE_KEY, JSON.stringify(next.slice(0, 4)));
     window.dispatchEvent(new Event(DRAFTS_CHANGE_EVENT));
+    return true;
   } catch {
-    // Ignore storage issues.
+    return false;
   }
 }
 
@@ -82,6 +85,16 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
   const attempt = useRef<{ key: string; fingerprint: string } | null>(null);
   const prepareIntake = usePrepareIntake();
   const [submitting, setSubmitting] = useState(false);
+  const lock = useRef(false);
+  const [reference, setReference] = useState("");
+  const [slow, setSlow] = useState(false);
+  const success = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (reference) {
+      success.current?.focus({ preventScroll: true });
+      success.current?.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [reference]);
   const [error, setError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -148,54 +161,65 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
 
   const validateAndCompose = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (lock.current || reference) return;
     const validated = validateFields();
     if (!validated) return;
 
     if (apiBase) {
-      setSubmitting(true);
       setStatusNotice(null);
-      const fingerprint = JSON.stringify([validated, projectType, timeline, scopeSize, website]);
-      if (attempt.current?.fingerprint !== fingerprint) {
-        attempt.current = { key: generateIdempotencyKey("inquiry"), fingerprint };
+      if (navigator.onLine === false) {
+        setError("You’re offline. Your message is still here. Reconnect and send again.");
+        return;
       }
-      const idempotencyKey = attempt.current.key;
-      const submission = {
-        name: validated.cleanName,
-        email: validated.cleanEmail,
-        message: validated.cleanMessage,
-        project_type: projectType,
-        timeline,
-        scope_size: scopeSize,
-        idempotency_key: idempotencyKey,
-        website,
-      };
-      const res = await apiRequest<ContactInquiryResponse>("/api/v1/contact/inquiries/", {
-        method: "POST",
-        timeoutMs: 75_000,
-        headers: { "X-Idempotency-Key": idempotencyKey },
-        body: submission,
-      });
-      setSubmitting(false);
-
-      if (res.ok) {
-        attempt.current = null;
-        if (res.data.inquiry?.id) {
-          void notifyOwner(res.data.delivery_ticket, res.data.inquiry.id, submission);
+      lock.current = true;
+      setSubmitting(true);
+      const timer = window.setTimeout(() => setSlow(true), 4500);
+      try {
+        const fingerprint = JSON.stringify([validated, projectType, timeline, scopeSize, website]);
+        if (attempt.current?.fingerprint !== fingerprint) {
+          attempt.current = { key: generateIdempotencyKey("inquiry"), fingerprint };
         }
-        playSound("confirm");
-        const refId = res.data.inquiry?.id?.slice(0, 8) ?? "saved";
-        setStatusNotice(
-          `Message received (Ref #${refId}). I’ll reply to ${validated.cleanEmail}.`,
-        );
-        setName("");
-        setEmail("");
-        setMessage("");
-        return;
-      }
+        const idempotencyKey = attempt.current.key;
+        const submission = {
+          name: validated.cleanName,
+          email: validated.cleanEmail,
+          message: validated.cleanMessage,
+          project_type: projectType,
+          timeline,
+          scope_size: scopeSize,
+          idempotency_key: idempotencyKey,
+          mail_transport: "browser",
+          website,
+        };
+        const res = await apiRequest<ContactInquiryResponse>("/api/v1/contact/inquiries/", {
+          method: "POST",
+          timeoutMs: 75_000,
+          headers: { "X-Idempotency-Key": idempotencyKey },
+          body: submission,
+        });
 
-      if (res.status >= 400 && res.status < 500) {
-        setError(res.error);
+        const id = res.ok ? res.data?.inquiry?.id : null;
+        if (res.ok && isIntakeReceipt(res.status, id)) {
+          attempt.current = null;
+          setReference(id);
+          setName("");
+          setEmail("");
+          setMessage("");
+          void notifyOwner(res.data.delivery_ticket, id, submission);
+          playSound("confirm");
+          return;
+        }
+        if (!res.ok && res.status >= 400 && res.status < 500) {
+          setError(res.status === 429 ? "Please wait before trying again, or compose an email below." : res.error);
+          return;
+        }
+        setError("I couldn’t confirm your message was saved. Retry with the same details or compose an email below.");
         return;
+      } finally {
+        window.clearTimeout(timer);
+        lock.current = false;
+        setSubmitting(false);
+        setSlow(false);
       }
     }
 
@@ -215,7 +239,11 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
       message: validated.cleanMessage,
       savedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
-    writeSavedDrafts([draft, ...savedDrafts]);
+    if (!writeSavedDrafts([draft, ...savedDrafts])) {
+      setStatusNotice(null);
+      setError("Browser storage is unavailable. Copy your message before leaving this page.");
+      return;
+    }
     playSound("confirm");
     setStatusNotice(
       "Draft saved locally in your browser's storage. Click 'Compose email draft' whenever you're ready to send.",
@@ -236,6 +264,17 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
 
   return (
     <form onInputCapture={prepareIntake} onSubmit={validateAndCompose} noValidate className="editorial-card space-y-5 p-6 sm:p-8">
+      {reference ? (
+        <div ref={success} tabIndex={-1} className="scroll-mt-24 space-y-4 outline-none">
+          <p role="status" className="sr-only">Message received. Ref #{reference.slice(0,8)}</p>
+          <Receipt reference={reference}/>
+          <button type="button" className="min-h-11 text-sm underline underline-offset-4" onClick={() => {
+            setReference("");
+            requestAnimationFrame(() => document.getElementById("contact-name")?.focus());
+          }}>Write another message</button>
+        </div>
+      ) : (
+      <fieldset className="min-w-0 space-y-5" disabled={submitting}>
       <input
         type="text"
         name="website"
@@ -425,6 +464,11 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
         </div>
       )}
 
+      {submitting && (
+        <p role="status" className="rounded-xl bg-[var(--bg)] px-4 py-3 text-sm">
+          {slow ? "Still waiting for a reference. Your message is here. Please keep this page open." : "Saving your message…"}
+        </p>
+      )}
       {error && (
         <p
           role="alert"
@@ -450,7 +494,7 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
           className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-60"
         >
           <Send className="h-4 w-4" aria-hidden="true" />
-          <span>{submitting ? "Sending..." : apiBase ? "Send inquiry" : "Compose email draft"}</span>
+          <span>{submitting ? "Saving…" : apiBase ? "Send inquiry" : "Compose email draft"}</span>
         </button>
 
         {apiBase && (
@@ -495,7 +539,10 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
             </p>
             <button
               type="button"
-              onClick={() => writeSavedDrafts([])}
+              onClick={() => {
+                if (!writeSavedDrafts([])) setError("Could not clear drafts. Check your browser storage.");
+                else setStatusNotice("Saved drafts cleared.");
+              }}
               className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--accent)]"
             >
               <Trash2 className="h-3 w-3" aria-hidden="true" />
@@ -508,9 +555,21 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
                 key={draft.id}
                 className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs"
               >
-                <span className="truncate font-medium text-[var(--text)]">
-                  [{draft.projectType}] {draft.name} ({draft.timeline})
-                </span>
+                <button type="button" className="min-h-11 min-w-0 truncate text-left font-medium text-[var(--text)] underline underline-offset-4"
+                  onClick={() => {
+                    if ((name || email || message) && !window.confirm("Replace the current text with this saved draft?")) return;
+                    setProjectType(draft.projectType);
+                    setTimeline(draft.timeline);
+                    setScopeSize(draft.scopeSize);
+                    setName(draft.name);
+                    setEmail(draft.email);
+                    setMessage(draft.message);
+                    setError(null);
+                    setStatusNotice("Draft restored. Review it before sending.");
+                    document.getElementById("contact-message")?.focus();
+                  }}>
+                  Open · [{draft.projectType}] {draft.name} ({draft.timeline})
+                </button>
                 <span className="font-mono text-[11px] text-[var(--text-secondary)]">
                   {draft.savedAt}
                 </span>
@@ -518,6 +577,8 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
             ))}
           </ul>
         </div>
+      )}
+      </fieldset>
       )}
     </form>
   );

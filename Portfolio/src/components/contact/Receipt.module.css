@@ -1,0 +1,119 @@
+.receipt {
+  --ink: color-mix(in srgb, #32936e 70%, var(--text));
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--ink) 35%, var(--border));
+  border-radius: 20px;
+  padding: clamp(14px, 3vw, 24px);
+  background: linear-gradient(
+    132deg,
+    color-mix(in srgb, #65c59b 12%, var(--surface)),
+    var(--surface) 80%
+  );
+  overflow-wrap: anywhere;
+}
+.heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.seal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #18583d;
+}
+.seal svg {
+  color: white;
+}
+.heading strong {
+  display: block;
+  line-height: 1.28;
+  font-size: 1.16rem;
+  letter-spacing: -0.025em;
+}
+.heading p {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.stub {
+  margin: 18px 0 12px;
+  padding-top: 16px;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 45%, var(--border));
+}
+.stub span {
+  font-size: 0.81rem;
+  color: var(--text-secondary);
+}
+.stub code {
+  display: block;
+  user-select: all;
+  margin-block: 6px 14px;
+  font:
+    500 0.92rem/1.55 var(--font-mono),
+    monospace;
+  overflow-wrap: anywhere;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tools button,
+.tools a,
+.follow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 14px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tools button:hover,
+.tools a:hover {
+  border-color: var(--ink);
+}
+.follow {
+  border: none;
+  padding-inline: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.receipt:lang(hi) strong {
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-reduce-motion="true"])) .seal svg {
+    animation: draw 0.5s ease-out both;
+    stroke-dasharray: 40;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 40;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (max-width: 480px) {
+  .tools > * {
+    flex: 1 1 auto;
+  }
+  .heading {
+    flex-wrap: wrap;
+  }
+}
