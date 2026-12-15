@@ -38,6 +38,8 @@ export function buildPlainTextResume(): string {
     "FEATURED PROJECT",
     `${featured.title} (${featured.statusLabel})`,
     featured.longDescription,
+    `Stack: ${featured.technologies.join(", ")}`,
+    ...featured.highlights.implemented.map((item) => `- Implemented: ${item}`),
     `Demo: ${featured.liveUrl ?? "N/A"} | Source: ${featured.githubUrl ?? "N/A"}`,
     "",
     "PROJECT & LEARNING ACTIVITIES",

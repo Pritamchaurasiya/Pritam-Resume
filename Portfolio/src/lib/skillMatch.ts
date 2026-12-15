@@ -52,7 +52,7 @@ const TERMS: readonly Term[] = [
   term("Swift", "Swift(?:UI)?", ""),
   term("Kotlin", "kotlin"),
   term("React Native", "react[\\s-]*native"),
-  term("Angular", "angular"),
+  term("Angular", "angular(?:\\.?js)?"),
   term("Vue", "vue(?:\\.?js)?"),
   term("Node.js", `(?:NODE|[Nn]ode)[. ]?(?:js|JS|Js)|Node${IN_A_LIST_OR_ROLE}|node(?=\\s+(?:developer|engineer)\\b)`, ""),
   term("GraphQL", "graphql"),
@@ -77,8 +77,10 @@ export function matchJobDescription(
   const resume = resumeSkills.join(" , ");
   const listed: string[] = [];
   const notListed: string[] = [];
+  // Pasted PDFs often carry doubled or non-breaking spaces inside names.
+  const job = jobText.replace(/[^\S\r\n]+/g, " ");
   for (const { label, pattern } of TERMS) {
-    if (!pattern.test(jobText)) continue;
+    if (!pattern.test(job)) continue;
     (pattern.test(resume) ? listed : notListed).push(label);
   }
   return { listed, notListed };

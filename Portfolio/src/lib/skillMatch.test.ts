@@ -56,6 +56,11 @@ describe("matchJobDescription wording", () => {
     expect(found("node developer")).toEqual(["Node.js"]);
   });
 
+  it("reads AngularJS and doubled spaces", () => {
+    expect(found("AngularJS on Google  Cloud")).toEqual(["Angular", "Google Cloud"]);
+    expect(found("Amazon\u00a0Web Services")).toEqual(["AWS"]);
+  });
+
   it("does not count everyday English as a skill", () => {
     expect(found("Go to each node swiftly and add guard rails")).toEqual([]);
     expect(found("Be responsive to clients from our accessible office")).toEqual([]);
@@ -73,6 +78,11 @@ describe("résumé exports", () => {
   it("includes education in both copy formats", () => {
     expect(buildPlainTextResume()).toContain("EDUCATION\n");
     expect(buildMarkdownResume()).toContain("## Education\n");
+  });
+
+  it("lists the project's stack in both copy formats", () => {
+    expect(buildPlainTextResume()).toContain("Stack: Flutter / Dart");
+    expect(buildMarkdownResume()).toContain("**Stack:** Flutter / Dart");
   });
 
   it("builds an importable vCard", () => {

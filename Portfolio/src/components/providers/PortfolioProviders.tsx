@@ -77,8 +77,9 @@ function readStoredPreferences(): PortfolioPreferences {
     const next: PortfolioPreferences = {
       presetId: parsed.presetId ?? (baseTheme === "charcoal" ? "charcoal" : "editorial"),
       baseTheme,
+      // The old default coral was saved with preferences; move it to the readable one.
       accent:
-        typeof parsed.accent === "string"
+        typeof parsed.accent === "string" && normalizeHex(parsed.accent) !== "#D94E34"
           ? normalizeHex(parsed.accent, baseTheme === "charcoal" ? "#E7644C" : "#BB3D26")
           : baseTheme === "charcoal"
             ? "#E7644C"
