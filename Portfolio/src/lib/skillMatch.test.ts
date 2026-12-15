@@ -39,7 +39,7 @@ describe("matchJobDescription wording", () => {
     expect(found("Golang developer")).toEqual(["Go"]);
     expect(found("Go developer")).toEqual(["Go"]);
     expect(found("Skills: Python, Go")).toEqual(["Python", "Go"]);
-    expect(found("Node, ASP.NET")).toEqual(["C#", "Node.js"]);
+    expect(found("Node, ASP.NET")).toEqual(["C# / .NET", "Node.js"]);
     expect(found("rest apis")).toEqual(["REST APIs"]);
   });
 
@@ -47,6 +47,13 @@ describe("matchJobDescription wording", () => {
     expect(found("Go Engineer and Node Developer")).toEqual(["Go", "Node.js"]);
     expect(found("Go\nDocker\nNode\n")).toEqual(["Docker", "Go", "Node.js"]);
     expect(found("HTML+CSS, ES6+")).toEqual(["JavaScript", "HTML", "CSS"]);
+  });
+
+  it("reads hyphens, spacing and capitals", () => {
+    expect(found("React-Native and React  Native")).toEqual(["React Native"]);
+    expect(found("Node JS")).toEqual(["Node.js"]);
+    expect(found("NODE.JS")).toEqual(["Node.js"]);
+    expect(found("node developer")).toEqual(["Node.js"]);
   });
 
   it("does not count everyday English as a skill", () => {
