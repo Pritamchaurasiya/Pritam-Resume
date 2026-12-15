@@ -1,0 +1,31 @@
+.box {
+  max-width: 56rem;
+  margin-inline: auto;
+  padding: 4px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+.box[open] { padding-bottom: 20px; }
+.box summary { min-height: 48px; padding-block: 13px; cursor: pointer; font-weight: 600; }
+.box label { display: block; margin-bottom: 8px; color: var(--text-secondary); }
+/* 16px keeps iOS from zooming the page on focus. */
+.box textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  resize: vertical;
+}
+.box [role="status"] p { margin-top: 12px; }
+.box h3 { margin: 14px 0 6px; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.box ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.box li { padding: 3px 10px; border: 1px solid var(--border); border-radius: var(--radius-pill); }
+.hit li { border-color: var(--accent); background: var(--accent-soft); }
+.miss li { border-style: dashed; color: var(--text-secondary); }
+.note { color: var(--text-secondary); font-size: 0.8rem; }
+.box a { display: inline-block; margin-top: 8px; padding-block: 10px; color: var(--accent); font-weight: 600; text-decoration: underline; }

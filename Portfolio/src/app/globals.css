@@ -7,12 +7,12 @@
   --text: #141311;
   --text-secondary: #68635c;
   --border: rgba(0, 0, 0, 0.08);
-  --accent: #d94e34;
-  --accent-hover: #be3f27;
+  --accent: #bb3d26;
+  --accent-hover: #9e321f;
   --accent-soft: #f9eae5;
   --dark-surface: #0b0c10;
   --dark-text: #f5f3ee;
-  --focus-ring: #d94e34;
+  --focus-ring: #bb3d26;
   --shadow-sm: 0 1px 2px rgba(20, 19, 17, 0.04), 0 4px 12px rgba(20, 19, 17, 0.03);
   --shadow-md: 0 10px 30px rgba(20, 19, 17, 0.08);
   --radius-card: 16px;
@@ -35,6 +35,12 @@
   --dark-text: #f5f3ee;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.25);
   --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+/* White on the dark-theme coral is only 3.3:1. Custom accents set an inline
+   style, so this applies to the default coral alone. */
+[data-theme="charcoal"]:not([style*="--accent"]) .bg-\[var\(--accent\)\] {
+  color: #0b0c10;
 }
 
 [data-radius="sharp"] {

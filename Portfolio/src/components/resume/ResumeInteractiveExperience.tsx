@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "@/components/IntentLink";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowUpRight, Eye, FileText, Sparkles, X } from "lucide-react";
 import { getFeaturedProject, portfolio } from "@/data/portfolio";
 import { useOptionalPortfolioUI } from "@/components/providers/PortfolioProviders";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { Reveal } from "@/components/motion/Reveal";
+import { INDEPENDENT_STUDY } from "@/lib/resumeExport";
 
 type ResumeViewMode = "interactive" | "a4-preview";
 
@@ -32,6 +33,7 @@ export function ResumeInteractiveExperience() {
   const [activeSection, setActiveSection] = useState<SectionId>("resume-summary");
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const { scrollTo } = useSmoothScroll();
+  const sectionNav = useRef<HTMLElement>(null);
   const ui = useOptionalPortfolioUI();
   const playSound = ui?.playSound;
   const reduceMotion = ui?.preferences?.reduceMotion ?? false;
@@ -62,6 +64,15 @@ export function ResumeInteractiveExperience() {
 
     return () => observer.disconnect();
   }, []);
+
+  // Phones show the section tabs as one swipeable row; keep the current tab in view.
+  useEffect(() => {
+    const nav = sectionNav.current;
+    const current = nav?.querySelector("[aria-current]");
+    if (!nav || !current) return;
+    const offset = current.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+    nav.scrollTo?.({ left: nav.scrollLeft + offset - 12 });
+  }, [activeSection]);
 
   const handleJump = (sectionId: SectionId) => {
     setActiveSection(sectionId);
@@ -104,8 +115,9 @@ export function ResumeInteractiveExperience() {
       <div className="no-print sticky top-[4.4rem] z-20 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/92 p-2.5 shadow-sm backdrop-blur-md">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav
+            ref={sectionNav}
             aria-label="Jump to résumé section"
-            className="no-scrollbar flex flex-wrap items-center gap-1"
+            className="no-scrollbar flex w-full min-w-0 items-center gap-1 overflow-x-auto sm:w-auto sm:flex-wrap"
           >
             {SECTIONS.map((sec) => {
               const active = activeSection === sec.id;
@@ -115,7 +127,7 @@ export function ResumeInteractiveExperience() {
                   type="button"
                   onClick={() => handleJump(sec.id)}
                   aria-current={active ? "location" : undefined}
-                  className={`relative rounded-full px-3 py-1.5 font-mono text-xs transition ${
+                  className={`relative min-h-10 shrink-0 rounded-full px-3 py-1.5 font-mono text-xs transition sm:min-h-0 ${
                     active
                       ? "font-medium text-[var(--text)]"
                       : "text-[var(--text-secondary)] hover:text-[var(--text)]"
@@ -275,7 +287,7 @@ export function ResumeInteractiveExperience() {
         <Reveal delay={0.04}>
           <section id="resume-education" className="scroll-mt-36">
             <h2 className="section-eyebrow mb-3">02 · Education</h2>
-            {!portfolio.education.confirmed ? <p className="text-sm">Independent study in software engineering, data structures and full-stack web development.</p> : portfolio.education.entries.map((entry) => (
+            {!portfolio.education.confirmed ? <p className="text-sm">{INDEPENDENT_STUDY}</p> : portfolio.education.entries.map((entry) => (
               <div
                 key={entry.program}
                 className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 transition hover:border-[var(--accent)]/40"

@@ -57,7 +57,7 @@ export function Timeline({ events }: TimelineProps) {
             }`}
           >
             {/* Content */}
-            <div className={`flex-1 ${index % 2 === 0 ? "md:text-right" : ""}`}>
+            <div className={`min-w-0 flex-1 pl-14 md:pl-0 ${index % 2 === 0 ? "md:text-right" : ""}`}>
               <div
                 className={`editorial-card inline-block w-full md:w-[calc(100%-2rem)] p-5 ${
                   index % 2 === 0 ? "md:mr-8" : "md:ml-8"

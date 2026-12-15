@@ -592,7 +592,7 @@ export const portfolio: PortfolioConfig = {
       id: "note-editorial-precision",
       tag: "Design Note",
       title: "Editorial precision vs. noisy visual chrome",
-      body: "High-contrast ink on warm paper (#FAF9F6) with subtle 1px hairlines and one terracotta accent (#D94E34) lets real projects and typography breathe without relying on heavy blur or synthetic glow.",
+      body: "High-contrast ink on warm paper (#FAF9F6) with subtle 1px hairlines and one terracotta accent (#BB3D26) lets real projects and typography breathe without relying on heavy blur or synthetic glow.",
     },
     {
       id: "note-honest-docs",
@@ -643,7 +643,7 @@ export const portfolio: PortfolioConfig = {
       {
         layer: "Styling",
         choice: "Tailwind CSS v4 + CSS custom properties",
-        rationale: "Warm editorial palette (#F7F5F0 paper, #D95B32 terracotta accent) with print A4 rules.",
+        rationale: "Warm editorial palette (#FAF9F6 paper, #BB3D26 terracotta accent) with print A4 rules.",
       },
       {
         layer: "Typography",
@@ -662,7 +662,7 @@ export const portfolio: PortfolioConfig = {
       { name: "Deep Ink", hex: "#141311", role: "Primary typography" },
       { name: "Warm Stone", hex: "#68635C", role: "Secondary & metadata copy" },
       { name: "Hairline Sand", hex: "rgba(0,0,0,0.08)", role: "Subtle 1px borders & dividers" },
-      { name: "Terracotta", hex: "#D94E34", role: "Interactive accent" },
+      { name: "Terracotta", hex: "#BB3D26", role: "Interactive accent" },
       { name: "Soft Blush", hex: "#F9EAE5", role: "Accent surface tint" },
       { name: "Midnight Ink", hex: "#0B0C10", role: "High-contrast dark mode canvas" },
     ],

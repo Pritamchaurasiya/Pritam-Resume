@@ -77,12 +77,13 @@ function readStoredPreferences(): PortfolioPreferences {
     const next: PortfolioPreferences = {
       presetId: parsed.presetId ?? (baseTheme === "charcoal" ? "charcoal" : "editorial"),
       baseTheme,
+      // The old default coral was saved with preferences; move it to the readable one.
       accent:
-        typeof parsed.accent === "string"
-          ? normalizeHex(parsed.accent, baseTheme === "charcoal" ? "#E7644C" : "#D94E34")
+        typeof parsed.accent === "string" && normalizeHex(parsed.accent) !== "#D94E34"
+          ? normalizeHex(parsed.accent, baseTheme === "charcoal" ? "#E7644C" : "#BB3D26")
           : baseTheme === "charcoal"
             ? "#E7644C"
-            : "#D94E34",
+            : "#BB3D26",
       radius:
         parsed.radius === "sharp" || parsed.radius === "round" ? parsed.radius : "soft",
       fontSize:
@@ -158,7 +159,7 @@ function applyPreferencesToDOM(prefs: PortfolioPreferences): void {
     root.style.removeProperty("--accent-soft");
     root.style.removeProperty("--focus-ring");
   } else {
-    const accent = normalizeHex(prefs.accent, "#D94E34");
+    const accent = normalizeHex(prefs.accent, "#BB3D26");
     const hover =
       preset?.accentHover ?? shadeHex(accent, prefs.baseTheme === "charcoal" ? 0.14 : -0.14);
     const soft =
@@ -255,7 +256,7 @@ export function PortfolioProviders({ children }: { children: React.ReactNode }) 
     const nextAccent = keepDefaultIds
       ? nextBase === "charcoal"
         ? "#E7644C"
-        : "#D94E34"
+        : "#BB3D26"
       : current.accent;
 
     writeStoredPreferences({

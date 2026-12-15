@@ -13,6 +13,8 @@ export default defineConfig({
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
+    // Playwright cannot mock requests that a service worker handles.
+    serviceWorkers: "block",
     actionTimeout: 0,
     navigationTimeout: 30000,
   },
@@ -37,12 +39,15 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run dev",
+    // CI tests the exported site that visitors receive; local runs use the dev server.
+    command: process.env.CI ? "npm run build && node scripts/serve-out.mjs" : "npm run dev",
     port: 3000,
-    timeout: 180000,
+    timeout: 300000,
     reuseExistingServer: !process.env.CI,
     env: {
       NEXT_TURBOPACK: "1",
+      // Tests mock the API. An unroutable host keeps them away from the real one.
+      NEXT_PUBLIC_API_URL: "http://api.invalid",
     },
   },
 });

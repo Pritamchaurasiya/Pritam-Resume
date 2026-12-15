@@ -28,8 +28,15 @@ test("the design studio responds to keyboard, pointer, viewport and motion prefe
   await button("Pulse").click();
   const preview = studio.getByRole("img");
   await expect(preview).toHaveAccessibleName(/Pulse/);
+  // The reduced-motion CSS leaves 0.01ms transitions, which WebKit still lists.
   expect(
-    await preview.evaluate((el) => el.getAnimations({ subtree: true }).length),
+    await preview.evaluate(
+      (el) =>
+        el
+          .getAnimations({ subtree: true })
+          .filter((a) => Number(a.effect?.getComputedTiming().duration) > 1)
+          .length,
+    ),
   ).toBe(0);
   await button("Phone preview").click();
   await expect(preview).toHaveAttribute("data-phone", "true");
