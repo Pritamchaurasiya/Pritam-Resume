@@ -10,6 +10,8 @@ afterEach(() => {
   delete doc.startViewTransition;
   document.documentElement.removeAttribute("data-reduce-motion");
   document.documentElement.removeAttribute("data-theme-switching");
+  delete (document.documentElement as { animate?: unknown }).animate;
+  delete (window as { reportError?: unknown }).reportError;
   vi.restoreAllMocks();
 });
 
@@ -113,15 +115,23 @@ describe("runThemeChange", () => {
     expect(frames.clipPath[0]).not.toContain("11px 22px");
   });
 
-  it("observes a rejected update callback instead of leaving it unhandled", async () => {
-    const failed = Promise.reject(new Error("update failed"));
-    doc.startViewTransition = () => ({
-      ready: Promise.resolve(),
-      finished: Promise.resolve(),
-      updateCallbackDone: failed,
+  it("reports an error thrown by the update instead of hiding it", async () => {
+    const reportError = vi.fn();
+    (window as unknown as { reportError: unknown }).reportError = reportError;
+    const boom = new Error("update failed");
+    // Like a browser: a throwing update rejects updateCallbackDone.
+    doc.startViewTransition = (callback: () => void) => {
+      const updateCallbackDone = Promise.resolve().then(callback);
+      return {
+        ready: Promise.resolve(),
+        finished: updateCallbackDone.catch(() => {}),
+        updateCallbackDone,
+      };
+    };
+    runThemeChange(() => {
+      throw boom;
     });
-    runThemeChange(() => {});
-    await expect(failed).rejects.toThrow("update failed");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(reportError).toHaveBeenCalledWith(boom);
   });
 });
-

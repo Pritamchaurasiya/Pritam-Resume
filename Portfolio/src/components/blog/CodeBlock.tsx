@@ -62,12 +62,12 @@ export function CodeBlock({ children }: { children?: ReactNode }) {
           <Copy size={14} aria-hidden="true" />
         )}
         <span>
-          {state === "copied" ? "Copied" : state === "failed" ? "Selected: Ctrl+C" : "Copy"}
+          {state === "copied" ? "Copied" : state === "failed" ? "Selected" : "Copy"}
         </span>
         <span className="sr-only"> code</span>
       </button>
       <span role="status" className="sr-only">
-        {state === "copied" ? "Code copied" : state === "failed" ? "Could not copy the code" : ""}
+        {state === "copied" ? "Code copied" : state === "failed" ? "Could not copy. The code is selected, so copy it with your keyboard." : ""}
       </span>
     </div>
   );

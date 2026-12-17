@@ -107,5 +107,8 @@ export function runThemeChange(update: () => void): void {
     if (mine === latest) root.removeAttribute("data-theme-switching");
   };
   transition.finished.then(done, done);
-  transition.updateCallbackDone?.catch(() => {});
+  // An error thrown by the update is the page's own bug: report it, do not hide it.
+  transition.updateCallbackDone?.catch((error: unknown) => {
+    if (typeof reportError === "function") reportError(error);
+  });
 }
