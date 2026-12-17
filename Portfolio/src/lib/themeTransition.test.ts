@@ -81,13 +81,13 @@ describe("runThemeChange", () => {
     };
     runThemeChange(() => {});
     runThemeChange(() => {});
-    finishers[0]();
+    finishers[0]?.();
     await Promise.resolve();
     await Promise.resolve();
     expect(document.documentElement.getAttribute("data-theme-switching")).toBe(
       "true",
     );
-    finishers[1]();
+    finishers[1]?.();
     await Promise.resolve();
     await Promise.resolve();
     expect(document.documentElement.hasAttribute("data-theme-switching")).toBe(
@@ -109,7 +109,7 @@ describe("runThemeChange", () => {
     runThemeChange(() => {});
     await Promise.resolve();
     await Promise.resolve();
-    const frames = animate.mock.calls[0][0] as { clipPath: string[] };
+    const frames = animate.mock.calls[0]?.[0] as { clipPath: string[] };
     expect(frames.clipPath[0]).not.toContain("11px 22px");
   });
 
