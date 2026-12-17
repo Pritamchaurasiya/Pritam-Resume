@@ -68,4 +68,31 @@ describe("theme toggle", () => {
     expect(document.documentElement).toHaveAttribute("data-theme", "charcoal");
     expect(screen.getByRole("button")).toHaveTextContent("theme:charcoal");
   });
+
+  it("starts dark on a dark device until the visitor chooses otherwise", () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) =>
+      ({
+        matches: query.includes("prefers-color-scheme: dark"),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as unknown as MediaQueryList) as typeof window.matchMedia;
+    try {
+      render(
+        <PortfolioProviders>
+          <Probe />
+        </PortfolioProviders>,
+      );
+      expect(screen.getByRole("button")).toHaveTextContent("theme:charcoal");
+      act(() => {
+        fireEvent.click(screen.getByRole("button"));
+      });
+      expect(screen.getByRole("button")).toHaveTextContent("theme:editorial");
+      expect(window.localStorage.getItem("pritam_portfolio_theme")).toBe("editorial");
+    } finally {
+      window.matchMedia = original;
+    }
+  });
 });
+

@@ -59,7 +59,12 @@ function readStoredPreferences(): PortfolioPreferences {
   try {
     const legacyTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
     const rawPrefs = window.localStorage.getItem(PREFS_STORAGE_KEY);
-    const cacheKey = `${legacyTheme ?? ""}|${rawPrefs ?? ""}`;
+    // First visit, nothing saved: follow the device's dark setting.
+    const deviceDark =
+      !legacyTheme &&
+      !rawPrefs &&
+      !!window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+    const cacheKey = `${legacyTheme ?? ""}|${rawPrefs ?? ""}|${deviceDark ? "dark" : ""}`;
     if (cacheKey === cachedPrefsKey) {
       return cachedPrefsValue;
     }
@@ -73,7 +78,9 @@ function readStoredPreferences(): PortfolioPreferences {
     }
 
     const baseTheme = (
-      parsed.baseTheme === "charcoal" || (!parsed.baseTheme && legacyTheme === "charcoal")
+      parsed.baseTheme === "charcoal" ||
+      (!parsed.baseTheme && legacyTheme === "charcoal") ||
+      deviceDark
         ? "charcoal"
         : "editorial"
     ) satisfies PortfolioTheme;

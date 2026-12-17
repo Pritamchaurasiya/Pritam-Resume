@@ -18,7 +18,13 @@ const attrs = () =>
     "data-radius",
   ].map((name) => root.getAttribute(name));
 
+const setDeviceDark = (dark: boolean) => {
+  window.matchMedia = ((query: string) =>
+    ({ matches: dark && query.includes("dark"), media: query }) as MediaQueryList) as typeof window.matchMedia;
+};
+
 beforeEach(() => {
+  setDeviceDark(false);
   window.localStorage.clear();
   for (const name of root.getAttributeNames()) root.removeAttribute(name);
 });
@@ -66,4 +72,21 @@ describe("theme bootstrap script", () => {
     expect(run).not.toThrow();
     expect(attrs()).toEqual([null, null, null, null, null, null]);
   });
+
+  it("follows a dark device on the first visit", () => {
+    setDeviceDark(true);
+    run();
+    expect(root.getAttribute("data-theme")).toBe("charcoal");
+  });
+
+  it("lets a saved light choice win over a dark device", () => {
+    setDeviceDark(true);
+    window.localStorage.setItem(
+      PREFS_STORAGE_KEY,
+      JSON.stringify({ baseTheme: "editorial" }),
+    );
+    run();
+    expect(root.hasAttribute("data-theme")).toBe(false);
+  });
 });
+
