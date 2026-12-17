@@ -18,6 +18,7 @@ import {
   type ThemePresetId,
 } from "@/data/themes";
 import { hexToRgba, normalizeHex, shadeHex } from "@/lib/color";
+import { runThemeChange } from "@/lib/themeTransition";
 
 export type PortfolioTheme = "editorial" | "charcoal";
 
@@ -249,21 +250,27 @@ export function PortfolioProviders({ children }: { children: React.ReactNode }) 
   }, []);
 
   const toggleTheme = useCallback(() => {
-    const current = readStoredPreferences();
-    const nextBase: PortfolioTheme = current.baseTheme === "editorial" ? "charcoal" : "editorial";
-    const keepDefaultIds = current.presetId === "editorial" || current.presetId === "charcoal";
-    const nextPresetId: ThemePresetId = keepDefaultIds ? nextBase : current.presetId;
-    const nextAccent = keepDefaultIds
-      ? nextBase === "charcoal"
-        ? "#E7644C"
-        : "#BB3D26"
-      : current.accent;
-
-    writeStoredPreferences({
-      ...current,
-      presetId: nextPresetId,
-      baseTheme: nextBase,
-      accent: nextAccent,
+    // Read inside the update: a view transition may run it a frame later, and
+    // two quick presses must still flip the theme twice.
+    runThemeChange(() => {
+      const current = readStoredPreferences();
+      const nextBase: PortfolioTheme = current.baseTheme === "editorial" ? "charcoal" : "editorial";
+      const keepDefaultIds = current.presetId === "editorial" || current.presetId === "charcoal";
+      const nextPresetId: ThemePresetId = keepDefaultIds ? nextBase : current.presetId;
+      const nextAccent = keepDefaultIds
+        ? nextBase === "charcoal"
+          ? "#E7644C"
+          : "#BB3D26"
+        : current.accent;
+      const next: PortfolioPreferences = {
+        ...current,
+        presetId: nextPresetId,
+        baseTheme: nextBase,
+        accent: nextAccent,
+      };
+      writeStoredPreferences(next);
+      // The page must show the new theme before the transition takes its picture.
+      applyPreferencesToDOM(next);
     });
     soundEngine.play("tick");
   }, []);

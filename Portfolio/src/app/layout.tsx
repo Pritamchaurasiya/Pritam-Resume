@@ -8,6 +8,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { OptionalTools } from "@/components/layout/OptionalTools";
 import { PageTransition } from "@/components/layout/PageTransition";
+import { CardSpotlight } from "@/components/layout/CardSpotlight";
 import { PerformanceMonitor } from "@/lib/performance";
 
 const plusJakartaSans = localFont({
@@ -111,6 +112,7 @@ export default function RootLayout({
             </main>
             <Footer />
             <OptionalTools />
+            <CardSpotlight />
           </SmoothScrollProvider>
         </PortfolioProviders>
       </body>

@@ -858,3 +858,71 @@ img {
   .guide-panel>div:first-child p,.guide-panel .no-scrollbar {display:none}
   .guide-panel form {padding-block:5px}
 }
+
+/* ---- Design polish ---- */
+
+/* Scrollbars, form controls and pickers follow the active theme. */
+:root {
+  color-scheme: light;
+  accent-color: var(--accent);
+}
+[data-theme="charcoal"] {
+  color-scheme: dark;
+}
+
+/* Balanced headings and tidier paragraph endings. */
+main :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+main :is(p, li) {
+  text-wrap: pretty;
+}
+
+/* Theme change: the new theme spreads from the control that was used.
+   Without view-transition support, or with reduced motion, nothing here applies. */
+html[data-theme-switching]::view-transition-old(root),
+html[data-theme-switching]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-switching]::view-transition-new(root) {
+  z-index: 2;
+}
+html[data-theme-switching]::view-transition-old(root) {
+  z-index: 1;
+}
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+/* Cards that lead somewhere catch a soft glow under a mouse pointer. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-reduce-motion="true"]) .editorial-card:has(a[href]) {
+    background-image: radial-gradient(
+      340px circle at var(--mx, -999px) var(--my, -999px),
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 72%
+    );
+    background-repeat: no-repeat;
+  }
+}
+
+/* The hero sculpture eases away as the page scrolls past it. Runs on the
+   compositor, and only where scroll-driven animations exist. */
+@keyframes knot-exit {
+  to {
+    transform: translateY(-34px) scale(0.965);
+    opacity: 0.5;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-reduce-motion="true"]) .knot {
+      animation: knot-exit linear both;
+      animation-timeline: view();
+      animation-range: exit 10% exit 90%;
+    }
+  }
+}
