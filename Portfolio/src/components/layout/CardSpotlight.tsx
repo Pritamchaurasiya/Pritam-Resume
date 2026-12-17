@@ -16,44 +16,59 @@ export function CardSpotlight() {
     let card: HTMLElement | null = null;
     let x = 0;
     let y = 0;
+    let seen = false;
     let frame = 0;
     const clear = (el: HTMLElement | null) => {
       el?.style.removeProperty("--mx");
       el?.style.removeProperty("--my");
     };
+    const leave = () => {
+      clear(card);
+      card = null;
+    };
+    // Finds the card under the last known pointer position, so scrolling under a
+    // still mouse moves the glow with it.
     const paint = () => {
       frame = 0;
-      if (!card) return;
-      const box = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${x - box.left}px`);
-      card.style.setProperty("--my", `${y - box.top}px`);
-    };
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
-      const next =
-        event.target instanceof Element
-          ? event.target.closest<HTMLElement>(CARD)
-          : null;
+      if (!seen) return;
+      const under = document.elementFromPoint(x, y);
+      const next = under ? under.closest<HTMLElement>(CARD) : null;
       if (next !== card) {
         clear(card);
         card = next;
       }
       if (!card) return;
-      x = event.clientX;
-      y = event.clientY;
+      const box = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${x - box.left}px`);
+      card.style.setProperty("--my", `${y - box.top}px`);
+    };
+    const schedule = () => {
       if (!frame) frame = requestAnimationFrame(paint);
     };
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") {
+        seen = false;
+        leave();
+        return;
+      }
+      seen = true;
+      x = event.clientX;
+      y = event.clientY;
+      schedule();
+    };
     const onLeave = () => {
-      clear(card);
-      card = null;
+      seen = false;
+      leave();
     };
     document.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("scroll", schedule, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
       document.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", schedule);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       if (frame) cancelAnimationFrame(frame);
-      clear(card);
+      leave();
     };
   }, [calm]);
   return null;

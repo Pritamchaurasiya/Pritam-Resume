@@ -879,7 +879,8 @@ main :is(p, li) {
 }
 
 /* Theme change: the new theme spreads from the control that was used.
-   Without view-transition support, or with reduced motion, nothing here applies. */
+   These rules apply only while data-theme-switching is set, and the script sets it
+   only where view transitions exist and reduced motion is off. */
 html[data-theme-switching]::view-transition-old(root),
 html[data-theme-switching]::view-transition-new(root) {
   animation: none;

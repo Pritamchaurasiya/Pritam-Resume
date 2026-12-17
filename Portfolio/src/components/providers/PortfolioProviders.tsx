@@ -47,11 +47,15 @@ const PortfolioUIContext = createContext<PortfolioUIContextValue | null>(null);
 
 const PREFS_CHANGE_EVENT = "pritam-theme-change";
 
+// Holds the latest choice when the browser refuses to store it, so the page and
+// the React state still agree for the rest of the visit.
+let sessionPrefs: PortfolioPreferences | null = null;
 let cachedPrefsKey = "";
 let cachedPrefsValue: PortfolioPreferences = DEFAULT_PREFERENCES;
 
 function readStoredPreferences(): PortfolioPreferences {
   if (typeof window === "undefined") return DEFAULT_PREFERENCES;
+  if (sessionPrefs) return sessionPrefs;
   try {
     const legacyTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
     const rawPrefs = window.localStorage.getItem(PREFS_STORAGE_KEY);
@@ -106,10 +110,12 @@ function writeStoredPreferences(next: PortfolioPreferences): void {
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, next.baseTheme);
     window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event(PREFS_CHANGE_EVENT));
+    sessionPrefs = null;
   } catch {
-    // Ignore storage issues (private mode / quota).
+    // Storage is blocked (private mode / quota): keep the choice for this visit only.
+    sessionPrefs = next;
   }
+  window.dispatchEvent(new Event(PREFS_CHANGE_EVENT));
 }
 
 function applyPreferencesToDOM(prefs: PortfolioPreferences): void {

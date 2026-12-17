@@ -9,7 +9,14 @@ export function CodeBlock({ children }: { children?: ReactNode }) {
   const pre = useRef<HTMLPreElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const [state, setState] = useState<CopyState>("idle");
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      window.clearTimeout(timer.current);
+    };
+  }, []);
 
   const copy = async () => {
     const text = (pre.current?.textContent ?? "").replace(/\n$/, "");
@@ -18,7 +25,18 @@ export function CodeBlock({ children }: { children?: ReactNode }) {
       await navigator.clipboard.writeText(text);
     } catch {
       next = "failed";
+      // Select the code so the visitor can copy it by hand.
+      const block = pre.current;
+      const selection = window.getSelection();
+      if (block && selection) {
+        const range = document.createRange();
+        range.selectNodeContents(block);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        block.focus();
+      }
     }
+    if (!mounted.current) return;
     setState(next);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setState("idle"), 2200);
@@ -44,7 +62,7 @@ export function CodeBlock({ children }: { children?: ReactNode }) {
           <Copy size={14} aria-hidden="true" />
         )}
         <span>
-          {state === "copied" ? "Copied" : state === "failed" ? "Press Ctrl+C" : "Copy"}
+          {state === "copied" ? "Copied" : state === "failed" ? "Selected: Ctrl+C" : "Copy"}
         </span>
         <span className="sr-only"> code</span>
       </button>

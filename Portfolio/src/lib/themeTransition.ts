@@ -1,21 +1,25 @@
 type ViewTransitionHandle = {
   ready: Promise<unknown>;
   finished: Promise<unknown>;
+  updateCallbackDone?: Promise<unknown>;
 };
 type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => void) => ViewTransitionHandle;
 };
 
 const DURATION_MS = 560;
+// A press older than this did not cause the theme change that is happening now.
+const ORIGIN_MAX_AGE_MS = 1500;
+let latest = 0;
 
 // Where the last pointer press happened, so the new theme can grow from the
 // control that was used. Keyboard use clears it and falls back to the focused element.
-let origin: { x: number; y: number } | null = null;
+let origin: { x: number; y: number; at: number } | null = null;
 if (typeof window !== "undefined") {
   window.addEventListener(
     "pointerdown",
     (event) => {
-      origin = { x: event.clientX, y: event.clientY };
+      origin = { x: event.clientX, y: event.clientY, at: Date.now() };
     },
     { capture: true, passive: true },
   );
@@ -29,7 +33,10 @@ if (typeof window !== "undefined") {
 }
 
 function revealOrigin(): { x: number; y: number } {
-  if (origin) return origin;
+  const press = origin;
+  origin = null;
+  if (press && Date.now() - press.at <= ORIGIN_MAX_AGE_MS)
+    return { x: press.x, y: press.y };
   const active = document.activeElement;
   if (active instanceof HTMLElement && active !== document.body) {
     const box = active.getBoundingClientRect();
@@ -68,12 +75,13 @@ export function runThemeChange(update: () => void): void {
     Math.max(y, window.innerHeight - y),
   );
   const root = document.documentElement;
+  const mine = ++latest;
   root.setAttribute("data-theme-switching", "true");
   let transition: ViewTransitionHandle;
   try {
     transition = doc.startViewTransition(update);
   } catch {
-    root.removeAttribute("data-theme-switching");
+    if (mine === latest) root.removeAttribute("data-theme-switching");
     update();
     return;
   }
@@ -94,6 +102,10 @@ export function runThemeChange(update: () => void): void {
       );
     })
     .catch(() => {});
-  const done = () => root.removeAttribute("data-theme-switching");
+  // A newer change replaces this transition; only the newest one clears the marker.
+  const done = () => {
+    if (mine === latest) root.removeAttribute("data-theme-switching");
+  };
   transition.finished.then(done, done);
+  transition.updateCallbackDone?.catch(() => {});
 }

@@ -16,14 +16,22 @@ export function MagneticActions() {
     if (calm || !window.matchMedia?.("(hover: hover) and (pointer: fine)").matches)
       return;
     let active: HTMLElement | null = null;
+    // The pull already applied to the active button; its box includes it.
+    let pullX = 0;
+    let pullY = 0;
     const release = () => {
       active?.style.removeProperty("--pull-x");
       active?.style.removeProperty("--pull-y");
       active = null;
+      pullX = 0;
+      pullY = 0;
     };
     const clamp = (value: number) => Math.max(-LIMIT, Math.min(LIMIT, value));
     const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
+      if (event.pointerType !== "mouse") {
+        release();
+        return;
+      }
       const next =
         event.target instanceof Element
           ? event.target.closest<HTMLElement>(TARGET)
@@ -34,10 +42,13 @@ export function MagneticActions() {
       }
       if (!active) return;
       const box = active.getBoundingClientRect();
-      const dx = event.clientX - (box.left + box.width / 2);
-      const dy = event.clientY - (box.top + box.height / 2);
-      active.style.setProperty("--pull-x", `${clamp(dx * PULL)}px`);
-      active.style.setProperty("--pull-y", `${clamp(dy * PULL)}px`);
+      // Aim at the resting centre, not the centre the last pull moved it to.
+      const dx = event.clientX - (box.left - pullX + box.width / 2);
+      const dy = event.clientY - (box.top - pullY + box.height / 2);
+      pullX = clamp(dx * PULL);
+      pullY = clamp(dy * PULL);
+      active.style.setProperty("--pull-x", `${pullX}px`);
+      active.style.setProperty("--pull-y", `${pullY}px`);
     };
     document.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", release);
