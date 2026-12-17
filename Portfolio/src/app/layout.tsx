@@ -11,6 +11,7 @@ import { PageTransition } from "@/components/layout/PageTransition";
 import { CardSpotlight } from "@/components/layout/CardSpotlight";
 import { MagneticActions } from "@/components/layout/MagneticActions";
 import { PerformanceMonitor } from "@/lib/performance";
+import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/themeBootstrap";
 
 const plusJakartaSans = localFont({
   src: "../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
@@ -89,8 +90,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plusJakartaSans.variable} ${handwriting.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${plusJakartaSans.variable} ${handwriting.variable}`}>
       <head>
+        {/* Applies the saved theme before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
         {/* Structured Data */}
         <script
           type="application/ld+json"

@@ -19,6 +19,7 @@ import {
 } from "@/data/themes";
 import { hexToRgba, normalizeHex, shadeHex } from "@/lib/color";
 import { runThemeChange } from "@/lib/themeTransition";
+import { PREFS_STORAGE_KEY, THEME_STORAGE_KEY } from "@/lib/themeBootstrap";
 
 export type PortfolioTheme = "editorial" | "charcoal";
 
@@ -44,8 +45,6 @@ interface PortfolioUIContextValue {
 
 const PortfolioUIContext = createContext<PortfolioUIContextValue | null>(null);
 
-const THEME_STORAGE_KEY = "pritam_portfolio_theme";
-const PREFS_STORAGE_KEY = "pritam_portfolio_prefs_v1";
 const PREFS_CHANGE_EVENT = "pritam-theme-change";
 
 let cachedPrefsKey = "";
@@ -152,6 +151,12 @@ function applyPreferencesToDOM(prefs: PortfolioPreferences): void {
   } else {
     root.removeAttribute("data-radius");
   }
+
+  // Phone browser bars follow the page colour.
+  const barColor = prefs.baseTheme === "charcoal" ? "#0B0C10" : "#FAF9F6";
+  document
+    .querySelectorAll('meta[name="theme-color"]')
+    .forEach((meta) => meta.setAttribute("content", barColor));
 
   const preset = findThemePreset(prefs.presetId);
   if (prefs.presetId === "editorial" || prefs.presetId === "charcoal") {
