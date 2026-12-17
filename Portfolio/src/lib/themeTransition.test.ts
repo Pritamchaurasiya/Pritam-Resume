@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runThemeChange } from "./themeTransition";
 
-type Doc = Document & { startViewTransition?: unknown };
+// Newer DOM typings declare startViewTransition as always present, so the tests
+// reach it through a loose record.
+const doc = document as unknown as Record<string, unknown>;
 
 afterEach(() => {
-  delete (document as Doc).startViewTransition;
+  delete doc.startViewTransition;
   document.documentElement.removeAttribute("data-reduce-motion");
   document.documentElement.removeAttribute("data-theme-switching");
   vi.restoreAllMocks();
@@ -19,7 +21,7 @@ describe("runThemeChange", () => {
 
   it("skips the transition when the visitor asked for less motion", () => {
     const start = vi.fn();
-    (document as Doc).startViewTransition = start;
+    doc.startViewTransition = start;
     document.documentElement.setAttribute("data-reduce-motion", "true");
     const update = vi.fn();
     runThemeChange(update);
@@ -37,7 +39,7 @@ describe("runThemeChange", () => {
       callback();
       return { ready: Promise.reject(new Error("skipped")), finished };
     });
-    (document as Doc).startViewTransition = start;
+    doc.startViewTransition = start;
     runThemeChange(update);
     expect(start).toHaveBeenCalledTimes(1);
     expect(update).toHaveBeenCalledTimes(1);
@@ -53,7 +55,7 @@ describe("runThemeChange", () => {
   });
 
   it("still changes the theme if starting the transition throws", () => {
-    (document as Doc).startViewTransition = () => {
+    doc.startViewTransition = () => {
       throw new Error("not allowed");
     };
     const update = vi.fn();
