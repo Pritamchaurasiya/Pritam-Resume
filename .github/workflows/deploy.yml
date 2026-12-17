@@ -1,0 +1,87 @@
+name: Deploy portfolio to Cloudflare Pages
+
+# Publishes the static site after every push to main. It does nothing until the
+# repository variable CLOUDFLARE_DEPLOY is set to "true" (see Portfolio/README.md),
+# so merging this file cannot change the live site by itself.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build, publish and check the live site
+    if: vars.CLOUDFLARE_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Portfolio
+    env:
+      NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+      NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+      NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID }}
+      NEXT_PUBLIC_RESUME_PDF: ${{ vars.NEXT_PUBLIC_RESUME_PDF }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check the setup before building
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=""
+          [ -z "$CF_TOKEN" ] && missing="$missing secret:CLOUDFLARE_API_TOKEN"
+          [ -z "$CF_ACCOUNT" ] && missing="$missing secret:CLOUDFLARE_ACCOUNT_ID"
+          [ -z "$NEXT_PUBLIC_API_URL" ] && missing="$missing variable:NEXT_PUBLIC_API_URL"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing setup:$missing. A build without the API address would publish a site whose forms do not work."
+            exit 1
+          fi
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: Portfolio/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck and unit tests
+        run: |
+          npm run typecheck
+          npm run test
+
+      - name: Build static export
+        run: npm run build
+
+      - name: Publish to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: >
+          npx --yes wrangler@4 pages deploy out
+          --project-name="${{ vars.CLOUDFLARE_PAGES_PROJECT || 'pritam-resume' }}"
+          --branch=main
+          --commit-hash="${{ github.sha }}"
+          --commit-dirty=true
+
+      - name: Check the live site
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if node scripts/check-live.mjs; then exit 0; fi
+            echo "Live check failed (attempt $attempt); waiting for the new files to spread."
+            sleep 20
+          done
+          exit 1

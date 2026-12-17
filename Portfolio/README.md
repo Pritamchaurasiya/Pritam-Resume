@@ -65,5 +65,9 @@ npm run verify     # Run typecheck, lint, test, and build together
 Configured with `output: "export"` and `trailingSlash: true`, producing a standalone static bundle in `out/` with CI verification in `.github/workflows/ci.yml`:
 1. Keep this `Portfolio/` directory in its own dedicated repository, separate from `Learning_Hub`.
 2. Deploy `out/` via static hosting (e.g., Cloudflare Workers Static Assets or any static host).
-3. Optional environment variable:
+3. Automatic publishing (optional): `.github/workflows/deploy.yml` builds and publishes `out/` to Cloudflare Pages on every push to `main`. It stays off until you set it up once in GitHub → Settings → Secrets and variables → Actions:
+   - Secrets: `CLOUDFLARE_API_TOKEN` (permission: Cloudflare Pages → Edit) and `CLOUDFLARE_ACCOUNT_ID`.
+   - Variables: `CLOUDFLARE_DEPLOY` = `true`, `NEXT_PUBLIC_API_URL` (the backend address; the build is refused without it), and optionally `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_RESUME_PDF`, `CLOUDFLARE_PAGES_PROJECT` (default `pritam-resume`).
+   - The Pages project must accept direct uploads. A project connected to Git in the Cloudflare dashboard refuses them. The check after publishing (`scripts/check-live.mjs`) looks at `pritam-resume.pages.dev`.
+4. Optional environment variable:
    - `NEXT_PUBLIC_SITE_URL` — canonical production origin for metadata, RSS (`/feed.xml`), `sitemap.xml`, and `robots.txt`.
