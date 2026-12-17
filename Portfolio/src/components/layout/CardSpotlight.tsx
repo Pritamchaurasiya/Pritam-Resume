@@ -61,11 +61,12 @@ export function CardSpotlight() {
       leave();
     };
     document.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("scroll", schedule, { passive: true });
+    // Scroll does not bubble, so capture it to also catch inner scroll areas.
+    document.addEventListener("scroll", schedule, { passive: true, capture: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
       document.removeEventListener("pointermove", onMove);
-      window.removeEventListener("scroll", schedule);
+      document.removeEventListener("scroll", schedule, { capture: true });
       document.documentElement.removeEventListener("pointerleave", onLeave);
       if (frame) cancelAnimationFrame(frame);
       leave();

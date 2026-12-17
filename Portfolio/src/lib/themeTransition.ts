@@ -23,6 +23,16 @@ if (typeof window !== "undefined") {
     },
     { capture: true, passive: true },
   );
+  // A click lands when the press is released: refresh the age so a slow press
+  // still counts. Keyboard "clicks" have no position and are ignored.
+  window.addEventListener(
+    "click",
+    (event) => {
+      if (event.detail > 0)
+        origin = { x: event.clientX, y: event.clientY, at: Date.now() };
+    },
+    { capture: true, passive: true },
+  );
   window.addEventListener(
     "keydown",
     () => {

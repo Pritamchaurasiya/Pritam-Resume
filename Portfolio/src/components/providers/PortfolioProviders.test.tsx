@@ -67,6 +67,12 @@ describe("theme toggle", () => {
     });
     expect(document.documentElement).toHaveAttribute("data-theme", "charcoal");
     expect(screen.getByRole("button")).toHaveTextContent("theme:charcoal");
+    // Leave no in-memory choice behind for the tests that follow.
+    vi.restoreAllMocks();
+    act(() => {
+      fireEvent.click(screen.getByRole("button"));
+    });
+    expect(screen.getByRole("button")).toHaveTextContent("theme:editorial");
   });
 
   it("starts dark on a dark device until the visitor chooses otherwise", () => {
@@ -90,6 +96,30 @@ describe("theme toggle", () => {
       });
       expect(screen.getByRole("button")).toHaveTextContent("theme:editorial");
       expect(window.localStorage.getItem("pritam_portfolio_theme")).toBe("editorial");
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
+  it("still starts dark on a dark device when storage cannot be read", () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) =>
+      ({
+        matches: query.includes("prefers-color-scheme: dark"),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as unknown as MediaQueryList) as typeof window.matchMedia;
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    try {
+      render(
+        <PortfolioProviders>
+          <Probe />
+        </PortfolioProviders>,
+      );
+      expect(screen.getByRole("button")).toHaveTextContent("theme:charcoal");
     } finally {
       window.matchMedia = original;
     }

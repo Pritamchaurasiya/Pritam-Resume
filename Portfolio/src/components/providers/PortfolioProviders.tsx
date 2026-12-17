@@ -53,18 +53,22 @@ let sessionPrefs: PortfolioPreferences | null = null;
 let cachedPrefsKey = "";
 let cachedPrefsValue: PortfolioPreferences = DEFAULT_PREFERENCES;
 
+function readItem(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null; // storage blocked: treat as nothing saved
+  }
+}
+
 function readStoredPreferences(): PortfolioPreferences {
   if (typeof window === "undefined") return DEFAULT_PREFERENCES;
   if (sessionPrefs) return sessionPrefs;
   try {
-    const legacyTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-    const rawPrefs = window.localStorage.getItem(PREFS_STORAGE_KEY);
-    // First visit, nothing saved: follow the device's dark setting.
-    const deviceDark =
-      !legacyTheme &&
-      !rawPrefs &&
-      !!window.matchMedia?.("(prefers-color-scheme: dark)").matches;
-    const cacheKey = `${legacyTheme ?? ""}|${rawPrefs ?? ""}|${deviceDark ? "dark" : ""}`;
+    const legacyTheme = readItem(THEME_STORAGE_KEY);
+    const rawPrefs = readItem(PREFS_STORAGE_KEY);
+    const deviceIsDark = !!window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+    const cacheKey = `${legacyTheme ?? ""}|${rawPrefs ?? ""}|${deviceIsDark ? "dark" : ""}`;
     if (cacheKey === cachedPrefsKey) {
       return cachedPrefsValue;
     }
@@ -77,13 +81,15 @@ function readStoredPreferences(): PortfolioPreferences {
       }
     }
 
-    const baseTheme = (
-      parsed.baseTheme === "charcoal" ||
-      (!parsed.baseTheme && legacyTheme === "charcoal") ||
-      deviceDark
-        ? "charcoal"
-        : "editorial"
-    ) satisfies PortfolioTheme;
+    // A saved choice wins; with none, a device set to dark starts dark.
+    const savedTheme: PortfolioTheme | null =
+      parsed.baseTheme === "charcoal" || parsed.baseTheme === "editorial"
+        ? parsed.baseTheme
+        : legacyTheme === "charcoal" || legacyTheme === "editorial"
+          ? legacyTheme
+          : null;
+    const baseTheme: PortfolioTheme =
+      savedTheme ?? (deviceIsDark ? "charcoal" : "editorial");
 
     const next: PortfolioPreferences = {
       presetId: parsed.presetId ?? (baseTheme === "charcoal" ? "charcoal" : "editorial"),
@@ -115,9 +121,14 @@ function readStoredPreferences(): PortfolioPreferences {
 function writeStoredPreferences(next: PortfolioPreferences): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, next.baseTheme);
+    // The preferences key decides; the old theme key is only a courtesy copy.
     window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next));
     sessionPrefs = null;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next.baseTheme);
+    } catch {
+      // Ignore: the preferences key already holds the choice.
+    }
   } catch {
     // Storage is blocked (private mode / quota): keep the choice for this visit only.
     sessionPrefs = next;

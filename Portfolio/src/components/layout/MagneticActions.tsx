@@ -51,9 +51,12 @@ export function MagneticActions() {
       active.style.setProperty("--pull-y", `${pullY}px`);
     };
     document.addEventListener("pointermove", onMove, { passive: true });
+    // If the page scrolls under a still mouse, the button must not stay pulled.
+    document.addEventListener("scroll", release, { passive: true, capture: true });
     document.documentElement.addEventListener("pointerleave", release);
     return () => {
       document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("scroll", release, { capture: true });
       document.documentElement.removeEventListener("pointerleave", release);
       release();
     };
