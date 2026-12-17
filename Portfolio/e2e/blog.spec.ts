@@ -74,3 +74,21 @@ test.describe("Blog", () => {
     await expect(page.locator("article")).toHaveCount(2);
   });
 });
+
+test("code blocks in an article can be copied", async ({ page }) => {
+  await page.addInitScript(() => {
+    const copied: string[] = [];
+    Object.defineProperty(window, "__copied", { value: copied });
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (text: string) => void copied.push(text) },
+    });
+  });
+  await page.goto("/blog/my-dev-tools/");
+  const block = page.locator("pre").first();
+  await expect(block).toBeVisible();
+  const code = ((await block.textContent()) ?? "").replace(/\n$/, "");
+  await page.getByRole("button", { name: /Copy\s*code/i }).first().click();
+  await expect(page.getByRole("status").filter({ hasText: "Code copied" })).toHaveCount(1);
+  expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied)).toEqual([code]);
+});
