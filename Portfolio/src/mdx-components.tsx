@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { MDXComponents } from "mdx/types";
+import { CodeBlock } from "@/components/blog/CodeBlock";
 
 /**
  * Shared MDX component map used by next-mdx-remote/rsc blog posts.
@@ -76,11 +77,7 @@ export function getMDXComponents(components: MDXComponents = {}): MDXComponents 
       }
       return <code className={className}>{children}</code>;
     },
-    pre: ({ children }) => (
-      <pre className="my-5 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--dark-surface)] p-4 font-mono text-xs text-[var(--dark-text)]">
-        {children}
-      </pre>
-    ),
+    pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
     hr: () => <hr className="my-8 border-t border-[var(--border)]" />,
     table: ({ children }) => (
       <div className="my-6 overflow-x-auto rounded-xl border border-[var(--border)]">

@@ -18,6 +18,8 @@ import {
   type ThemePresetId,
 } from "@/data/themes";
 import { hexToRgba, normalizeHex, shadeHex } from "@/lib/color";
+import { runThemeChange } from "@/lib/themeTransition";
+import { PREFS_STORAGE_KEY, THEME_STORAGE_KEY } from "@/lib/themeBootstrap";
 
 export type PortfolioTheme = "editorial" | "charcoal";
 
@@ -43,19 +45,30 @@ interface PortfolioUIContextValue {
 
 const PortfolioUIContext = createContext<PortfolioUIContextValue | null>(null);
 
-const THEME_STORAGE_KEY = "pritam_portfolio_theme";
-const PREFS_STORAGE_KEY = "pritam_portfolio_prefs_v1";
 const PREFS_CHANGE_EVENT = "pritam-theme-change";
 
+// Holds the latest choice when the browser refuses to store it, so the page and
+// the React state still agree for the rest of the visit.
+let sessionPrefs: PortfolioPreferences | null = null;
 let cachedPrefsKey = "";
 let cachedPrefsValue: PortfolioPreferences = DEFAULT_PREFERENCES;
 
+function readItem(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null; // storage blocked: treat as nothing saved
+  }
+}
+
 function readStoredPreferences(): PortfolioPreferences {
   if (typeof window === "undefined") return DEFAULT_PREFERENCES;
+  if (sessionPrefs) return sessionPrefs;
   try {
-    const legacyTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-    const rawPrefs = window.localStorage.getItem(PREFS_STORAGE_KEY);
-    const cacheKey = `${legacyTheme ?? ""}|${rawPrefs ?? ""}`;
+    const legacyTheme = readItem(THEME_STORAGE_KEY);
+    const rawPrefs = readItem(PREFS_STORAGE_KEY);
+    const deviceIsDark = !!window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+    const cacheKey = `${legacyTheme ?? ""}|${rawPrefs ?? ""}|${deviceIsDark ? "dark" : ""}`;
     if (cacheKey === cachedPrefsKey) {
       return cachedPrefsValue;
     }
@@ -68,11 +81,15 @@ function readStoredPreferences(): PortfolioPreferences {
       }
     }
 
-    const baseTheme = (
-      parsed.baseTheme === "charcoal" || (!parsed.baseTheme && legacyTheme === "charcoal")
-        ? "charcoal"
-        : "editorial"
-    ) satisfies PortfolioTheme;
+    // A saved choice wins; with none, a device set to dark starts dark.
+    const savedTheme: PortfolioTheme | null =
+      parsed.baseTheme === "charcoal" || parsed.baseTheme === "editorial"
+        ? parsed.baseTheme
+        : legacyTheme === "charcoal" || legacyTheme === "editorial"
+          ? legacyTheme
+          : null;
+    const baseTheme: PortfolioTheme =
+      savedTheme ?? (deviceIsDark ? "charcoal" : "editorial");
 
     const next: PortfolioPreferences = {
       presetId: parsed.presetId ?? (baseTheme === "charcoal" ? "charcoal" : "editorial"),
@@ -104,12 +121,19 @@ function readStoredPreferences(): PortfolioPreferences {
 function writeStoredPreferences(next: PortfolioPreferences): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, next.baseTheme);
+    // The preferences key decides; the old theme key is only a courtesy copy.
     window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event(PREFS_CHANGE_EVENT));
+    sessionPrefs = null;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next.baseTheme);
+    } catch {
+      // Ignore: the preferences key already holds the choice.
+    }
   } catch {
-    // Ignore storage issues (private mode / quota).
+    // Storage is blocked (private mode / quota): keep the choice for this visit only.
+    sessionPrefs = next;
   }
+  window.dispatchEvent(new Event(PREFS_CHANGE_EVENT));
 }
 
 function applyPreferencesToDOM(prefs: PortfolioPreferences): void {
@@ -151,6 +175,12 @@ function applyPreferencesToDOM(prefs: PortfolioPreferences): void {
   } else {
     root.removeAttribute("data-radius");
   }
+
+  // Phone browser bars follow the page colour.
+  const barColor = prefs.baseTheme === "charcoal" ? "#0B0C10" : "#FAF9F6";
+  document
+    .querySelectorAll('meta[name="theme-color"]')
+    .forEach((meta) => meta.setAttribute("content", barColor));
 
   const preset = findThemePreset(prefs.presetId);
   if (prefs.presetId === "editorial" || prefs.presetId === "charcoal") {
@@ -249,21 +279,27 @@ export function PortfolioProviders({ children }: { children: React.ReactNode }) 
   }, []);
 
   const toggleTheme = useCallback(() => {
-    const current = readStoredPreferences();
-    const nextBase: PortfolioTheme = current.baseTheme === "editorial" ? "charcoal" : "editorial";
-    const keepDefaultIds = current.presetId === "editorial" || current.presetId === "charcoal";
-    const nextPresetId: ThemePresetId = keepDefaultIds ? nextBase : current.presetId;
-    const nextAccent = keepDefaultIds
-      ? nextBase === "charcoal"
-        ? "#E7644C"
-        : "#BB3D26"
-      : current.accent;
-
-    writeStoredPreferences({
-      ...current,
-      presetId: nextPresetId,
-      baseTheme: nextBase,
-      accent: nextAccent,
+    // Read inside the update: a view transition may run it a frame later, and
+    // two quick presses must still flip the theme twice.
+    runThemeChange(() => {
+      const current = readStoredPreferences();
+      const nextBase: PortfolioTheme = current.baseTheme === "editorial" ? "charcoal" : "editorial";
+      const keepDefaultIds = current.presetId === "editorial" || current.presetId === "charcoal";
+      const nextPresetId: ThemePresetId = keepDefaultIds ? nextBase : current.presetId;
+      const nextAccent = keepDefaultIds
+        ? nextBase === "charcoal"
+          ? "#E7644C"
+          : "#BB3D26"
+        : current.accent;
+      const next: PortfolioPreferences = {
+        ...current,
+        presetId: nextPresetId,
+        baseTheme: nextBase,
+        accent: nextAccent,
+      };
+      writeStoredPreferences(next);
+      // The page must show the new theme before the transition takes its picture.
+      applyPreferencesToDOM(next);
     });
     soundEngine.play("tick");
   }, []);
