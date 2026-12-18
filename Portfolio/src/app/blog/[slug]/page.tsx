@@ -12,6 +12,7 @@ import remarkGfm from "remark-gfm";
 import rehypePrismPlus from "rehype-prism-plus";
 import { getMDXComponents } from "@/mdx-components";
 import { BlogEngagement } from "@/components/blog/BlogEngagement";
+import { ShareButton } from "@/components/blog/ShareButton";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -137,6 +138,14 @@ export default async function BlogPostPage({ params }: Props) {
                 <div className="flex items-center gap-1">
                   <Clock className="h-4 w-4" aria-hidden="true" />
                   <span>{readingTime}</span>
+                </div>
+
+                <div className="sm:ml-auto">
+                  <ShareButton
+                    url={`${portfolio.siteUrl}/blog/${slug}/`}
+                    title={post.metadata.title}
+                    text={post.metadata.description}
+                  />
                 </div>
               </div>
             </header>
