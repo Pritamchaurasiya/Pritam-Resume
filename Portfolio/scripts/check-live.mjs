@@ -15,3 +15,13 @@ for (const [ext, type] of Object.entries(types)) {
   assert.match(actual, new RegExp("^" + type + "(?:;|$)", "i"), path);
   console.log(path, actual);
 }
+
+// Which commit is live? Set EXPECT_COMMIT to fail when the site is behind.
+const live = JSON.parse(get("/version.json", ["-H", "Cache-Control: no-cache"]));
+console.log("live commit:", live.commit, "built:", live.builtAt);
+if (process.env.EXPECT_COMMIT)
+  assert.ok(
+    live.commit.startsWith(process.env.EXPECT_COMMIT) ||
+      process.env.EXPECT_COMMIT.startsWith(live.commit),
+    "Live site is on " + live.commit + ", expected " + process.env.EXPECT_COMMIT,
+  );
