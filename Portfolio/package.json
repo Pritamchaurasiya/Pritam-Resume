@@ -2,6 +2,9 @@
   "name": "pritam-portfolio",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "description": "Editorial developer portfolio and online résumé for Pritam Chaurasiya.",
   "scripts": {
     "dev": "next dev --turbopack",
