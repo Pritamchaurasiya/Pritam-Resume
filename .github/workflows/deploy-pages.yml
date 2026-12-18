@@ -1,0 +1,73 @@
+name: Deploy to Cloudflare Pages
+
+# The Cloudflare project "pritam-resume" is a direct-upload project (it is not
+# connected to Git), so merging to main does not publish anything by itself.
+# This workflow builds the static export and uploads it.
+#
+# One-time setup in GitHub -> Settings -> Secrets and variables -> Actions:
+#   CLOUDFLARE_API_TOKEN   token with "Cloudflare Pages: Edit"
+#   CLOUDFLARE_ACCOUNT_ID  the Cloudflare account id
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Portfolio/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and upload
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Portfolio
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+    steps:
+      - name: Check Cloudflare credentials
+        id: creds
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set, so nothing was deployed."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+        working-directory: .
+
+      - name: Checkout repository
+        if: steps.creds.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        if: steps.creds.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: Portfolio/package-lock.json
+
+      - name: Install dependencies
+        if: steps.creds.outputs.ready == 'true'
+        run: npm ci
+
+      - name: Build static export
+        if: steps.creds.outputs.ready == 'true'
+        run: npm run build
+
+      - name: Upload to Cloudflare Pages
+        if: steps.creds.outputs.ready == 'true'
+        run: >
+          npx --yes wrangler@4 pages deploy out
+          --project-name pritam-resume
+          --branch main
+          --commit-hash "$GITHUB_SHA"
+          --commit-message "Deploy $GITHUB_SHA from GitHub Actions"
