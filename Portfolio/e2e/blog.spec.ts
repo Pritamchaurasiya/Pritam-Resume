@@ -92,3 +92,21 @@ test("code blocks in an article can be copied", async ({ page }) => {
   await expect(page.getByRole("status").filter({ hasText: "Code copied" })).toHaveCount(1);
   expect(await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied)).toEqual([code]);
 });
+
+test("an article can be shared by copying its link", async ({ page }) => {
+  await page.addInitScript(() => {
+    const copied: string[] = [];
+    Object.defineProperty(window, "__shared", { value: copied });
+    Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (text: string) => void copied.push(text) },
+    });
+  });
+  await page.goto("/blog/my-dev-tools/");
+  await page.getByRole("button", { name: /Share\s*this article/i }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Link copied" })).toHaveCount(1);
+  const copied = await page.evaluate(() => (window as unknown as { __shared: string[] }).__shared);
+  expect(copied).toHaveLength(1);
+  expect(copied[0]).toMatch(/\/blog\/my-dev-tools\/$/);
+});
