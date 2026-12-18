@@ -4,6 +4,16 @@ const html = await readFile("out/index.html", "utf8");
 if (!html.includes("/v2/_next/static/"))
   throw new Error("Missing production asset prefix");
 await cp("out/_next/static", "out/v2/_next/static", { recursive: true });
+
+// Says which commit this build came from, so a published site can be checked
+// against the repository (https://<site>/version.json).
+const commit =
+  process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || "unknown";
+const { writeFile } = await import("node:fs/promises");
+await writeFile(
+  "out/version.json",
+  JSON.stringify({ commit, builtAt: new Date().toISOString() }) + "\n",
+);
 for (const [, path] of html.matchAll(
   /(?:src|href)="(\/v2\/_next\/static\/[^"?]+)/g,
 )) {
@@ -55,7 +65,6 @@ await Promise.all(
 
 // Refresh the worker whenever its public offline snapshot changes.
 const { createHash } = await import("node:crypto");
-const { writeFile } = await import("node:fs/promises");
 const worker = await readFile("scripts/worker.js", "utf8");
 const revision = createHash("sha256")
   .update(worker)
