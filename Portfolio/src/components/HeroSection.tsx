@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import Link from "./IntentLink";
 import { ArrowDownRight, ArrowUpRight, FileText } from "lucide-react";
 import { useSmoothScroll } from "./SmoothScrollProvider";
@@ -54,9 +55,17 @@ export function HeroSection() {
             </span>
           </Link>
           <h1 id="studio-headline">
-            I build sites
+            <span className="hw" style={{ "--w": 0 } as CSSProperties}>
+              I
+            </span>{" "}
+            <span className="hw" style={{ "--w": 1 } as CSSProperties}>
+              build
+            </span>{" "}
+            <span className="hw" style={{ "--w": 2 } as CSSProperties}>
+              sites
+            </span>
             <br />
-            <em>
+            <em className="hw" style={{ "--w": 4 } as CSSProperties}>
               with you.
               <svg
                 aria-hidden="true"
