@@ -3,6 +3,7 @@
 {% block content %}
 {% if browser_mail %}<script src="{% static 'inbox-mail.js' %}" defer></script>{% endif %}
 <div class="title"><h1>Client inbox</h1><a class="btn" href="{{ refresh }}">Refresh ↻</a></div>
+{% include "ops/alerts.html" %}
 <nav class="tabs" aria-label="Inbox filters">
   {% for key, title, count in tabs %}
     <a {% if view == key %}aria-current="page"{% endif %} href="?view={{ key }}">{{ title }} <b>{{ count }}</b></a>
@@ -56,6 +57,10 @@
     </details>
     <div class="delivery">
       <span role="status">Email · {{ item.get_mail_status_display }}</span>
+      {% if item.owner_alert %}
+        <span>Owner WhatsApp · {{ item.get_owner_alert_display }}</span>
+        {% if card.resume_alert %}<button class="btn" name="action" value="resume-alert" formnovalidate>Resume owner alert</button>{% endif %}
+      {% endif %}
       {% if card.retry %}
         <a class="btn" target="_blank" rel="noreferrer noopener" href="https://mail.google.com/mail/u/?authuser={{ mailbox|urlencode }}#search/in%3Aanywhere%20%22{{ item.pk }}%22">Find in Gmail ↗</a>
         <button class="btn" name="action" value="confirm" formnovalidate>Found in Gmail</button>

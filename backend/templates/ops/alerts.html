@@ -1,0 +1,38 @@
+{% load static %}
+<script src="{% static 'inbox-activity.js' %}" defer></script>
+<section class="watch" data-activity="{% url 'inbox-activity' %}" data-orders="{{ latest_order }}" data-messages="{{ latest_message }}" aria-label="Inbox alerts">
+  <div class="watch-top">
+    <div>
+      <strong>Inbox alerts</strong>
+      <span class="channel{% if whatsapp_ready %} enabled{% endif %}">{% if whatsapp_ready %}WhatsApp configured{% else %}WhatsApp off{% endif %}</span>
+      <p id="activity" role="status">Refresh for new enquiries.</p>
+    </div>
+    <button class="btn" id="sound" type="button" hidden aria-pressed="false">Sound off</button>
+  </div>
+  <a href="{% url 'client-inbox' %}?view=new" class="btn solid" id="incoming" hidden>View new enquiries →</a>
+  {% if not whatsapp_ready %}
+  <details class="setup-info">
+    <summary>Set up WhatsApp alerts</summary>
+    <p>Send yourself a short alert when someone submits a website request or contact form. Client details stay out of WhatsApp. Gmail copies work independently.</p>
+    <ol>
+      <li>Connect a sender to WhatsApp Business Platform. Use a separate receiving number that has opted in. Username keys can’t authorize the API.</li>
+      <li>Submit <code>portfolio_inbox_alert</code> in <a href="https://business.facebook.com/wa/manage/message-templates/" rel="noreferrer noopener" target="_blank">WhatsApp Manager ↗</a>. Use two positional values for the enquiry type and reference, for example “Website request” and “a5b712ce”.
+        <label for="alert-template">Suggested English template</label>
+        <textarea id="alert-template" rows="4" readonly>{% verbatim %}Your Pritam portfolio inbox has a new {{1}}. Reference {{2}}. Sign in to view the details at https://pritam-resume-api.onrender.com/dashboard/{% endverbatim %}</textarea>
+        <button class="btn" type="button" id="copy-template" hidden>Copy template</button>
+      </li>
+      <li>After approval, save these variables privately in <a href="https://dashboard.render.com/web/srv-dcet3q0m7kps73ce3u60/env" rel="noreferrer noopener" target="_blank">Render settings ↗</a>.
+        <dl>
+          <dt>WHATSAPP_PHONE_NUMBER_ID</dt><dd>Meta’s business sender ID</dd>
+          <dt>WHATSAPP_OWNER_TO</dt><dd>Your receiving number with country code, digits only</dd>
+          <dt>WHATSAPP_ACCESS_TOKEN</dt><dd>Private Meta access token</dd>
+          <dt>WHATSAPP_ALERT_TEMPLATE</dt><dd>Approved name</dd>
+          <dt>WHATSAPP_TEMPLATE_LANGUAGE</dt><dd>Approved language, for example en_US</dd>
+          <dt>WHATSAPP_ALERTS_ENABLED</dt><dd>Set to true after checking Meta pricing</dd>
+        </dl>
+      </li>
+    </ol>
+    <p>Only new submissions trigger alerts. Check one test on your phone after enabling.</p>
+  </details>
+  {% endif %}
+</section>
