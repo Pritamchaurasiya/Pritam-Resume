@@ -297,3 +297,63 @@
  .brief form[data-stage=quick]>fieldset {grid-template-columns:repeat(2,minmax(0,1fr))}
  .brief form[data-stage=quick]>fieldset>label:nth-of-type(n+5){grid-column:1/-1}
 }
+
+/* Keep the one-page WhatsApp request distinct from the four-step quote. */
+.brief[data-reply] {
+  --reply-ink: #165b43;
+  --reply-wash: #e0f3e8;
+  background: radial-gradient(ellipse 65% 72% at 3% 24%, var(--reply-wash), transparent),
+              radial-gradient(ellipse 48% 44% at 95% 94%, var(--accent-soft), transparent);
+}
+[data-theme="charcoal"] .brief[data-reply] {
+  --reply-ink: #adf0cb;
+  --reply-wash: #123527;
+}
+.brief[data-reply] .brief-top span {color:var(--reply-ink)}
+.brief[data-reply] .brief-top span::before {display:none}
+.brief[data-reply] h1 span {color:var(--reply-ink)}
+.brief[data-reply] h1 {font-size:clamp(2.5rem,4.4vw,3.75rem);line-height:1.1}
+.brief[data-reply]:lang(hi) h1 {line-height:1.27}
+.brief[data-reply] .consent input {accent-color:#18583d}
+.brief[data-reply] .brief-nav button[type=submit] {background:#18583d;color:white}
+.brief[data-reply] .brief-nav button[type=submit]:hover {background:#114931}
+.brief[data-reply] .brief-nav button:hover {border-color:var(--reply-ink)}
+.brief form[data-stage=quick]>fieldset>:is(p,.reply-example,label.consent) {grid-column:1/-1}
+.brief .reply-example {
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;
+  margin-top:-8px;justify-self:start;text-align:left;color:var(--reply-ink);
+  background:var(--reply-wash);border-color:transparent;
+}
+.brief .reply-example svg {flex:none}
+.brief .reply-example:hover {border-color:currentColor}
+.reply-preview {
+  display:grid;gap:0;margin-top:1.8rem;
+  border-block:1px solid color-mix(in srgb,var(--reply-ink) 22%,transparent);
+}
+.reply-preview div {
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+  padding:.9rem 0;font-size:.91rem;
+}
+.reply-preview div+div {border-top:1px solid var(--border)}
+.reply-preview dt {color:var(--text-secondary)}
+.reply-preview dd {text-align:end;font-weight:650}
+@media(min-width:1000px){
+  .brief form[data-stage=quick]>fieldset>label:has(:is([name=budget_inr],[name=deadline])) {
+    grid-column:auto;align-content:start;
+  }
+}
+@media(max-width:760px) {
+  .reply-preview {display:none}
+  .brief[data-reply] h1 {font-size:clamp(2rem,9.3vw,2.65rem);margin:12px 0}
+  .brief[data-reply] .editorial-container {gap:18px}
+  .brief[data-reply] form>fieldset {gap:14px}
+  .brief[data-reply] h2 {margin-bottom:18px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-reduce-motion=true]) .brief :is(input,select,textarea) {
+    transition:border-color .16s,box-shadow .16s;
+  }
+  html:not([data-reduce-motion=true]) .brief :is(input:not([type=checkbox]),select,textarea):focus {
+    box-shadow:0 0 0 6px var(--reply-wash,var(--accent-soft));
+  }
+}

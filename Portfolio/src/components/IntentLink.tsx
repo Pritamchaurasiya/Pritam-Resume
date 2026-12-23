@@ -6,6 +6,7 @@ import { useState, type ComponentProps } from "react";
 // Static exports otherwise fetch a page and its chunks for every visible link.
 export default function IntentLink({
   onPointerEnter,
+  onPointerDown,
   onFocus,
   ...props
 }: Omit<ComponentProps<typeof Link>, "prefetch">) {
@@ -27,6 +28,11 @@ export default function IntentLink({
       onPointerEnter={(e) => {
         if (e.pointerType === "mouse") prepare();
         onPointerEnter?.(e);
+      }}
+      onPointerDown={(e) => {
+        onPointerDown?.(e);
+        if (!e.defaultPrevented && e.isPrimary && e.pointerType !== "mouse")
+          prepare();
       }}
       onFocus={(e) => {
         if (e.currentTarget.matches(":focus-visible")) prepare();

@@ -129,3 +129,42 @@ test("the reply form prepares the API only on input and sends no personal data b
   expect(checks).toHaveLength(1);
   expect(submissions).toBe(1);
 });
+
+test("the WhatsApp form localizes its starter and preserves a client's edits", async ({
+  page,
+}) => {
+  const orders: Record<string, unknown>[] = [];
+  await page.route("**/healthz/", (route) => route.fulfill({ status: 200 }));
+  await page.route("**/api/v1/website-requests/", (route) => {
+    orders.push(route.request().postDataJSON());
+    return route.fulfill({ status: 201, json: { reference: "REPLY-TEST" } });
+  });
+  await page.goto("/request/?via=whatsapp&type=booking");
+  const form = page.locator(".brief form");
+  await fillContact(page);
+  await form.locator('[name="mobile"]').fill("+१ २०२ ५५५ ०१३७");
+  await form.getByRole("button", { name: "Start with an example" }).click();
+  const description = form.locator("textarea");
+  await expect(description).toHaveValue(/booking page/);
+  await page.locator(".brief-top button").click();
+  await expect(description).toHaveValue(/बुकिंग/);
+  const edited = "मेरी दुकान के लिए ग्राहकों को बुकिंग करने की सुविधा चाहिए।";
+  await description.fill(edited);
+  await form.locator(".consent input").check();
+  await form.locator("[name=site_type]").selectOption("Business");
+  await expect(form.locator(".consent input")).not.toBeChecked();
+  await page.locator(".brief-top button").click();
+  await expect(description).toHaveValue(edited);
+  await form.locator("[name=deadline]").fill("2099-12-31");
+  expect(orders).toHaveLength(0);
+  await form.locator(".consent input").check();
+  await form.locator("[type=submit]").click();
+  await expect(page.locator(".received")).toContainText("REPLY-TEST");
+  expect(orders).toHaveLength(1);
+  expect(orders[0]).toMatchObject({
+    mobile: "+12025550137",
+    preferred_contact: "WhatsApp",
+    deadline: "2099-12-31",
+    requirements: edited,
+  });
+});
