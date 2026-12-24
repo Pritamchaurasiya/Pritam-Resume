@@ -9,16 +9,18 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.views import LoginView
 from django.core.paginator import Paginator
-from django.db.models import CharField, Count, Q, Value
+from django.db.models import CharField, Count, Max, Q, Value
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.functional import cached_property
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from .models import ContactInquiry, MailState, WebsiteRequest
+from .models import ContactInquiry, MailState, OwnerAlert, WebsiteRequest
 from .notifications import browser_retry, notify_owner, retryable, whatsapp_link
+from .owner_alerts import configured, resume_alert
 
 INBOX_PERMISSIONS = tuple(
     f"inquiries.{action}_{model}"
@@ -30,6 +32,38 @@ INBOX_PERMISSIONS = tuple(
 class InboxLogin(LoginView):
     template_name = "ops/login.html"
     next_page = "client-inbox"
+
+
+class CountedInbox(Paginator):
+    """Reuse the tab totals instead of counting a union of every matching row."""
+
+    def __init__(self, rows, total):
+        self.total = total
+        super().__init__(rows, 15)
+
+    @cached_property
+    def count(self):
+        return self.total
+
+
+def stamp(value):
+    return value.isoformat(timespec="microseconds") if value else ""
+
+
+@never_cache
+@login_required(login_url="inbox-login")
+@permission_required(INBOX_PERMISSIONS, raise_exception=True)
+@require_http_methods(["GET"])
+def activity(request):
+    # Bounded, indexed lookups. Do not load the inbox or customer details on a timer.
+    return JsonResponse(
+        {
+            key: stamp(
+                model.objects.order_by("-created_at").values_list("created_at", flat=True).first()
+            )
+            for key, model in (("orders", WebsiteRequest), ("messages", ContactInquiry))
+        }
+    )
 
 
 class OrderUpdate(forms.ModelForm):
@@ -78,8 +112,14 @@ def update_item(request):
         else:
             form.save(commit=False).save(update_fields=form.Meta.fields)
             messages.success(request, "Changes saved.")
+    elif action == "resume-alert":
+        if not resume_alert(item):
+            return HttpResponseBadRequest()
+        messages.success(request, "Owner alert queued. Refresh to check its status.")
     elif action == "confirm":
-        if not model.objects.filter(retryable(), pk=item.pk).update(mail_status=MailState.CONFIRMED):
+        if not model.objects.filter(retryable(), pk=item.pk).update(
+            mail_status=MailState.CONFIRMED
+        ):
             return HttpResponseBadRequest()
         messages.success(request, "Gmail receipt confirmed. No email was sent.")
     elif action == "browser-retry":
@@ -119,28 +159,47 @@ def inbox(request):
     today = timezone.localdate()
     orders = WebsiteRequest.objects.all()
     notes = ContactInquiry.objects.all()
+    ready = configured()
+    email_checks = retryable()
+    alert_checks = Q(
+        owner_alert__in=[
+            OwnerAlert.QUEUED,
+            OwnerAlert.REJECTED,
+            OwnerAlert.UNKNOWN,
+            OwnerAlert.SENDING,
+        ]
+    )
     views = {
         "new": ("New", orders.filter(status="new"), notes.filter(status="new")),
         "orders": ("Orders", orders, notes.none()),
         "messages": ("Messages", orders.none(), notes),
         "important": ("Important", orders.filter(important=True), notes.filter(important=True)),
         "due": ("Due soon", orders.filter(due_soon(today)), notes.none()),
-        "failed": ("Check email", orders.filter(retryable()), notes.filter(retryable())),
+        "failed": ("Check email", orders.filter(email_checks), notes.filter(email_checks)),
         "all": ("All", orders, notes),
     }
+    if ready:
+        views["alerts"] = (
+            "Check WhatsApp",
+            orders.filter(alert_checks),
+            notes.filter(alert_checks),
+        )
     view = request.GET.get("view", "new")
     if view not in views:
         view = "new"
     label, filtered_orders, filtered_notes = views[view]
     shared = {
         "total": Count("pk"),
+        "latest": Max("created_at"),
         "new": Count("pk", filter=Q(status="new")),
         "important": Count("pk", filter=Q(important=True)),
-        "failed": Count("pk", filter=retryable()),
+        "failed": Count("pk", filter=email_checks),
     }
+    if ready:
+        shared["alerts"] = Count("pk", filter=alert_checks)
     order_counts = orders.aggregate(**shared, due=Count("pk", filter=due_soon(today)))
     message_counts = notes.aggregate(**shared)
-    counts = {key: order_counts[key] + message_counts[key] for key in shared}
+    counts = {key: order_counts[key] + message_counts[key] for key in shared if key != "latest"}
     counts.update(
         orders=order_counts["total"],
         messages=message_counts["total"],
@@ -153,9 +212,9 @@ def inbox(request):
         .union(index_rows(filtered_notes, "message"), all=True)
         .order_by("-created_at", "kind", "pk")
     )
-    page = Paginator(rows, 15).get_page(request.GET.get("page"))
+    page = CountedInbox(rows, counts[view]).get_page(request.GET.get("page"))
     by_type = {
-        kind: qs.annotate(needs_retry=retryable()).in_bulk(
+        kind: qs.annotate(needs_retry=email_checks).in_bulk(
             [r["pk"] for r in page if r["kind"] == kind]
         )
         for kind, qs in (("order", orders), ("message", notes))
@@ -177,6 +236,8 @@ def inbox(request):
                 "kind": row["kind"],
                 "whatsapp": whatsapp_link(item),
                 "retry": item.needs_retry,
+                "resume_alert": ready
+                and item.owner_alert in (OwnerAlert.QUEUED, OwnerAlert.REJECTED),
                 "reply": "mailto:"
                 + quote(item.email, safe="@+")
                 + "?"
@@ -191,6 +252,9 @@ def inbox(request):
         "ops/inbox.html",
         {
             "page_title": "Client inbox · Pritam",
+            "whatsapp_ready": ready,
+            "latest_order": stamp(order_counts["latest"]),
+            "latest_message": stamp(message_counts["latest"]),
             "browser_mail": settings.INQUIRY_MAIL_PROVIDER == "formsubmit",
             "mailbox": settings.NOTIFY_EMAIL,
             "label": label,

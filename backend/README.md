@@ -58,3 +58,26 @@ If the server cannot connect or the mail service explicitly declines the initial
 Open **Find in Gmail** to search all folders for the reference. If the copy arrived, choose **Found in Gmail** to confirm it without another send. Otherwise **Retry email** reserves one attempt for the signed-in owner. With JavaScript, FormSubmit retries use the browser on the private dashboard, including when the provider has declined the hosting server. Only the same public notification fields are submitted. Private notes, CSRF credentials and delivery tickets stay within the application. Check Gmail before trying again if the browser closes before confirmation.
 
 The current portfolio requests `mail_transport=browser` with each new submission. In FormSubmit mode the backend commits the private record and returns a signed ticket immediately, without waiting on an outbound mail request from Render. The portfolio can delegate the one AJAX request to its active service worker, which holds the operation in memory during navigation. Older browsers submit from the page. The worker never caches a submission. API clients without that flag keep the server-first path. Duplicate submissions return the original reference without issuing a new ticket. Check email remains the recovery path for interrupted notifications.
+
+### Private inbox alerts
+
+With the dashboard open in a visible tab, the owner can turn sound on for the current page.
+The activity endpoint checks two indexed timestamps every 45 seconds. It requires all inbox
+permissions, returns no contact fields and stops polling after sign-out.
+
+WhatsApp alerts default to off. Use **Set up WhatsApp alerts** in the inbox for template
+copy and setup steps. Only enable after the receiving owner opts in and accepts any fees.
+Set the following in Render, never in the frontend or in version control.
+
+- `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_ACCESS_TOKEN` for a separate Meta business sender
+- `WHATSAPP_OWNER_TO` with the receiving number in international digits without a plus sign
+- `WHATSAPP_ALERT_TEMPLATE` and `WHATSAPP_TEMPLATE_LANGUAGE` matching the approved two-parameter body
+- `WHATSAPP_GRAPH_VERSION` if changing the default Graph API version (v25.0)
+- `WHATSAPP_ALERTS_ENABLED=true` to enable new enquiries only
+
+Only the event type and short reference are included. No client data or user-supplied
+text is used as a template parameter. Email and owner alerts operate independently.
+A bounded executor claims pending alerts after commit. A process restart can interrupt it.
+Use **Check WhatsApp** to resume queued or rejected alerts. A timeout or interruption after
+claiming may mean Meta received the message. Do not automatically replay uncertain sends.
+“Accepted” indicates an API response, not verified receipt. Test with the owner’s phone.

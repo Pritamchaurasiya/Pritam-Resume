@@ -10,11 +10,10 @@ import { portfolio } from "@/data/portfolio";
 import { Knot } from "./Knot";
 
 // The contour artwork scales with the stage without intercepting scroll or taps.
-const contours = Array.from(
-  { length: 24 },
-  (_, i) =>
-    `M-50 ${158 + i * 6} C270 ${45 + i * 12} 445 ${388 - i * 6} 820 ${203 + i * 3} S1230 ${28 + i * 11} 1490 ${74 + i * 8}`,
-);
+const contours = Array.from({ length: 18 }, (_, index) => {
+  const i = Math.round((index * 23) / 17);
+  return `M-50 ${158 + i * 6} C270 ${45 + i * 12} 445 ${388 - i * 6} 820 ${203 + i * 3} S1230 ${28 + i * 11} 1490 ${74 + i * 8}`;
+});
 
 export function HeroSection() {
   const { scrollTo } = useSmoothScroll();
@@ -74,7 +73,7 @@ export function HeroSection() {
               >
                 <path
                   pathLength="1"
-                  d="M3 16Q88 -2 234 7Q179 8 146 14"
+                  d="M3 17C49 9 184 1 231 6C249 9 162 11 154 16"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2.6"
@@ -85,34 +84,37 @@ export function HeroSection() {
             </em>
           </h1>
           <p>
-            Turn visits into enquiries, bookings or orders.{" "}
-            <a href="#plan" className="studio-link">
-              Plan your website
-            </a>{" "}
-            or{" "}
-            <a
-              href="#design"
-              className="studio-link"
-              onClick={(event) => {
-                if (
-                  event.metaKey ||
-                  event.ctrlKey ||
-                  event.shiftKey ||
-                  event.altKey
-                )
-                  return;
-                event.preventDefault();
-                if (location.hash !== "#design")
-                  history.pushState(null, "", "#design");
-                document
-                  .getElementById("start-title")
-                  ?.focus({ preventScroll: true });
-                scrollTo("#design", { offset: -72 });
-              }}
-            >
-              preview three designs
-            </a>
-            .
+            Give customers one place to book a service, ask for a quote or place
+            an order.{" "}
+            <span className="studio-options">
+              <a href="#plan" className="studio-link">
+                Plan your website
+              </a>{" "}
+              or{" "}
+              <a
+                href="#design"
+                className="studio-link"
+                onClick={(event) => {
+                  if (
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  )
+                    return;
+                  event.preventDefault();
+                  if (location.hash !== "#design")
+                    history.pushState(null, "", "#design");
+                  document
+                    .getElementById("start-title")
+                    ?.focus({ preventScroll: true });
+                  scrollTo("#design", { offset: -72 });
+                }}
+              >
+                preview three designs
+              </a>
+              .
+            </span>
           </p>
           <div className="actions">
             <Link href="/request/">

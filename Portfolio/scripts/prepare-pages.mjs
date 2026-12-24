@@ -51,6 +51,10 @@ await Promise.all([
     .resize(64, 64)
     .webp({ quality: 82 })
     .toFile("out/images/guide-64.webp"),
+  sharp("public/images/guide-fox.webp")
+    .resize(192, 192)
+    .webp({ quality: 82 })
+    .toFile("out/images/guide-192.webp"),
 ]);
 
 // The design studio is a thumbnail on phones. Preserve transparency at each density.

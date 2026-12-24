@@ -5,37 +5,41 @@ import { Pause, Play, ArrowRight, Blend, Orbit, Flower2 } from "lucide-react";
 import { usePortfolioUI } from "./providers/PortfolioProviders";
 
 // Project a trefoil curve and paint its cross sections from back to front.
+// Reusable metal finishes. Each palette has a narrow reflected light band and
+// a darker rim, so the far and near crossings remain distinct on a small screen.
 const pigments = [
-  ["#ffad87", "#ff6029", 11, "#951d0c", "#450900", "rgba(73,9,0,.56)"],
-  ["#b9e8ff", "#5c96ff", 222, "#2037a0", "#0c134d", "rgba(6,19,87,.6)"],
-  ["#ffd1ed", "#ff71bc", 327, "#991356", "#490932", "rgba(83,4,61,.55)"],
+  ["#ffecd0", "#ffc082", 19, "#923413", "#441a10", "rgba(85,24,6,.5)"],
+  ["#e2f9ff", "#94d9fa", 220, "#243f90", "#0d1c50", "rgba(6,19,87,.54)"],
+  ["#fff0ed", "#ffbdcd", 337, "#93264a", "#49112e", "rgba(83,4,36,.51)"],
 ] as const;
 const shapes = ["Trefoil", "Orbit", "Bloom"] as const;
 const shapeIcons = [Blend, Orbit, Flower2] as const;
-const curves = shapes.map((shape) =>
-  Array.from({ length: 340 }, (_, i) => {
-    const t = (i * Math.PI) / 170;
-    if (shape === "Orbit")
+function sampleCurves(count: number) {
+  return shapes.map((shape) =>
+    Array.from({ length: count }, (_, i) => {
+      const t = (i * 2 * Math.PI) / count;
+      if (shape === "Orbit")
+        return [
+          2.45 * Math.sin(t),
+          1.85 * Math.sin(2 * t),
+          1.45 * Math.cos(t),
+        ] as const;
+      if (shape === "Bloom") {
+        const radius = 2.05 + 0.6 * Math.cos(5 * t);
+        return [
+          radius * Math.cos(t),
+          radius * Math.sin(t),
+          Math.sin(5 * t),
+        ] as const;
+      }
       return [
-        2.45 * Math.sin(t),
-        1.85 * Math.sin(2 * t),
-        1.45 * Math.cos(t),
+        Math.sin(t) + 2 * Math.sin(2 * t),
+        Math.cos(t) - 2 * Math.cos(2 * t),
+        -Math.sin(3 * t),
       ] as const;
-    if (shape === "Bloom") {
-      const radius = 2.05 + 0.6 * Math.cos(5 * t);
-      return [
-        radius * Math.cos(t),
-        radius * Math.sin(t),
-        Math.sin(5 * t),
-      ] as const;
-    }
-    return [
-      Math.sin(t) + 2 * Math.sin(2 * t),
-      Math.cos(t) - 2 * Math.cos(2 * t),
-      -Math.sin(3 * t),
-    ] as const;
-  }),
-);
+    }),
+  );
+}
 
 export function Knot() {
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
@@ -55,6 +59,11 @@ export function Knot() {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
+    const small = matchMedia("(max-width: 640px)");
+    // Sample once per mount. Do not regenerate or re-sort the model on resize.
+    const count = small.matches ? 256 : 340;
+    const curves = sampleCurves(count);
+    const seam = 34 / count;
     // Keep the current geometry when another selection interrupts a morph.
     const curve = curves[0]!.map((point) => [...point]);
     const from = curve.map((point) => [...point]);
@@ -86,19 +95,21 @@ export function Knot() {
     const palettes = pigments.map(([glint, bright, hue, shade, edge]) =>
       Array.from({ length: 32 }, (_, i) => {
         const g = ctx.createLinearGradient(-0.42, -0.55, 0.42, 0.55);
-        g.addColorStop(0, glint);
-        g.addColorStop(0.22, bright);
-        g.addColorStop(
-          0.52,
-          "hsl(" + hue + " 88% " + (38 + (i * 20) / 31) + "%)",
-        );
-        g.addColorStop(0.85, shade);
-        g.addColorStop(1, edge);
+        const light = 34 + (i * 24) / 31;
+        const core = (delta: number) => `hsl(${hue} 79% ${light + delta}%)`;
+        g.addColorStop(0, shade);
+        g.addColorStop(0.085, bright);
+        g.addColorStop(0.16, glint);
+        g.addColorStop(0.25, bright);
+        g.addColorStop(0.42, core(4));
+        g.addColorStop(0.61, core(-9));
+        g.addColorStop(0.8, edge);
+        g.addColorStop(0.94, shade);
+        g.addColorStop(1, bright);
         return g;
       }),
     );
     const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const small = matchMedia("(max-width: 640px)");
     let compact = small.matches;
     let pixels = 0;
     function sizeCanvas() {
@@ -165,8 +176,9 @@ export function Knot() {
       tilt += (target - tilt) * ease;
       pitch += (targetPitch - pitch) * ease;
       const a = phase;
-      const cp = Math.cos(pitch),
-        sp = Math.sin(pitch);
+      const elevation = pitch + Math.sin(a * 0.81) * 0.14;
+      const cp = Math.cos(elevation),
+        sp = Math.sin(elevation);
       const angle = 0.35 + Math.sin(a) * 0.32 + tilt;
       const c = Math.cos(angle),
         s = Math.sin(angle);
@@ -211,7 +223,15 @@ export function Knot() {
         );
         const index = Math.max(0, Math.min(31, Math.round(15.5 + p.z * 5)));
         ctx.beginPath();
-        ctx.ellipse(0, 0, 0.1 + 0.61 * p.ratio, 0.71, p.angle, 0, 2 * Math.PI);
+        ctx.ellipse(
+          0,
+          0,
+          seam + (0.71 - seam) * p.ratio,
+          0.71,
+          p.angle,
+          0,
+          2 * Math.PI,
+        );
         ctx.fillStyle = palette[index]!;
         ctx.fill();
 
@@ -281,6 +301,10 @@ export function Knot() {
     <figure className="knot" data-shape={shape} data-paused={paused}>
       <div className="instrument">
         <div className="orbit-track" aria-hidden="true" />
+        <div className="art-light" aria-hidden="true" />
+        <span className="art-index" aria-hidden="true">
+          0{shape + 1} / 03
+        </span>
         <canvas
           ref={ref}
           width="960"

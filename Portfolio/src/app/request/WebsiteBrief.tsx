@@ -5,7 +5,13 @@ import { useSearchParams } from "next/navigation";
 import { sitePlans } from "@/data/sitePlans";
 import { websiteTypes } from "@/data/websiteTypes";
 import Link from "@/components/IntentLink";
-import { ArrowRight, Check, ArrowLeft } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  ArrowLeft,
+  MessageCircle,
+  PenLine,
+} from "lucide-react";
 import { notifyOwner } from "@/lib/notifyOwner";
 import { Receipt } from "@/components/contact/Receipt";
 import { getApiBaseUrl, isIntakeReceipt } from "@/lib/api";
@@ -122,6 +128,7 @@ export function WebsiteBrief({
   });
   const kind = sites.find((name) => name === data.site_type);
   const sample = kind ? examples[kind][hi ? 1 : 0] : undefined;
+  const suggested = useRef(draft);
   const description = useRef<HTMLTextAreaElement>(null);
   const [look, setLook] = useState(initialLook);
   const lookLabel = look
@@ -157,10 +164,12 @@ export function WebsiteBrief({
     agree(false);
     report("");
   }
-  function edit(k: Key, v: string) {
+  function edit(k: Key, v: string, fromExample = false) {
+    if (k === "requirements") suggested.current = fromExample;
     // Preserve free text. Only replace a planner suggestion that is still untouched.
     const original = kind && examples[kind];
-    const untouched = draft && original && original.includes(data.requirements);
+    const untouched =
+      suggested.current && original && original.includes(data.requirements);
     const next = sites.find((name) => name === v);
     update({
       ...data,
@@ -170,6 +179,14 @@ export function WebsiteBrief({
         : {}),
     });
     invalidateRequest();
+  }
+  function applyExample() {
+    if (!sample || data.requirements) return;
+    edit("requirements", sample, true);
+    requestAnimationFrame(() => {
+      description.current?.focus();
+      description.current?.setSelectionRange(sample.length, sample.length);
+    });
   }
   function chooseLook(value?: Look) {
     if (look === value) return;
@@ -223,17 +240,23 @@ export function WebsiteBrief({
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (lock.current) return;
-    const phone = data.mobile.replace(/[ ()-]/g, "");
+    const phone = data.mobile
+      .replace(/[०-९]/g, (digit) => String(digit.charCodeAt(0) - 0x966))
+      .replace(/[ ()-]/g, "");
     if (step === 0) {
       if (data.name.trim().length < 2)
         return report(t("Enter your full name.", "पूरा नाम लिखें।"));
-      if (!/^(?:[6-9][0-9]{9}|\+[1-9][0-9]{7,14})$/.test(phone))
+      if (!/^(?:[6-9][0-9]{9}|\+[1-9][0-9]{7,14})$/.test(phone)) {
+        e.currentTarget
+          .querySelector<HTMLInputElement>('[name="mobile"]')
+          ?.focus();
         return report(
           t(
             "Enter a 10-digit Indian mobile or use + and your country code.",
             "10 अंकों का भारतीय मोबाइल नंबर या + के साथ देश का कोड लिखें।",
           ),
         );
+      }
     }
     if (step === 1 || quick) {
       if (!data.site_type)
@@ -268,10 +291,12 @@ export function WebsiteBrief({
       const base = getApiBaseUrl();
       if (!base) throw Error();
       if (navigator.onLine === false) {
-        return report(t(
-          "You’re offline. Your details are still here. Reconnect and send again.",
-          "इंटरनेट बंद है। आपकी जानकारी यहीं है। कनेक्शन आने पर फिर भेजें।",
-        ));
+        return report(
+          t(
+            "You’re offline. Your details are still here. Reconnect and send again.",
+            "इंटरनेट बंद है। आपकी जानकारी यहीं है। कनेक्शन आने पर फिर भेजें।",
+          ),
+        );
       }
       token.current ||= crypto.randomUUID();
       const submission = {
@@ -309,7 +334,8 @@ export function WebsiteBrief({
         );
       }
       const result = await res.json();
-      if (!res.ok || !isIntakeReceipt(res.status, result?.reference)) throw Error();
+      if (!res.ok || !isIntakeReceipt(res.status, result?.reference))
+        throw Error();
       void notifyOwner(result.delivery_ticket, result.reference, submission);
       receipt(result.reference);
       go(4);
@@ -329,11 +355,16 @@ export function WebsiteBrief({
     }
   }
   return (
-    <div className="brief" lang={hi ? "hi" : "en"}>
+    <div
+      className="brief"
+      data-reply={quick ? "whatsapp" : undefined}
+      lang={hi ? "hi" : "en"}
+    >
       <div className="editorial-container">
         <aside>
           <div className="brief-top">
             <span>
+              {quick && <MessageCircle aria-hidden="true" size={18} />}
               {quick
                 ? t("QUICK ENQUIRY", "संपर्क अनुरोध")
                 : t("PROJECT BRIEF", "वेबसाइट का विवरण")}
@@ -342,14 +373,14 @@ export function WebsiteBrief({
               type="button"
               onClick={() => {
                 if (
-                  draft &&
+                  suggested.current &&
                   sample &&
                   data.requirements === sample &&
                   kind &&
                   !busy &&
                   !reference
                 ) {
-                  edit("requirements", examples[kind][hi ? 0 : 1]);
+                  edit("requirements", examples[kind][hi ? 0 : 1], true);
                 }
                 language(!hi);
               }}
@@ -366,14 +397,30 @@ export function WebsiteBrief({
           <p>
             {quick
               ? t(
-                  "Tell me about your project. I’ll review your request and reply on WhatsApp at the number you enter.",
-                  "अपनी ज़रूरत और WhatsApp नंबर दें। अनुरोध पढ़ने के बाद मैं उसी नंबर पर जवाब दूँगा।",
+                  "Send me your idea and WhatsApp number. I’ll read your brief and reply there.",
+                  "बताइए आपको कैसी वेबसाइट चाहिए। मैं जानकारी पढ़कर आपके WhatsApp नंबर पर जवाब दूँगा।",
                 )
               : t(
                   "Tell me what your visitors should be able to do. I’ll review the scope before quoting a price.",
                   "आपके ग्राहक वेबसाइट पर क्या कर सकें? आपकी ज़रूरत देखकर मैं कीमत और समय बताऊँगा।",
                 )}
           </p>
+          {quick && !reference && (
+            <dl className="reply-preview">
+              <div>
+                <dt>{t("Website", "वेबसाइट")}</dt>
+                <dd>{localize(data.site_type)}</dd>
+              </div>
+              <div>
+                <dt>{t("Budget", "बजट")}</dt>
+                <dd>{price}</dd>
+              </div>
+              <div>
+                <dt>{t("Launch", "लॉन्च")}</dt>
+                <dd>{data.deadline || flexible}</dd>
+              </div>
+            </dl>
+          )}
           {!quick && data.site_type && !reference && (
             <div className="chosen-type">
               <Check size={15} aria-hidden="true" />
@@ -431,7 +478,11 @@ export function WebsiteBrief({
           </h2>
           {reference ? (
             <div className="received">
-              <Receipt reference={reference} channel={data.preferred_contact} hindi={hi} />
+              <Receipt
+                reference={reference}
+                channel={data.preferred_contact}
+                hindi={hi}
+              />
               <Link href="/resume/">
                 {t("Back to résumé", "रिज़्यूमे पर वापस जाएँ")}
               </Link>
@@ -607,19 +658,7 @@ export function WebsiteBrief({
                       <div className="brief-example">
                         <strong>{t("Example brief", "उदाहरण")}</strong>
                         <p>{sample}</p>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            edit("requirements", sample);
-                            requestAnimationFrame(() => {
-                              description.current?.focus();
-                              description.current?.setSelectionRange(
-                                sample.length,
-                                sample.length,
-                              );
-                            });
-                          }}
-                        >
+                        <button type="button" onClick={applyExample}>
                           {t(
                             "Use and edit this example",
                             "उदाहरण लेकर बदलाव करें",
@@ -648,12 +687,24 @@ export function WebsiteBrief({
                       />
                       <small>
                         {data.requirements.length}/2500 ·{" "}
-                        {t(
-                          "Minimum 20 characters. No passwords or payment details.",
-                          "न्यूनतम 20 अक्षर। पासवर्ड या बैंक विवरण न लिखें।",
-                        )}
+                        {data.requirements.trim().length < 20
+                          ? t("Minimum 20 characters.", "कम से कम 20 अक्षर लिखें।")
+                          : t(
+                              "You can edit this before sending.",
+                              "भेजने से पहले बदलाव कर सकते हैं।",
+                            )}
                       </small>
                     </label>
+                    {quick && !data.requirements && sample && (
+                      <button
+                        className="reply-example"
+                        type="button"
+                        onClick={applyExample}
+                      >
+                        <PenLine size={16} aria-hidden="true" />
+                        {t("Start with an example", "उदाहरण लेकर बदलाव करें")}
+                      </button>
+                    )}
                   </>
                 )}
                 {step === 1 && (
@@ -697,15 +748,17 @@ export function WebsiteBrief({
                     </label>
                   </>
                 )}
+                {(step === 2 || quick) && (
+                  <label>
+                    {t(
+                      "Preferred launch date (optional)",
+                      "लॉन्च की तारीख (वैकल्पिक)",
+                    )}
+                    <input type="date" min={today} {...field("deadline")} />
+                  </label>
+                )}
                 {step === 2 && (
                   <>
-                    <label>
-                      {t(
-                        "Preferred launch date (optional)",
-                        "लॉन्च की तारीख (वैकल्पिक)",
-                      )}
-                      <input type="date" min={today} {...field("deadline")} />
-                    </label>
                     <p>
                       {t(
                         "This is a request for a quote. Price, delivery date and payment terms will be agreed separately.",
@@ -795,11 +848,13 @@ export function WebsiteBrief({
                   </button>
                 )}
                 <button type="submit" disabled={busy}>
-                  {busy ? t("Saving…", "सहेज रहे हैं…") : step === 3 || quick
-                    ? t("Send request", "भेजें")
-                    : step === 2
-                      ? t("Review", "जाँचें")
-                      : t("Continue", "आगे")}
+                  {busy
+                    ? t("Saving…", "सहेज रहे हैं…")
+                    : step === 3 || quick
+                      ? t("Send request", "भेजें")
+                      : step === 2
+                        ? t("Review", "जाँचें")
+                        : t("Continue", "आगे")}
                   <ArrowRight size={17} />
                 </button>
               </div>

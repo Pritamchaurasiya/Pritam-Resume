@@ -323,7 +323,7 @@ img {
 .brand {font-size:1.5rem;font-weight:800;letter-spacing:-.075em}
 .brand span,.studio em {color:var(--accent)}
 .studio {
-  --art: #ed5a29;
+  --art: #c06532;
   --ink:color-mix(in srgb,var(--accent) 82%,var(--text));
   position:relative;
   isolation:isolate;
@@ -335,7 +335,7 @@ img {
 .studio:has([data-shape="2"]) {--art:#ea529b}
 .studio::before {
   content:"";position:absolute;inset:0;z-index:-2;
-  background:radial-gradient(ellipse 52% 80% at 77% 52%,color-mix(in srgb,var(--art) 21%, transparent),transparent 85%),
+  background:radial-gradient(ellipse 52% 80% at 77% 52%,color-mix(in srgb,var(--art) 18%, transparent),transparent 85%),
     linear-gradient(165deg,transparent 50%,color-mix(in srgb,var(--art) 7%,transparent));
 }
 .contours {
@@ -356,7 +356,7 @@ img {
 .byline img {border-radius:50%;height:48px;width:48px;object-fit:cover;object-position:50% 8%;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--border)}
 .studio h1 {font-size:clamp(3rem,6.63vw,5.35rem);letter-spacing:-.055em;word-spacing:.09em;line-height:1.04;font-weight:690;margin:1.6rem 0 2rem}
 .studio em {font:italic 1.095em/.92 Georgia,serif;letter-spacing:-.055em;word-spacing:.02em;color:var(--ink)}
-.bio p {max-width:26rem;font-size:1.075rem;color:var(--text-secondary);line-height:1.68;text-wrap:pretty}
+.bio p {max-width:27rem;font-size:1.075rem;color:var(--text-secondary);line-height:1.68;text-wrap:pretty}
 .actions {margin-top:1.65rem;flex-wrap:wrap}
 .actions>* {border-radius:99px;min-height:50px;padding:0 22px;font-size:.92rem;font-weight:650;border:1px solid color-mix(in srgb,var(--text) 22%,transparent);background:var(--bg);transition:transform .22s,box-shadow .22s,border-color .22s}
 .actions button {background:var(--text);color:var(--bg)}
@@ -368,18 +368,54 @@ img {
 .instrument:after {content:"";position:absolute;z-index:-1;inset:1%;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--art) 0 .28deg,transparent .28deg 3deg);opacity:.54;mask-image:radial-gradient(closest-side,transparent 97%,black 97%,black 99%,transparent 99%)}
 .knot canvas {width:100%;height:100%;touch-action:pan-y pinch-zoom;cursor:grab}
 .knot canvas:active {cursor:grabbing}
-.knot figcaption {position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px}
-.shape-name {font:500 .71rem var(--font-mono);text-transform:uppercase;letter-spacing:.045em;min-width:5.3rem;text-align:center}
+.knot figcaption {
+  position:relative;z-index:1;display:flex;align-items:center;justify-content:center;
+  gap:6px;width:fit-content;max-width:100%;margin:12px auto 0;
+  padding:4px;border-radius:99px;border:1px solid var(--border);
+  background:color-mix(in srgb,var(--surface) 93%,transparent);
+  box-shadow:0 8px 24px color-mix(in srgb,var(--art) 12%,transparent),0 2px 6px #1c0f0610;
+}
+.shape-name {font:500 .71rem var(--font-mono);text-transform:uppercase;letter-spacing:.045em;min-width:5.3rem;text-align:center;color:var(--text-secondary)}
 .knot button {display:flex;gap:7px;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:99px;background:var(--bg);border:1px solid color-mix(in srgb,var(--text) 17%,transparent);font-size:.78rem;font-weight:650}
-.knot button.cycle {padding-inline:16px}
+.knot button.cycle {padding-inline:16px;background:transparent;border-color:transparent}
+.knot button.pause-art {border-color:var(--border);flex:none}
+.knot .cycle:hover {background:var(--bg)}
+.studio-options {display:block;margin-top:.33em;font-size:.94em}
+.art-index {
+  position:absolute;right:3%;top:5%;pointer-events:none;
+  font:500 .68rem var(--font-mono);letter-spacing:.075em;color:var(--text-secondary);
+}
+.art-light {
+  pointer-events:none;position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(ellipse 44% 5% at 50% 92%,color-mix(in srgb,var(--art) 25%,transparent),transparent);
+}
+.art-light::before,.art-light::after {
+  content:"";position:absolute;background:var(--art);
+  clip-path:polygon(50% 0%,58% 35%,65% 42%,100% 50%,65% 58%,58% 65%,50% 100%,42% 65%,35% 58%,0% 50%,35% 42%,42% 35%);
+}
+.art-light::before {width:6%;height:6%;left:9%;top:14%}
+.art-light::after {width:3.6%;height:3.6%;right:9%;bottom:15%}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-reduce-motion=true]) .knot:not([data-paused=true]) .art-light::before {
+    animation:shine 6s ease-in-out infinite alternate;
+  }
+  html:not([data-reduce-motion=true]) .knot .cycle {transition:background .24s,transform .24s}
+}
+@keyframes shine {from{transform:rotate(-12deg) scale(.84);opacity:.72}to{transform:rotate(24deg);opacity:1}}
+@media (max-width:980px) {
+  .art-index{font-size:.6rem;right:0;top:3%}
+}
+@media(min-width:801px) and (max-width:1100px) {
+  .studio .actions a,.studio .actions .reply-link{font-size:.82rem;padding-inline:14px;gap:6px}
+}
 .knot button:hover {border-color:var(--art)}
 @media(prefers-reduced-motion:reduce){.knot .pause-art{display:none}.knot canvas {cursor:default}}
 @media(max-width:800px){
- .studio .editorial-container {grid-template-columns:minmax(0,1fr);gap:.35rem;padding-block:2rem 1.5rem;max-width:600px}
- .studio:before {background:radial-gradient(ellipse 78% 43% at 60% 73%,color-mix(in srgb,var(--art) 24%,transparent),transparent 92%)}
+ .studio .editorial-container {grid-template-columns:minmax(0,1fr);gap:.35rem;padding-block:1.5rem 1.5rem;max-width:600px}
+ .studio:before {background:radial-gradient(ellipse 78% 43% at 60% 73%,color-mix(in srgb,var(--art) 22%,transparent),transparent 92%)}
  .contours {height:37%;width:174%;left:-46%;bottom:4%;opacity:.38}
  .studio h1 {font-size:clamp(2.35rem,13.5vw,4.95rem);margin:1.2rem 0 1.65rem}
- .bio p {font-size:1rem;line-height:1.55}
+ .bio p {font-size:clamp(.94rem,3.9vw,1rem);line-height:1.55}
  .byline {font-size:.93rem}
  .byline img {width:42px;height:42px}
  .actions {margin-top:1.25rem;gap:8px}
@@ -391,7 +427,7 @@ img {
  .byline {min-width:0;max-width:100%}
  .byline img {flex:none}
  .knot {width:min(100%,390px);margin:auto}
- .instrument {width:min(100%,max(260px,calc(100svh - 510px)));margin:auto}
+ .instrument {width:min(100%,max(242px,calc(100svh - 554px)));margin:auto}
  .knot figcaption {margin-top:8px}
  .shape-name {min-width:4.25rem;font-size:.64rem}
 }
@@ -530,11 +566,11 @@ img {
 @media screen and (prefers-reduced-motion:no-preference) {
  html:not([data-reduce-motion=true]) {
   --glide:cubic-bezier(.2,.8,.25,1);
-  .route-entry {animation:route-fade .22s ease-out}
-  .bio > * {animation:settle .54s var(--glide) backwards}
+  .route-entry {animation:route-fade .16s ease-out}
+  .bio > * {animation:settle .42s var(--glide) backwards}
   .bio h1 {animation-delay:50ms}
-  .bio p {animation-delay:100ms}
-  .bio .actions {animation-delay:150ms}
+  .bio p {animation-delay:75ms}
+  .bio .actions {animation-delay:95ms}
   .studio em path {stroke-dasharray:1;animation:signature .74s .32s var(--glide) backwards}
   .studio h1 .hw {display:inline-block;animation:word-rise .72s calc(.12s + var(--w,0)*.09s) var(--glide) backwards}
   .studio em path {animation-delay:.78s}
@@ -739,7 +775,7 @@ img {
  .case-dialog [role=tabpanel] {overflow:visible}
 }
 
-.shape-picks {display:flex;align-items:center;padding:2px;background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--border);border-radius:99px}
+.shape-picks {display:flex;align-items:center;padding:0;background:var(--bg);border-radius:99px}
 .shape-picks button {background:none;border:1px solid transparent;color:var(--text-secondary)}
 .shape-picks button[aria-pressed=true] {background:var(--text);color:var(--bg)}
 .shape-picks button:nth-child(1) {--pick:#f87549}
@@ -758,7 +794,7 @@ img {
 @media(max-width:375px) {
  .knot figcaption {gap:4px}
  .knot button.cycle {padding-inline:9px;gap:4px;font-size:.72rem}
- .shape-picks button {min-width:38px}
+ .shape-picks button {min-width:clamp(38px,11.5vw,44px)}
 }
 @media(forced-colors:active){.shape-picks button[aria-pressed=true]{outline:2px solid Highlight}}
 
@@ -809,10 +845,11 @@ img {
 @media(max-width:800px) {
  .studio .bio {display:block}
  .studio .byline {max-width:none}
- .studio h1 {margin:16px 0 27px}
+ .studio h1 {margin:15px 0 25px}
  .studio .actions {gap:8px}
  .studio .actions a,.studio .actions .reply-link {min-height:46px;gap:6px;padding:8px clamp(11px,3vw,17px);font-size:clamp(.78rem,3.55vw,.9rem)}
  .hero-more{margin-top:3px}
+ .studio .actions{margin-top:1rem}
 }
 @media(max-width:390px){
  .studio .actions a,.studio .actions .reply-link {flex:auto;justify-content:center;padding:9px 7px}
