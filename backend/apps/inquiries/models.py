@@ -23,7 +23,17 @@ class MailState(models.TextChoices):
     CONFIRMED = "confirmed", "Receipt verified in Gmail"
 
 
+class OwnerAlert(models.IntegerChoices):
+    QUEUED = 1, "Waiting to send"
+    SENDING = 2, "Sending or awaiting confirmation"
+    ACCEPTED = 3, "Accepted by WhatsApp"
+    REJECTED = 4, "Rejected by WhatsApp"
+    UNKNOWN = 5, "Delivery unconfirmed"
+
+
 class ClientMessage(models.Model):
+    # Null means alerts were off when this arrived. Never backfill old enquiries.
+    owner_alert = models.PositiveSmallIntegerField(choices=OwnerAlert.choices, null=True, editable=False)
     mail_status = models.CharField(max_length=12, choices=MailState.choices, default=MailState.LEGACY)
     mail_attempted_at = models.DateTimeField(null=True, blank=True, editable=False)
     important = models.BooleanField(default=False)

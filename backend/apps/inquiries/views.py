@@ -16,6 +16,7 @@ from apps.core.privacy import hash_visitor
 
 from .models import ContactInquiry, MailState, NewsletterSubscriber, WebsiteRequest
 from .notifications import delivery_receipt, notify_owner
+from .owner_alerts import initial_state, schedule_alert
 from .serializers import (
     ContactInquiryCreateSerializer,
     ContactInquiryOutputSerializer,
@@ -65,6 +66,7 @@ class ContactInquiryView(APIView):
         defaults = {
             **data,
             "mail_status": MailState.QUEUED,
+            "owner_alert": initial_state(),
             "ip_hash": hash_visitor(request, rotate_daily=True),
             "user_agent": str(request.META.get("HTTP_USER_AGENT", ""))[:255],
         }
@@ -85,6 +87,7 @@ class ContactInquiryView(APIView):
         else:
             inquiry = ContactInquiry.objects.create(**defaults)
 
+        schedule_alert(inquiry)
         notify_owner(inquiry, browser=browser)
         return Response(
             {

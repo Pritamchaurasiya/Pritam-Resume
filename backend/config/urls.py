@@ -11,7 +11,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, Spec
 
 from apps.accounts.views import ops_dashboard_view
 from apps.core.views import healthz, readyz, serve_portfolio_static
-from apps.inquiries.dashboard import InboxLogin, inbox
+from apps.inquiries.dashboard import InboxLogin, activity, inbox
 from apps.inquiries.setup import setup_inbox
 from apps.resume_profile.html_views import live_resume_view
 
@@ -48,6 +48,7 @@ urlpatterns = [
     path("api/v1/", include(api_v1_patterns)),
     path("resume/live/", live_resume_view, name="live-resume"),
     path("dashboard/", inbox, name="client-inbox"),
+    path("dashboard/activity/", activity, name="inbox-activity"),
     path("dashboard/setup/", setup_inbox, name="inbox-setup"),
     path("dashboard/login/", InboxLogin.as_view(), name="inbox-login"),
     path("dashboard/logout/", LogoutView.as_view(next_page="inbox-login"), name="inbox-logout"),

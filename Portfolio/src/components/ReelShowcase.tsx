@@ -109,7 +109,11 @@ function Quiz({
           alt=""
           width={120}
           height={120}
-          src="/images/guide-fox.webp"
+          src={
+            process.env.NODE_ENV === "production"
+              ? "/images/guide-192.webp"
+              : "/images/guide-fox.webp"
+          }
         />
       </div>
       <h3 tabIndex={-1} ref={heading} key={index}>

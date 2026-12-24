@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 
 from .models import MailState, WebsiteRequest
 from .notifications import delivery_receipt, notify_owner
+from .owner_alerts import initial_state, schedule_alert
 
 
 class Brief(serializers.ModelSerializer):
@@ -62,10 +63,14 @@ class WebsiteRequestView(APIView):
         fields = dict(serializer.validated_data)
         key = fields.pop("submission_key")
         browser = fields.pop("mail_transport", None) == "browser"
-        order, created = WebsiteRequest.objects.get_or_create(submission_key=key, defaults={**fields, "mail_status": MailState.QUEUED})
+        order, created = WebsiteRequest.objects.get_or_create(
+            submission_key=key,
+            defaults={**fields, "mail_status": MailState.QUEUED, "owner_alert": initial_state()},
+        )
         if not created and any(getattr(order, name) != value for name, value in fields.items()):
             return Response({"detail": "Request reference already used."}, status=409)
         if created:
+            schedule_alert(order)
             notify_owner(order, browser=browser)
         receipt = delivery_receipt(order) if created else {}
         return Response({"reference": str(order.pk), **receipt}, status=201 if created else 200,
