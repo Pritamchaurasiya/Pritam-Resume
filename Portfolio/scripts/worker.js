@@ -74,8 +74,7 @@ self.addEventListener("message", (event) => {
       ref.slice(0, 8),
     _template: "table",
     _url: "https://pritam-resume.pages.dev/contact/",
-    "Private inbox":
-      api + "/dashboard/?view=" + (order ? "orders" : "messages"),
+    "Private inbox": api + "/dashboard/?ref=" + encodeURIComponent(ref),
   });
   // Keep the destination and control fields fixed, even for unexpected messages.
   for (const name of [

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/IntentLink";
+import { useProjectLanguage } from "./ProjectLanguage";
 import { ReplyLink } from "./ReplyLink";
 import { useState } from "react";
 import {
@@ -82,7 +83,7 @@ export function StartProject() {
       ? [look, previous]
       : [previous, look];
   const [phone, setPhone] = useState(false);
-  const [hi, setHi] = useState(false);
+  const [hi, setHi] = useProjectLanguage();
   const lang = hi ? "lang=hi&" : "";
   return (
     <section

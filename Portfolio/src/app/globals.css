@@ -1039,3 +1039,188 @@ html[data-theme-switching] *::after {
     translate: none !important;
   }
 }
+
+/* Project language follows the brief through the studio and the planner. */
+.studio-identity {
+  display: flex;
+  align-items: center;
+  gap: clamp(.65rem, 2vw, 1.6rem);
+}
+.studio-identity .byline { min-width: 0; }
+.studio-language {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding-inline: .85rem;
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: .875rem;
+  font-weight: 650;
+}
+.studio-language svg { color: var(--ink); }
+.studio-language:hover, .studio-language:focus-visible { border-color: var(--ink); }
+.studio .bio[lang=hi] h1 {
+  font-size: clamp(2.2rem, 4.7vw, 4.15rem);
+  letter-spacing: -.025em;
+  line-height: 1.28;
+}
+.studio .bio[lang=hi] h1 em {
+  font: 680 1.02em/1.25 var(--font-jakarta-sans), sans-serif;
+  letter-spacing: -.025em;
+  transform: rotate(-2.5deg);
+}
+.studio .bio[lang=hi] h1 em svg { width: 99%; top: 96%; }
+.studio .bio[lang=hi] p { font-size: 1.08rem; line-height: 1.65; }
+.studio .bio[lang=hi] .studio-options { margin-top: .65em; }
+@media (max-width:800px) {
+  .studio-identity { justify-content: space-between; }
+  .studio .bio[lang=hi] h1 { font-size: clamp(2rem, 10.6vw, 3.8rem); }
+  .studio .bio[lang=hi] p { font-size: 1rem; }
+  .studio .bio[lang=hi] .actions a { font-size: .91rem; }
+}
+@media (max-width:394px) {
+  .studio-language { font-size: .79rem; padding-inline: .65rem; }
+  .studio-identity { gap: .45rem; }
+  .studio-identity .byline { gap: .54rem; }
+  .studio-identity .role-name { font-size: .72rem; }
+}
+@media (max-width:360px) {
+  .studio-language svg { display: none; }
+  .studio .bio[lang=hi] .actions a { font-size: .84rem; }
+  .studio-identity .byline { font-size: .85rem; }
+}
+
+/* An etched preview sits behind the canvas until its first complete frame. */
+.art-print {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.knot [data-painted=true] + .art-print { visibility: hidden; }
+.knot:not(:has([data-painted=true])) .pause-art { visibility: hidden; }
+.art-aura {
+  position: absolute;
+  inset: -9%;
+  pointer-events: none;
+  z-index: -2;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 36% 26%, color-mix(in srgb, var(--surface) 75%,transparent), transparent 34%),
+    conic-gradient(from 215deg, transparent 4%, color-mix(in srgb, var(--art) 18%,transparent) 36%,
+      transparent 56%, color-mix(in srgb, var(--art) 24%, transparent) 71%, transparent);
+  mask-image: radial-gradient(closest-side, black 42%, transparent 99%);
+}
+.art-aura::after {
+  content: "";
+  position: absolute;
+  inset: 6.5%;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--art) 38%, transparent);
+  mask-image: conic-gradient(transparent 8%, black 22% 28%, transparent 39% 53%,black 64% 72%,transparent 84%);
+}
+[data-theme=charcoal] .art-aura { opacity: .9; }
+.studio .art-index { color: var(--ink); font-weight: 650; }
+.studio .instrument::after { pointer-events: none; }
+.studio .shape-picks button[aria-pressed=true] {
+  box-shadow: 0 2px 7px color-mix(in srgb, var(--art) 32%, transparent);
+}
+@keyframes studio-light {
+  from { transform: scale(.87) rotate(-23deg); opacity: .24; }
+}
+@keyframes skill-entry {
+  from { transform: translateY(6px); opacity: .6; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduce-motion=true]) .knot[data-paused=false] .art-aura {
+    animation: studio-light .88s var(--glide) both;
+  }
+  html:not([data-reduce-motion=true]) .skill-entry {
+    animation: skill-entry .25s var(--glide) both;
+  }
+  html:not([data-reduce-motion=true]) .studio-language {
+    transition: border-color .2s, transform .2s;
+  }
+  html:not([data-reduce-motion=true]) .studio-language:active { transform: scale(.96); }
+}
+
+/* Closing invitation. Fine elliptical lines echo the cover on every route. */
+.project-closing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem;
+  align-items: center;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.5rem, 4vw, 3.3rem);
+  margin-bottom: clamp(2rem, 5vw, 4rem);
+  border: 1px solid var(--border);
+  border-radius: clamp(1.4rem, 3vw, 2.25rem);
+  background: radial-gradient(ellipse at 95% 90%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 67%),var(--bg);
+}
+.project-closing::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -70% -18% -70% 36%;
+  pointer-events: none;
+  background: repeating-radial-gradient(ellipse 64% 33% at 57% 50%, transparent 0 11px, var(--accent) 11.5px 12px);
+  mask-image: linear-gradient(110deg, transparent 14%, #000 62%, transparent 99%);
+  opacity: .18;
+  transform: rotate(-26deg);
+}
+.project-closing h2 {
+  max-width: 14em;
+  word-spacing: .04em;
+  font-size: clamp(2.1rem, 4.1vw, 3.75rem);
+  line-height: 1.1;
+  margin-block: .9rem 1rem;
+  font-weight: 660;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.project-closing h2 em {
+  font: 600 1.13em/.9 var(--handwriting), cursive;
+  white-space: nowrap;
+  letter-spacing: -.025em;
+  color: var(--accent);
+}
+.project-closing[lang=hi] h2, .project-closing[lang=hi] h2 em {
+  font-family: inherit;
+  line-height: 1.28;
+  letter-spacing: 0;
+}
+.closing-copy { color: var(--text-secondary); font-size: .95rem; line-height: 1.65; }
+.closing-copy a { text-decoration: underline; text-underline-offset: .22em; }
+.closing-links, .closing-links > *, .closing-actions > * {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-weight: 650;
+  font-size: .9rem;
+}
+.closing-links { flex-wrap: wrap; gap: 0 1.3rem; margin-top: .55rem; }
+.closing-links > * { min-height: 44px; }
+.closing-links svg,.closing-links > *:hover,.closing-copy a:hover { color: var(--accent); }
+.closing-actions { display: grid; gap: .65rem; min-width: 0; }
+.closing-actions > * { justify-content: center; min-height: 50px; text-align: center; padding: .75rem 1.4rem; }
+.closing-main { border-radius: 99px; background: var(--text); color: var(--bg); }
+@media (max-width: 740px) {
+  .project-closing { grid-template-columns: minmax(0,1fr); gap: 1rem; padding: clamp(1rem, 5vw, 2rem); }
+  .project-closing::before { inset: 24% -42% -74% -20%; opacity: .1; }
+  .closing-actions > * { padding-inline: .75rem; font-size: .86rem; }
+  .closing-links { gap: 0 1rem; }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  html:not([data-reduce-motion=true]) .project-closing::before { transition: transform .8s var(--glide); }
+  html:not([data-reduce-motion=true]) .project-closing:has(.closing-actions :hover)::before { transform: rotate(-19deg) scale(1.06); }
+  html:not([data-reduce-motion=true]) .closing-actions svg { transition: transform .2s var(--glide); }
+  html:not([data-reduce-motion=true]) .closing-main:hover svg { transform: translate(2px, -2px); }
+}

@@ -4,11 +4,29 @@
 {% if browser_mail %}<script src="{% static 'inbox-mail.js' %}" defer></script>{% endif %}
 <div class="title"><h1>Client inbox</h1><a class="btn" href="{{ refresh }}">Refresh ↻</a></div>
 {% include "ops/alerts.html" %}
+<form class="reference-search" method="get" role="search" aria-label="Find an enquiry">
+  <label for="inbox-ref">Find by reference</label>
+  <div>
+    <input id="inbox-ref" name="ref" type="search" maxlength="37" required
+      placeholder="Short or full ID" aria-describedby="ref-tip" value="{{ reference }}"
+      autocapitalize="none" spellcheck="false" autocomplete="off"
+      pattern="#?([0-9A-Fa-f]{8}|[0-9A-Fa-f]{32}|[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12})">
+    <button class="btn solid" type="submit">Find</button>
+  </div>
+  <small class="muted" id="ref-tip">Use the code from a notification or receipt. Searches all orders and messages.</small>
+</form>
+{% if searching %}
+<div class="title search-status" role="status">
+  <strong>{% if reference %}{{ page.paginator.count }} result{{ page.paginator.count|pluralize }} for #{{ reference }}{% else %}Enter an 8-character code or the full reference.{% endif %}</strong>
+  <a class="btn" href="?view=new">Clear search</a>
+</div>
+{% endif %}
 <nav class="tabs" aria-label="Inbox filters">
   {% for key, title, count in tabs %}
     <a {% if view == key %}aria-current="page"{% endif %} href="?view={{ key }}">{{ title }} <b>{{ count }}</b></a>
   {% endfor %}
 </nav>
+{% if view == "whatsapp" %}<p>New orders requesting a WhatsApp reply. After you reply, set the status to Contacted.</p>{% endif %}
 {% if view == "due" %}<p>Open projects with a follow-up due or a deadline within seven days, including overdue work.</p>{% endif %}
 {% if view == "failed" %}<p>These entries are saved, but email delivery is unconfirmed. Check Gmail before retrying to avoid a duplicate.</p>{% endif %}
 {% for message in messages %}<p class="alert" role="status">{{ message }}</p>{% endfor %}
@@ -71,16 +89,20 @@
 </article>
 {% endwith %}
 {% empty %}
+{% if searching %}
+<div class="card empty"><h2>No matching enquiry</h2><p class="muted">Check the code on the receipt or in your notification.</p></div>
+{% else %}
 <div class="card empty"><h2>{% if view == "new" %}No new enquiries{% else %}Nothing here yet{% endif %}</h2>
 <p class="muted">New website requests and messages appear here when you refresh.</p>
 {% if view != "all" %}<a class="btn" href="?view=all">View all</a>{% endif %}</div>
+{% endif %}
 {% endfor %}
 </section>
 {% if page.has_other_pages %}
 <nav class="title" aria-label="More enquiries">
-{% if page.has_previous %}<a class="btn" href="?view={{ view }}&amp;page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+{% if page.has_previous %}<a class="btn" href="?{{ query }}&amp;page={{ page.previous_page_number }}">← Previous</a>{% endif %}
 Page {{ page.number }} of {{ page.paginator.num_pages }}
-{% if page.has_next %}<a class="btn" href="?view={{ view }}&amp;page={{ page.next_page_number }}">Next →</a>{% endif %}
+{% if page.has_next %}<a class="btn" href="?{{ query }}&amp;page={{ page.next_page_number }}">Next →</a>{% endif %}
 </nav>
 {% endif %}
 {% endblock %}

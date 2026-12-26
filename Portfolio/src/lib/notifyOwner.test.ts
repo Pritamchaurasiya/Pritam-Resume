@@ -37,6 +37,9 @@ it("only sends approved fields to the owner and acknowledges with the ticket alo
   expect(url).toEqual("https://formsubmit.co/ajax/pritamgamingxyz@gmail.com");
   const fields = init?.body as URLSearchParams;
   expect(fields.get("WhatsApp reply")).toEqual("https://wa.me/919876543210");
+  expect(fields.get("Private inbox")).toEqual(
+    "https://pritam-resume-api.onrender.com/dashboard/?ref=1234",
+  );
   expect(fields.toString()).not.toMatch(/PRIVATE|submission_key|trap|ticket/);
   expect(post.mock.calls[1]?.[1]?.body).toEqual(
     JSON.stringify({ ticket: "ticket" }),

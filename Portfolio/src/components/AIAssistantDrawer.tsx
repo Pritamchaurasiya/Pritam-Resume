@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useMotionPreference } from "./motion/useMotionPreference";
 import { useEffect, useRef, useState } from "react";
+import { MotionFeatures } from "./motion/MotionFeatures";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import {
@@ -506,8 +507,10 @@ function AssistantDrawerPanel() {
 export function AIAssistantDrawer() {
   const { assistantOpen } = usePortfolioUI();
   return (
-    <AnimatePresence>
-      {assistantOpen && <AssistantDrawerPanel key="guide-drawer" />}
-    </AnimatePresence>
+    <MotionFeatures>
+      <AnimatePresence>
+        {assistantOpen && <AssistantDrawerPanel key="guide-drawer" />}
+      </AnimatePresence>
+    </MotionFeatures>
   );
 }

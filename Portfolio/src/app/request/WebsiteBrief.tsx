@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { useProjectLanguage } from "@/components/ProjectLanguage";
 import { usePrepareIntake } from "@/components/contact/usePrepareIntake";
 import { useSearchParams } from "next/navigation";
 import { sitePlans } from "@/data/sitePlans";
@@ -112,6 +113,7 @@ export function WebsiteBrief({
   hindi?: boolean;
   initialLook?: Look;
 }) {
+  const [, setProjectHindi] = useProjectLanguage();
   const [hi, language] = useState(hindi);
   const t = (en: string, hindi: string) => (hi ? hindi : en);
   const localize = (value: string) =>
@@ -383,6 +385,7 @@ export function WebsiteBrief({
                   edit("requirements", examples[kind][hi ? 0 : 1], true);
                 }
                 language(!hi);
+                setProjectHindi(!hi);
               }}
             >
               {hi ? "English" : "हिन्दी"}

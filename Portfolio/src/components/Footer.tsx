@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "./IntentLink";
-import { ArrowUp, Keyboard, Palette, Sparkles } from "lucide-react";
+import { useProjectLanguage } from "./ProjectLanguage";
+import { ArrowUp, ArrowUpRight, Keyboard, Palette, Sparkles } from "lucide-react";
 import { footerExploreNav, footerMoreNav } from "@/data/navigation";
 import { portfolio } from "@/data/portfolio";
 import { usePortfolioUI } from "@/components/providers/PortfolioProviders";
@@ -12,6 +13,8 @@ import { InstallApp } from "./InstallApp";
 
 export function Footer() {
   const path = usePathname();
+  const [hi] = useProjectLanguage();
+  const inBrief = path?.startsWith("/request");
   const year = new Date().getFullYear();
   const { setShortcutsOpen, setAssistantOpen, setThemeStudioOpen } = usePortfolioUI();
   const { scrollTo } = useSmoothScroll();
@@ -19,38 +22,41 @@ export function Footer() {
   return (
     <footer className="no-print mt-20 border-t border-[var(--border)] bg-[var(--surface)]">
       <div className="editorial-container py-14">
-        {/* Friendly closing CTA */}
-        <div className="mb-14 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-6 sm:p-8">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-            <div className="max-w-xl">
-              <p className="section-eyebrow">Work with me</p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
-                {portfolio.contact.headline}
-              </h2>
-              <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                Choose a goal in the <Link className="font-semibold underline underline-offset-4" href="/#plan">project planner</Link> or send a <Link className="font-semibold underline underline-offset-4" href="/request/">website brief</Link> for a quote.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2.5">
-              {!path?.startsWith("/request") && <ReplyLink />}
-              <a
-                href={`mailto:${portfolio.contact.email}`}
-                className="inline-flex items-center rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
-              >
-                Email {portfolio.identity.fullName.split(" ")[0]}
-              </a>
-              <button
-                type="button"
-                onClick={() => setAssistantOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
-              >
-                <Sparkles className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-                <span>Talk to Guide</span>
+        <section className="project-closing" lang={hi ? "hi" : "en"} aria-labelledby="closing-heading">
+          <div>
+            <p className="section-eyebrow">{hi ? "प्रीतम के साथ काम करें" : "Work with Pritam"}</p>
+            <h2 id="closing-heading">
+              {hi ? "क्या बनवाना " : "What would you like to "}
+              <em>{hi ? "चाहते हैं?" : "build?"}</em>
+            </h2>
+            <p className="closing-copy">
+              {hi ? "अपना आइडिया लिखें या " : "Describe your idea or choose a goal in the "}
+              <Link href="/#plan">{hi ? "प्रोजेक्ट प्लानर" : "project planner"}</Link>
+              {hi ? " की मदद से शुरुआत करें।" : " to get started."}
+            </p>
+            <div className="closing-links">
+              <a href={`mailto:${portfolio.contact.email}`}>{hi ? "प्रीतम को ईमेल करें" : "Email Pritam"}</a>
+              <button type="button" onClick={() => setAssistantOpen(true)}>
+                <Sparkles size={15} aria-hidden="true" />
+                {hi ? "गाइड से बात करें" : "Talk to Guide"}
               </button>
             </div>
           </div>
-        </div>
+          <div className="closing-actions">
+            {inBrief ? (
+              <a className="closing-main" href="#main-content">
+                {hi ? "फ़ॉर्म पर लौटें" : "Back to the form"} <ArrowUp size={18} aria-hidden="true" />
+              </a>
+            ) : (
+              <>
+                <Link className="closing-main" href={hi ? "/request/?lang=hi" : "/request/"}>
+                  {hi ? "अपना प्रोजेक्ट बताएँ" : "Start a project brief"} <ArrowUpRight size={18} aria-hidden="true" />
+                </Link>
+                <ReplyLink hi={hi} />
+              </>
+            )}
+          </div>
+        </section>
 
         {/* Multi-column footer */}
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">

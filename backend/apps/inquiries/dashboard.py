@@ -1,7 +1,9 @@
 """Private client inbox. Portfolio visitors never receive a client list."""
 
+import re
 from datetime import timedelta
 from urllib.parse import quote, urlencode
+from uuid import UUID
 
 from django import forms
 from django.conf import settings
@@ -145,6 +147,19 @@ def index_rows(query, kind):
     )
 
 
+def reference_filter(raw: str) -> tuple[str, Q]:
+    """Look up an alert prefix by primary-key range, including any collisions."""
+    code = raw.strip().removeprefix("#").lower()
+    if re.fullmatch("[0-9a-f]{8}", code):
+        low = UUID(hex=code.ljust(32, "0"))
+        high = UUID(hex=code.ljust(32, "f"))
+        return code, Q(pk__range=(low, high))
+    if re.fullmatch(r"[0-9a-f]{32}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", code):
+        key = UUID(code)
+        return str(key), Q(pk=key)
+    return "", Q(pk__in=[])
+
+
 @never_cache
 @login_required(login_url="inbox-login")
 @permission_required(INBOX_PERMISSIONS, raise_exception=True)
@@ -161,6 +176,7 @@ def inbox(request):
     notes = ContactInquiry.objects.all()
     ready = configured()
     email_checks = retryable()
+    whatsapp = Q(status=WebsiteRequest.Stage.NEW, consent=True, preferred_contact="WhatsApp")
     alert_checks = Q(
         owner_alert__in=[
             OwnerAlert.QUEUED,
@@ -171,6 +187,7 @@ def inbox(request):
     )
     views = {
         "new": ("New", orders.filter(status="new"), notes.filter(status="new")),
+        "whatsapp": ("WhatsApp replies", orders.filter(whatsapp), notes.none()),
         "orders": ("Orders", orders, notes.none()),
         "messages": ("Messages", orders.none(), notes),
         "important": ("Important", orders.filter(important=True), notes.filter(important=True)),
@@ -197,22 +214,37 @@ def inbox(request):
     }
     if ready:
         shared["alerts"] = Count("pk", filter=alert_checks)
-    order_counts = orders.aggregate(**shared, due=Count("pk", filter=due_soon(today)))
+    order_counts = orders.aggregate(
+        **shared, due=Count("pk", filter=due_soon(today)), whatsapp=Count("pk", filter=whatsapp)
+    )
     message_counts = notes.aggregate(**shared)
     counts = {key: order_counts[key] + message_counts[key] for key in shared if key != "latest"}
     counts.update(
         orders=order_counts["total"],
         messages=message_counts["total"],
         due=order_counts["due"],
+        whatsapp=order_counts["whatsapp"],
         all=counts["total"],
     )
     tabs = [(key, title, counts[key]) for key, (title, _, _) in views.items()]
+    # References span every stage, including closed items. Keep tab counts and
+    # latest-event timestamps global so searching never raises a false alert.
+    searching = bool(request.GET.get("ref", "").strip())
+    reference = ""
+    if searching:
+        reference, match = reference_filter(request.GET["ref"])
+        label = "Reference results"
+        filtered_orders = orders.filter(match)
+        filtered_notes = notes.filter(match)
+        view = "reference"
+    query = urlencode({"ref": reference} if searching else {"view": view})
     rows = (
         index_rows(filtered_orders, "order")
         .union(index_rows(filtered_notes, "message"), all=True)
         .order_by("-created_at", "kind", "pk")
     )
-    page = CountedInbox(rows, counts[view]).get_page(request.GET.get("page"))
+    paginator = Paginator(rows, 15) if searching else CountedInbox(rows, counts[view])
+    page = paginator.get_page(request.GET.get("page"))
     by_type = {
         kind: qs.annotate(needs_retry=email_checks).in_bulk(
             [r["pk"] for r in page if r["kind"] == kind]
@@ -262,7 +294,10 @@ def inbox(request):
             "view": view,
             "cards": cards,
             "page": page,
-            "refresh": reverse("client-inbox") + "?view=" + view,
+            "searching": searching,
+            "reference": reference,
+            "query": query,
+            "refresh": reverse("client-inbox") + "?" + query,
             "today": today,
             "near": today + timedelta(days=7),
         },

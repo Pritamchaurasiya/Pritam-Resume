@@ -276,3 +276,40 @@ def test_browser_transport_saves_first_and_never_dispatches_twice(post, is_order
     ).status_code == 204
     assert model.objects.get().mail_status == MailState.REPORTED
     post.assert_not_called()
+
+
+def test_private_reference_lookup_including_collisions(client, staff_user, order):
+    key = uuid.UUID("0abcdef0-4321-4657-8621-000000000000")
+    order["mobile"] = "+919876543210"
+    item = WebsiteRequest.objects.create(pk=key, status="closed", **order)
+    first = ContactInquiry.objects.create(pk=uuid.UUID("0abcdef0" + "0" * 24), name="First result")
+    last = ContactInquiry.objects.create(pk=uuid.UUID("0abcdef0" + "f" * 24), name="Last result")
+    other = ContactInquiry.objects.create(pk=uuid.UUID("0abcdef1" + "0" * 24), name="Outside scope")
+    _, fields = notification(item)
+    assert fields["Private inbox"].endswith(f"/dashboard/?ref={key}")
+    assert client.get("/dashboard/", {"ref": key}).status_code == 302
+    client.force_login(staff_user)
+    page = client.get("/dashboard/", {"ref": "#0ABCDEF0"})
+    assert "no-store" in page["Cache-Control"]
+    assert {card["item"].pk for card in page.context["cards"]} == {first.pk, last.pk, item.pk}
+    assert page.context["latest_message"] == other.created_at.isoformat(timespec="microseconds")
+    for code in (str(key), key.hex):
+        exact = client.get("/dashboard/", {"ref": code})
+        assert [card["item"] for card in exact.context["cards"]] == [item]
+    for invalid in ("wrong@example.org", "abcdef", "zzzzzzzz", "<input>"):
+        result = client.get("/dashboard/", {"ref": invalid})
+        assert result.status_code == 200 and not result.context["cards"]
+        assert invalid.encode() not in result.content
+
+
+def test_whatsapp_reply_queue_only_new_opted_in_orders(client, staff_user, order):
+    client.force_login(staff_user)
+    order["mobile"] = "+919876543210"
+    target = WebsiteRequest.objects.create(**order)
+    for change in ({"status": "contacted"}, {"consent": False}, {"preferred_contact": "Email"}):
+        WebsiteRequest.objects.create(**{**order, **change, "submission_key": uuid.uuid4()})
+    ContactInquiry.objects.create(name="Other message")
+    page = client.get("/dashboard/?view=whatsapp")
+    assert [card["item"] for card in page.context["cards"]] == [target]
+    assert page.context["page"].paginator.count == 1
+    assert b"Reply on WhatsApp" in page.content

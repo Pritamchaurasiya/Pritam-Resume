@@ -2,6 +2,7 @@
 
 import Link from "./IntentLink";
 import Image from "next/image";
+import { useProjectLanguage } from "./ProjectLanguage";
 import { lazy, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -354,6 +355,7 @@ const exhibits = [
 ];
 
 export function ReelShowcase() {
+  const [hi] = useProjectLanguage();
   const [current, select] = useState(0);
   const [round, update] = useState(freshRound);
   const [open, setOpen] = useState(false);
@@ -446,8 +448,8 @@ export function ReelShowcase() {
                 </Link>
               )}
             </div>
-            <Link className="plan-similar" href={"/request/?type=" + item.type}>
-              {item.brief}
+            <Link className="plan-similar" href={"/request/?" + (hi ? "lang=hi&" : "") + "type=" + item.type}>
+              {hi ? "ऐसी वेबसाइट का प्लान बनाएँ" : item.brief}
               <ArrowUpRight size={17} aria-hidden="true" />
             </Link>
           </div>

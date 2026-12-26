@@ -41,7 +41,23 @@ function sampleCurves(count: number) {
   );
 }
 
-export function Knot() {
+// Project the same centreline into the static HTML. It also works on devices
+// without a canvas context, and remains in place until a frame is painted.
+const outlines = sampleCurves(84).map((curve) => {
+  const points = curve.map(([x, y, z]) => {
+    const projected = x * Math.cos(0.35) + z * Math.sin(0.35);
+    const u = 12.4 * Math.cos(-0.42);
+    const v = 12.4 * Math.sin(-0.42);
+    return (
+      Math.round(50 + projected * u - y * v) +
+      "," +
+      Math.round(51 + projected * v + y * u)
+    );
+  });
+  return "M" + points.join(" ") + "Z";
+});
+
+export function Knot({ hi = false }: { hi?: boolean }) {
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
   const cycle = (step = 1) =>
     setShape((n) => (n + step + shapes.length) % shapes.length);
@@ -126,13 +142,15 @@ export function Knot() {
       return true;
     }
     sizeCanvas();
+    let painted = false;
+    let unavailable = false;
     let frame = 0,
       last = 0,
       visible = typeof IntersectionObserver === "undefined",
       tilt = 0,
       target = 0;
     function draw(time: number) {
-      if (!ctx) return;
+      if (!ctx || unavailable) return;
       const state = controls();
       const still = state.reduced || media.matches || state.paused;
       const moving = !still && visible && !document.hidden;
@@ -237,6 +255,10 @@ export function Knot() {
 
         ctx.stroke();
       }
+      if (!painted && canvas) {
+        canvas.dataset.painted = "true";
+        painted = true;
+      }
     }
     function restart() {
       cancelAnimationFrame(frame);
@@ -260,6 +282,18 @@ export function Knot() {
     refresh.current = restart;
     observer?.observe(canvas);
 
+    function lost() {
+      cancelAnimationFrame(frame);
+      unavailable = true;
+      painted = false;
+      if (canvas) delete canvas.dataset.painted;
+    }
+    function restored() {
+      unavailable = false;
+      restart();
+    }
+    canvas.addEventListener("contextlost", lost);
+    canvas.addEventListener("contextrestored", restored);
     document.addEventListener("visibilitychange", restart);
     const move = (e: PointerEvent) => {
       if (
@@ -284,6 +318,8 @@ export function Knot() {
       cancelAnimationFrame(frame);
       refresh.current = () => {};
       observer?.disconnect();
+      canvas.removeEventListener("contextlost", lost);
+      canvas.removeEventListener("contextrestored", restored);
       sizeObserver?.disconnect();
       window.removeEventListener("resize", resize);
       canvas.removeEventListener("pointercancel", reset);
@@ -298,8 +334,14 @@ export function Knot() {
   }, [paused, preferences.reduceMotion, shape]);
 
   return (
-    <figure className="knot" data-shape={shape} data-paused={paused}>
+    <figure
+      className="knot"
+      data-shape={shape}
+      data-paused={paused}
+      lang={hi ? "hi" : "en"}
+    >
       <div className="instrument">
+        <div className="art-aura" key={shape} aria-hidden="true" />
         <div className="orbit-track" aria-hidden="true" />
         <div className="art-light" aria-hidden="true" />
         <span className="art-index" aria-hidden="true">
@@ -309,7 +351,7 @@ export function Knot() {
           ref={ref}
           width="960"
           height="960"
-          aria-label={shapes[shape] + " sculpture"}
+          aria-label={shapes[shape] + (hi ? " आकृति" : " sculpture")}
           role="img"
           onPointerDown={(e) => {
             if (!e.isPrimary || e.button !== 0) return;
@@ -334,12 +376,42 @@ export function Knot() {
               cycle(dx < 0 ? 1 : -1);
           }}
         />
+        <svg
+          className="art-print"
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          fill="none"
+          strokeLinejoin="round"
+        >
+          <defs>
+            <linearGradient id="sculpture-ink" x1="0" y1="0" x2="1" y2="1">
+              <stop stopColor="var(--ink)" />
+              <stop offset=".32" stopColor="var(--art)" />
+              <stop offset=".46" stopColor="var(--surface)" />
+              <stop offset=".62" stopColor="var(--art)" />
+              <stop offset="1" stopColor="var(--ink)" />
+            </linearGradient>
+          </defs>
+          <path d={outlines[shape]} stroke="var(--art)" strokeWidth="17" />
+          <path
+            d={outlines[shape]}
+            stroke="url(#sculpture-ink)"
+            strokeWidth="16"
+          />
+          <path
+            d={outlines[shape]}
+            stroke="var(--bg)"
+            strokeDasharray=".18 1.5"
+            strokeWidth="15"
+            opacity=".36"
+          />
+        </svg>
       </div>
       <figcaption>
         <div
           className="shape-picks"
           role="group"
-          aria-label="Choose a sculpture"
+          aria-label={hi ? "आकृति चुनें" : "Choose a sculpture"}
         >
           {shapes.map((name, i) => {
             const Icon = shapeIcons[i]!;
@@ -349,7 +421,7 @@ export function Knot() {
                 key={name}
                 onClick={() => setShape(i)}
                 title={name}
-                aria-label={"Show " + name}
+                aria-label={hi ? name + " दिखाएँ" : "Show " + name}
                 aria-pressed={shape === i}
               >
                 <Icon size={19} aria-hidden="true" />
@@ -363,8 +435,8 @@ export function Knot() {
         <button
           className="cycle"
           type="button"
-          aria-label="Change sculpture"
-          title="Change sculpture"
+          aria-label={hi ? "आकृति बदलें" : "Change sculpture"}
+          title={hi ? "आकृति बदलें" : "Change sculpture"}
           onClick={() => cycle()}
           onKeyDown={(e) => {
             if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -373,14 +445,31 @@ export function Knot() {
             }
           }}
         >
-          Next shape <ArrowRight size={15} aria-hidden="true" />
+          {hi ? "अगली आकृति" : "Next shape"}{" "}
+          <ArrowRight size={15} aria-hidden="true" />
         </button>
         {!preferences.reduceMotion && (
           <button
             type="button"
             className="pause-art"
-            aria-label={paused ? "Play sculpture" : "Pause sculpture"}
-            title={paused ? "Play sculpture" : "Pause sculpture"}
+            aria-label={
+              hi
+                ? paused
+                  ? "एनिमेशन चलाएँ"
+                  : "एनिमेशन रोकें"
+                : paused
+                  ? "Play sculpture"
+                  : "Pause sculpture"
+            }
+            title={
+              hi
+                ? paused
+                  ? "एनिमेशन चलाएँ"
+                  : "एनिमेशन रोकें"
+                : paused
+                  ? "Play sculpture"
+                  : "Pause sculpture"
+            }
             onClick={() => setPaused(!paused)}
           >
             {paused ? <Play size={15} /> : <Pause size={15} />}

@@ -6,19 +6,19 @@ import hashlib
 from typing import Any
 
 import ujson
+from django.db.models import Prefetch
 
 from apps.core.cache import get_or_set_versioned
 
-from .models import ProfileConfig, Project
+from .models import ProfileConfig, Project, Testimonial
 
 
-def _get_active_profile() -> ProfileConfig | None:
-    return (
-        ProfileConfig.objects.filter(is_active=True)
-        .prefetch_related(
-            "education_entries",
-            "experience_items",
-            "skill_groups",
+def _get_active_profile(*, portfolio: bool = False) -> ProfileConfig | None:
+    profiles = ProfileConfig.objects.filter(is_active=True).prefetch_related(
+        "education_entries", "experience_items", "skill_groups"
+    )
+    if portfolio:
+        profiles = profiles.prefetch_related(
             "principles",
             "capabilities",
             "approach_steps",
@@ -26,10 +26,13 @@ def _get_active_profile() -> ProfileConfig | None:
             "use_items",
             "learning_notes",
             "faq_items",
-            "testimonials",
+            Prefetch(
+                "testimonials",
+                queryset=Testimonial.objects.filter(visible=True),
+                to_attr="public_testimonials",
+            ),
         )
-        .first()
-    )
+    return profiles.first()
 
 
 def _serialize_project(project: Project) -> dict[str, Any]:
@@ -58,8 +61,7 @@ def _serialize_project(project: Project) -> dict[str, Any]:
     }
 
 
-def _build_resume_payload_uncached() -> dict[str, Any]:
-    profile = _get_active_profile()
+def _serialize_resume(profile: ProfileConfig | None) -> dict[str, Any]:
     if profile is None:
         return {"seeded": False, "identity": {}, "skills": {}, "education": {"confirmed": False, "entries": []}, "experience": {"items": []}, "projects": []}
 
@@ -144,13 +146,18 @@ def _build_resume_payload_uncached() -> dict[str, Any]:
     }
 
 
+def _build_resume_payload_uncached() -> dict[str, Any]:
+    return _serialize_resume(_get_active_profile())
+
+
 def get_resume_payload() -> dict[str, Any]:
     return get_or_set_versioned("resume_profile", "resume_payload", _build_resume_payload_uncached, timeout=600)
 
 
 def _build_portfolio_payload_uncached() -> dict[str, Any]:
-    profile = _get_active_profile()
-    base = _build_resume_payload_uncached()
+    # Both sections must come from the very same active profile.
+    profile = _get_active_profile(portfolio=True)
+    base = _serialize_resume(profile)
     if profile is None:
         return base
 
@@ -165,8 +172,7 @@ def _build_portfolio_payload_uncached() -> dict[str, Any]:
             "date": t.date_label,
             "linkedinUrl": t.linkedin_url or None,
         }
-        for t in profile.testimonials.all()
-        if t.visible
+        for t in profile.public_testimonials
     ]
 
     return {

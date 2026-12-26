@@ -57,6 +57,9 @@ it("limits background copies to the site owner and reports only the ticket to th
   const [target, options] = fetch.mock.calls[0]!;
   expect(target).toBe("https://formsubmit.co/ajax/" + portfolio.contact.email);
   expect(options.credentials).toBe("omit");
+  expect(options.body.get("Private inbox")).toBe(
+    "https://pritam-resume-api.onrender.com/dashboard/?ref=ORDER-12345",
+  );
   expect(options.body.get("WhatsApp reply")).toBe("https://wa.me/12025550123");
   expect(options.body.toString()).not.toMatch(
     /_cc|secret|private_notes|server-receipt-only/,

@@ -64,7 +64,7 @@ def notification(item):
             }
         )
     fields["Reference"] = str(item.pk)
-    fields["Private inbox"] = DASHBOARD + ("?view=orders" if order else "?view=messages")
+    fields["Private inbox"] = DASHBOARD + "?ref=" + str(item.pk)
     return subject, {key: value for key, value in fields.items() if value}
 
 

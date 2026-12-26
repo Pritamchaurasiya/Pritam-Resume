@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { sitePlans } from "@/data/sitePlans";
 import Link from "./IntentLink";
+import { useProjectLanguage } from "./ProjectLanguage";
 import { ReplyLink } from "./ReplyLink";
 import { Reveal } from "./motion/Reveal";
 import s from "./ClientPlanner.module.css";
@@ -23,7 +24,7 @@ const icons = {
 
 export function ClientPlanner() {
   const [choice, choose] = useState(sitePlans[0]!);
-  const [hi, setHi] = useState(false);
+  const [hi, setHi] = useProjectLanguage();
   const lang = hi ? 1 : 0;
   const Icon = icons[choice.id];
   return (

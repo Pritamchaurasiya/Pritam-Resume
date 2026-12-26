@@ -46,8 +46,8 @@ export async function notifyOwner(
     message: order ? entry.requirements : entry.message,
     Reference: id,
     "Private inbox":
-      "https://pritam-resume-api.onrender.com/dashboard/?view=" +
-      (order ? "orders" : "messages"),
+      "https://pritam-resume-api.onrender.com/dashboard/?ref=" +
+      encodeURIComponent(id),
   };
   if (order) {
     const phone = entry.mobile.startsWith("+")

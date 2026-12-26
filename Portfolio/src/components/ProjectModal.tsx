@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { MotionFeatures } from "./motion/MotionFeatures";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { ArrowUpRight, CheckCircle2, Clock, Compass, X } from "lucide-react";
@@ -323,14 +324,16 @@ function ProjectModalBody({
 
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
   return (
-    <AnimatePresence>
-      {project && (
-        <ProjectModalBody
-          key={project.id}
-          project={project}
-          onClose={onClose}
-        />
-      )}
-    </AnimatePresence>
+    <MotionFeatures>
+      <AnimatePresence>
+        {project && (
+          <ProjectModalBody
+            key={project.id}
+            project={project}
+            onClose={onClose}
+          />
+        )}
+      </AnimatePresence>
+    </MotionFeatures>
   );
 }

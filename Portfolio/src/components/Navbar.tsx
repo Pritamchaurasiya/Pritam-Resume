@@ -1,5 +1,6 @@
 "use client";
 
+import { useProjectLanguage } from "./ProjectLanguage";
 import Link from "./IntentLink";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -39,6 +40,7 @@ function isActiveRoute(pathname: string, href: string): boolean {
 }
 
 export function Navbar() {
+  const [hi] = useProjectLanguage();
   const pathname = usePathname() || "/";
   const [drawerOpenedPath, setDrawerOpenedPath] = useState<string | null>(null);
   const drawerOpen = drawerOpenedPath === pathname;
@@ -267,8 +269,8 @@ export function Navbar() {
               </div>
 
               <nav aria-label="Mobile" className="menu-list">
-                <Link href="/request/" className="menu-quote" onClick={close}>
-                  Request a website <ArrowUpRight size={19} />
+                <Link href={hi ? "/request/?lang=hi" : "/request/"} className="menu-quote" onClick={close} lang={hi ? "hi" : "en"}>
+                  {hi ? "वेबसाइट बनवाएँ" : "Request a website"} <ArrowUpRight size={19} />
                 </Link>
                 {[
                   "/work/",
