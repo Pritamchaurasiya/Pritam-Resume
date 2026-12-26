@@ -14,6 +14,19 @@ const pigments = [
 ] as const;
 const shapes = ["Trefoil", "Orbit", "Bloom"] as const;
 const shapeIcons = [Blend, Orbit, Flower2] as const;
+// How strongly near parts grow and far parts shrink, and the drawing size.
+const depthOfView = 0.045;
+const zoom = 0.113;
+// Small beads circling the sculpture, passing behind and in front of it.
+const motes = Array.from({ length: 11 }, (_, i) => ({
+  radius: 2.95 + (i % 4) * 0.14,
+  speed: 0.00016 * ((i % 3) + 1) * (i % 2 ? 1 : -1),
+  offset: i * 2.399,
+  tilt: ((i % 5) - 2) * 0.34,
+  lift: ((i % 7) - 3) * 0.46,
+  size: 0.034 + (i % 3) * 0.018,
+}));
+const smooth = (t: number) => t * t * (3 - 2 * t);
 function sampleCurves(count: number) {
   return shapes.map((shape) =>
     Array.from({ length: count }, (_, i) => {
@@ -46,8 +59,10 @@ function sampleCurves(count: number) {
 const outlines = sampleCurves(84).map((curve) => {
   const points = curve.map(([x, y, z]) => {
     const projected = x * Math.cos(0.35) + z * Math.sin(0.35);
-    const u = 12.4 * Math.cos(-0.42);
-    const v = 12.4 * Math.sin(-0.42);
+    const k =
+      1 / (1 - (z * Math.cos(0.35) - x * Math.sin(0.35)) * depthOfView);
+    const u = 100 * zoom * k * Math.cos(-0.42);
+    const v = 100 * zoom * k * Math.sin(-0.42);
     return (
       Math.round(50 + projected * u - y * v) +
       "," +
@@ -62,6 +77,8 @@ export function Knot({ hi = false }: { hi?: boolean }) {
   const cycle = (step = 1) =>
     setShape((n) => (n + step + shapes.length) % shapes.length);
   const ref = useRef<HTMLCanvasElement>(null);
+  // A tap asks the drawing loop for one spin and a light ripple.
+  const taps = useRef(0);
   const { preferences } = usePortfolioUI();
   const [paused, setPaused] = useState(false);
   const [shape, setShape] = useState(0);
@@ -84,7 +101,15 @@ export function Knot({ hi = false }: { hi?: boolean }) {
     const curve = curves[0]!.map((point) => [...point]);
     const from = curve.map((point) => [...point]);
     // Keep points in curve order for tangents and sort only the drawing list.
-    const points = curve.map(() => ({ x: 0, y: 0, z: 0, angle: 0, ratio: 0 }));
+    const points = curve.map((_, i) => ({
+      x: 0,
+      y: 0,
+      z: 0,
+      k: 1,
+      angle: 0,
+      ratio: 0,
+      order: i / count,
+    }));
     const slices = points.slice();
     // Rotation preserves segment length. Only a shape morph changes these lengths.
     const inverseLengths = new Float64Array(curve.length);
@@ -101,7 +126,16 @@ export function Knot({ hi = false }: { hi?: boolean }) {
       }
     }
     updateLengths();
-    const morphMs = 780;
+    const morphMs = 920,
+      introMs = 1800,
+      pulseMs = 800;
+    // Time that only advances while the artwork is allowed to move.
+    let clock = 0,
+      intro = 0,
+      pulse = pulseMs,
+      spin = 0,
+      spinTarget = 0,
+      seenTaps = taps.current;
     let selected = 0,
       elapsed = morphMs,
       phase = 0,
@@ -125,6 +159,12 @@ export function Knot({ hi = false }: { hi?: boolean }) {
         return g;
       }),
     );
+    // A reflected light band, in the same local space as the metal gradients.
+    const sheen = ctx.createLinearGradient(-0.42, -0.55, 0.42, 0.55);
+    sheen.addColorStop(0, "rgba(255,250,240,0)");
+    sheen.addColorStop(0.17, "rgba(255,255,252,1)");
+    sheen.addColorStop(0.36, "rgba(255,238,214,.4)");
+    sheen.addColorStop(0.66, "rgba(255,238,214,0)");
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     let compact = small.matches;
     let pixels = 0;
@@ -181,14 +221,37 @@ export function Knot({ hi = false }: { hi?: boolean }) {
         elapsed =
           still || !observer ? morphMs : Math.min(morphMs, elapsed + dt);
         const t = elapsed / morphMs;
-        const blend = t * t * (3 - 2 * t);
         const end = curves[selected]!;
         curve.forEach((point, i) => {
+          // A wave runs around the tube. The delay repeats with the curve, so
+          // neighbouring points never tear apart.
+          const delay = 0.175 * (1 - Math.cos((i * 2 * Math.PI) / count));
+          const blend = smooth(Math.max(0, Math.min(1, t * 1.35 - delay)));
           for (let j = 0; j < 3; j++)
             point[j] = from[i]![j]! * (1 - blend) + end[i]![j]! * blend;
         });
         updateLengths();
       }
+      if (changed && !still) spinTarget += 2 * Math.PI;
+      if (seenTaps !== taps.current) {
+        seenTaps = taps.current;
+        if (!still) {
+          spinTarget += 2 * Math.PI;
+          pulse = 0;
+        }
+      }
+      if (still || !observer) {
+        intro = introMs;
+        pulse = pulseMs;
+        spin = spinTarget;
+      } else {
+        intro = Math.min(introMs, intro + dt);
+        pulse = Math.min(pulseMs, pulse + dt);
+        spin += (spinTarget - spin) * (1 - Math.exp(-dt / 250));
+      }
+      // One welcoming turn, starting from the pose of the still preview.
+      const greet = 2 * Math.PI * smooth(intro / introMs);
+      clock += dt;
       phase += dt * 0.00034;
       const ease = 1 - Math.exp(-dt / 145);
       tilt += (target - tilt) * ease;
@@ -197,7 +260,7 @@ export function Knot({ hi = false }: { hi?: boolean }) {
       const elevation = pitch + Math.sin(a * 0.81) * 0.14;
       const cp = Math.cos(elevation),
         sp = Math.sin(elevation);
-      const angle = 0.35 + Math.sin(a) * 0.32 + tilt;
+      const angle = 0.35 + Math.sin(a) * 0.32 + tilt + spin + greet;
       const c = Math.cos(angle),
         s = Math.sin(angle);
       for (let i = 0; i < curve.length; i++) {
@@ -210,12 +273,13 @@ export function Knot({ hi = false }: { hi?: boolean }) {
         p.x = x * c + z * s;
         p.y = y * cp - depth * sp;
         p.z = depth * cp + y * sp;
+        p.k = 1 / (1 - p.z * depthOfView);
       }
       for (let i = 0; i < points.length; i++) {
         const p = points[i]!,
           next = points[(i + 1) % points.length]!;
-        const dx = next.x - p.x,
-          dy = next.y - p.y,
+        const dx = next.x * next.k - p.x * p.k,
+          dy = next.y * next.k - p.y * p.k,
           dz = next.z - p.z;
         p.angle = Math.atan2(dy, dx);
         p.ratio = Math.abs(dz) * inverseLengths[i]!;
@@ -224,20 +288,68 @@ export function Knot({ hi = false }: { hi?: boolean }) {
       ctx.clearRect(0, 0, pixels, pixels);
       // Reuse local-space gradients and project each slice into canvas pixels.
       const roll = -0.42 + Math.sin(a * 0.74) * 0.22;
-      const scale = pixels * 0.124;
+      const scale = pixels * zoom;
       const u = scale * Math.cos(roll),
         v = scale * Math.sin(roll);
+      const reduced = state.reduced || media.matches;
+      // A slow hover, drawn inside the canvas so the element itself never moves.
+      // It starts level with the still preview.
+      const hover = reduced ? 0 : 0.013 * Math.sin(clock / 1750);
+      const middle = pixels * (0.51 - hover);
+      const hue = pigments[selected]![2];
+      const drawMotes = (front: boolean) => {
+        ctx.resetTransform();
+        ctx.fillStyle = `hsl(${hue} 82% 55%)`;
+        for (const mote of motes) {
+          const turn = mote.offset + clock * mote.speed;
+          const x = mote.radius * Math.cos(turn),
+            z = mote.radius * Math.sin(turn);
+          if (z >= 0 !== front) continue;
+          const k = 1 / (1 - z * depthOfView);
+          ctx.globalAlpha = 0.55 + 0.35 * (z / mote.radius);
+          ctx.beginPath();
+          ctx.arc(
+            pixels * 0.5 + x * k * scale,
+            middle + (mote.lift + z * mote.tilt) * k * scale,
+            mote.size * k * scale,
+            0,
+            2 * Math.PI,
+          );
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      };
+      if (pulse < pulseMs) {
+        const t = pulse / pulseMs;
+        ctx.globalAlpha = 0.6 * (1 - t);
+        ctx.strokeStyle = `hsl(${hue} 82% 55%)`;
+        ctx.lineWidth = scale * 0.09 * (1 - t);
+        ctx.beginPath();
+        ctx.arc(
+          pixels * 0.5,
+          middle,
+          scale * (1.4 + 2.5 * (1 - (1 - t) ** 3)),
+          0,
+          2 * Math.PI,
+        );
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      drawMotes(false);
+      const glint = (clock / 4200) % 1;
       ctx.lineWidth = 0.011;
       const palette = palettes[selected]!;
       ctx.strokeStyle = pigments[selected]![5];
       for (const p of slices.sort((a, b) => a.z - b.z)) {
+        const x = p.x * p.k,
+          y = p.y * p.k;
         ctx.setTransform(
-          u,
-          v,
-          -v,
-          u,
-          pixels * 0.5 + p.x * u - p.y * v,
-          pixels * 0.51 + p.x * v + p.y * u,
+          u * p.k,
+          v * p.k,
+          -v * p.k,
+          u * p.k,
+          pixels * 0.5 + x * u - y * v,
+          middle + x * v + y * u,
         );
         const index = Math.max(0, Math.min(31, Math.round(15.5 + p.z * 5)));
         ctx.beginPath();
@@ -252,9 +364,20 @@ export function Knot({ hi = false }: { hi?: boolean }) {
         );
         ctx.fillStyle = palette[index]!;
         ctx.fill();
-
         ctx.stroke();
+        // Light travels round the tube.
+        const gap = Math.abs(p.order - glint);
+        const near = reduced
+          ? 0
+          : Math.max(0, 1 - Math.min(gap, 1 - gap) / 0.075);
+        if (near > 0.15) {
+          ctx.globalAlpha = near ** 2 * 0.62;
+          ctx.fillStyle = sheen;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
       }
+      drawMotes(true);
       if (!painted && canvas) {
         canvas.dataset.painted = "true";
         painted = true;
@@ -344,7 +467,7 @@ export function Knot({ hi = false }: { hi?: boolean }) {
         <div className="art-aura" key={shape} aria-hidden="true" />
         <div className="orbit-track" aria-hidden="true" />
         <div className="art-light" aria-hidden="true" />
-        <span className="art-index" aria-hidden="true">
+        <span key={"index-" + shape} className="art-index" aria-hidden="true">
           0{shape + 1} / 03
         </span>
         <canvas
@@ -369,7 +492,8 @@ export function Knot({ hi = false }: { hi?: boolean }) {
             if (!origin || origin.id !== e.pointerId) return;
             start.current = null;
             const dx = e.clientX - origin.x;
-            if (
+            if (Math.hypot(dx, e.clientY - origin.y) < 8) taps.current += 1;
+            else if (
               Math.abs(dx) > 48 &&
               Math.abs(dx) > 1.5 * Math.abs(e.clientY - origin.y)
             )
@@ -392,17 +516,17 @@ export function Knot({ hi = false }: { hi?: boolean }) {
               <stop offset="1" stopColor="var(--ink)" />
             </linearGradient>
           </defs>
-          <path d={outlines[shape]} stroke="var(--art)" strokeWidth="17" />
+          <path d={outlines[shape]} stroke="var(--art)" strokeWidth="15.5" />
           <path
             d={outlines[shape]}
             stroke="url(#sculpture-ink)"
-            strokeWidth="16"
+            strokeWidth="14.6"
           />
           <path
             d={outlines[shape]}
             stroke="var(--bg)"
             strokeDasharray=".18 1.5"
-            strokeWidth="15"
+            strokeWidth="13.7"
             opacity=".36"
           />
         </svg>
