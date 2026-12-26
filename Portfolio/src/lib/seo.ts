@@ -11,7 +11,7 @@ export function generatePersonSchema(portfolio: PortfolioConfig) {
     jobTitle: portfolio.identity.positioning,
     description: portfolio.identity.aboutSupporting,
     sameAs: [portfolio.contact.githubUrl, portfolio.contact.linkedinUrl],
-    alumniOf: portfolio.education.confirmed
+    alumniOf: portfolio.education.confirmed && portfolio.education.entries[0]?.institution
       ? {
           "@type": "EducationalOrganization",
           name: portfolio.education.entries[0]?.institution,
