@@ -9,6 +9,7 @@ import { useOptionalPortfolioUI } from "@/components/providers/PortfolioProvider
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { Reveal } from "@/components/motion/Reveal";
 import { buildPlainTextResume, INDEPENDENT_STUDY } from "@/lib/resumeExport";
+import { getJsonResumeUrl, getResumeQrUrl, useApiBaseUrl } from "@/lib/api";
 
 type ResumeViewMode = "interactive" | "a4-preview";
 
@@ -42,6 +43,8 @@ const SKILL_TRACKS = [
 
 export function ResumeInteractiveExperience() {
   const featured = getFeaturedProject();
+  const apiBase = useApiBaseUrl();
+  const showLiveQr = Boolean(apiBase) && !apiBase.includes("api.invalid");
   const [viewMode, setViewMode] = useState<ResumeViewMode>("interactive");
   const [activeSection, setActiveSection] = useState<SectionId>("resume-summary");
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
@@ -497,6 +500,50 @@ export function ResumeInteractiveExperience() {
                 {portfolio.resume.skills.currentlyDeepening.join(", ")}.
               </p>
             </section>
+
+            {showLiveQr && (
+              <div className="no-print flex flex-wrap items-center gap-4 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
+                <div className="inline-flex shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-white p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={getResumeQrUrl()}
+                    alt={`QR code linking to ${portfolio.identity.fullName} live résumé`}
+                    width={96}
+                    height={96}
+                    loading="lazy"
+                    className="h-24 w-24"
+                  />
+                </div>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+                    Live Verification QR
+                  </p>
+                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                    Scan to open the server-rendered live résumé API copy, or inspect the structured JSON Resume schema.
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <a
+                      href={getJsonResumeUrl()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] text-[var(--text)] transition hover:border-[var(--accent)]"
+                    >
+                      <span>JSON Resume</span>
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                    <a
+                      href={`${apiBase}/api/v1/resume/txt/`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] text-[var(--text)] transition hover:border-[var(--accent)]"
+                    >
+                      <span>ATS .txt</span>
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <details className="no-print rounded-xl border border-[var(--border)] bg-[var(--bg)]">
               <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 px-4 py-2 font-mono text-xs font-medium text-[var(--text)] select-none hover:bg-[var(--surface-muted)]">

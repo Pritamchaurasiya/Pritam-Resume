@@ -64,6 +64,32 @@ export function getJsonResumeUrl(): string {
   return base ? `${base}/api/v1/resume/json-resume/` : "/api/v1/resume/json-resume/";
 }
 
+export function getResumeQrUrl(): string {
+  const base = getApiBaseUrl();
+  return base ? `${base}/api/v1/resume/qr/` : "/api/v1/resume/qr/";
+}
+
+export function toWebSocketUrl(apiBase: string, path: string): string | null {
+  if (!apiBase) return null;
+  try {
+    const parsed = new URL(apiBase);
+    if (parsed.hostname === "api.invalid") return null;
+    if (parsed.protocol === "https:") {
+      parsed.protocol = "wss:";
+    } else if (parsed.protocol === "http:") {
+      parsed.protocol = "ws:";
+    } else {
+      return null;
+    }
+    parsed.pathname = path.startsWith("/") ? path : `/${path}`;
+    parsed.search = "";
+    parsed.hash = "";
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
 export function generateIdempotencyKey(prefix: string): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return `${prefix}-${crypto.randomUUID()}`;

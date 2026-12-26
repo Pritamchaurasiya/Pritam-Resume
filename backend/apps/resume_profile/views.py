@@ -132,13 +132,16 @@ class ResumeQrView(APIView):
         etag = hashlib.sha256(target_url.encode("utf-8")).hexdigest()[:20]
         cache_control = "public, max-age=3600, stale-while-revalidate=86400"
         if etag_matches(request, etag):
-            return not_modified_response(etag, cache_control)
+            resp = not_modified_response(etag, cache_control)
+            resp["Cross-Origin-Resource-Policy"] = "cross-origin"
+            return resp
 
         svg_bytes = render_resume_qr_svg(target_url)
         response = HttpResponse(svg_bytes, content_type="image/svg+xml")
         response["Content-Length"] = str(len(svg_bytes))
         response["ETag"] = f'"{etag}"'
         response["Cache-Control"] = cache_control
+        response["Cross-Origin-Resource-Policy"] = "cross-origin"
         return response
 
 

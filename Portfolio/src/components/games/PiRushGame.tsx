@@ -10,6 +10,7 @@ import {
   type RemoteLeaderboardEntry,
   useApiBaseUrl,
 } from "@/lib/api";
+import { useArcadeLeaderboard } from "@/lib/useArcadeLeaderboard";
 
 type RushPhase = "start" | "playing" | "end";
 type ColorToken = "Red" | "Blue" | "Green" | "Yellow" | "Purple" | "Orange";
@@ -167,7 +168,11 @@ export function PiRushGame() {
 
   const { playSound } = usePortfolioUI();
   const apiBase = useApiBaseUrl();
-  const [remoteLeaderboard, setRemoteLeaderboard] = useState<readonly RemoteLeaderboardEntry[]>([]);
+  const {
+    entries: remoteLeaderboard,
+    setEntries: setRemoteLeaderboard,
+    liveStatus,
+  } = useArcadeLeaderboard(apiBase, "pi-rush", 5);
   const [phase, setPhase] = useState<RushPhase>("start");
   const [isDaily, setIsDaily] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -278,22 +283,6 @@ export function PiRushGame() {
     setPhase("playing");
     playSound("open");
   };
-
-  useEffect(() => {
-    if (!apiBase) return;
-    let active = true;
-    void apiRequest<{ results: RemoteLeaderboardEntry[] }>(
-      "/api/v1/games/pi-rush/leaderboard/?limit=5",
-      { timeoutMs: 2000 },
-    ).then((res) => {
-      if (active && res.ok && Array.isArray(res.data.results)) {
-        setRemoteLeaderboard(res.data.results);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [apiBase]);
 
   useEffect(() => {
     return () => clearTimers();
@@ -567,9 +556,25 @@ export function PiRushGame() {
 
         {remoteLeaderboard.length > 0 && (
           <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
-            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-              Global Backend Leaderboard
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+                Global Backend Leaderboard
+              </p>
+              <span
+                aria-live="polite"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-secondary)]"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    liveStatus === "live"
+                      ? "bg-emerald-600 motion-safe:animate-pulse"
+                      : "bg-[var(--text-secondary)]"
+                  }`}
+                />
+                {liveStatus === "live" ? "Live WS" : "Synced"}
+              </span>
+            </div>
             <ol className="mt-2.5 grid gap-1.5 text-sm">
               {remoteLeaderboard.map((item, idx) => (
                 <li

@@ -46,6 +46,7 @@ def test_resume_qr_svg_endpoint_caching_and_etag_304(api_client, django_assert_n
         res = api_client.get("/api/v1/resume/qr/")
     assert res.status_code == 200
     assert res["Content-Type"] == "image/svg+xml"
+    assert res["Cross-Origin-Resource-Policy"] == "cross-origin"
     assert "ETag" in res.headers
     assert "Cache-Control" in res.headers
     assert b"<svg" in res.content
