@@ -49,7 +49,7 @@ test.describe("Assistant", () => {
     await expect(
       page
         .getByRole("log")
-        .getByText(/forward deployment engineer/i)
+        .getByText(/full stack developer/i)
         .first(),
     ).toBeVisible();
   });
