@@ -6,10 +6,18 @@ on:
   pull_request:
     branches: [main, master]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   portfolio-verify:
-    name: Portfolio (Typecheck, Lint, Vitest, Static Build)
+    name: Portfolio (Audit, Typecheck, Lint, Vitest, Build)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: Portfolio
@@ -28,6 +36,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Validate production npm audit (high/critical)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Validate Postman collection JSON
+        run: |
+          node -e '
+            const fs = require("fs");
+            const col = JSON.parse(fs.readFileSync("public/portfolio.postman_collection.json", "utf8"));
+            if (!col.info?.schema?.includes("collection/v2.1.0")) throw new Error("Unexpected Postman schema");
+            const reqs = col.item.flatMap((g) => (Array.isArray(g.item) ? g.item : [g]));
+            if (reqs.length < 10) throw new Error("Expected >= 10 Postman requests");
+            console.log(`Validated ${reqs.length} Postman requests in ${col.info.name}`);
+          '
+
       - name: TypeScript typecheck
         run: npm run typecheck
 
@@ -38,6 +60,8 @@ jobs:
         run: npm run test
 
       - name: Build static export
+        env:
+          CF_PAGES_COMMIT_SHA: ${{ github.sha }}
         run: npm run build
 
   portfolio-e2e:
@@ -68,9 +92,21 @@ jobs:
       - name: Run browser tests
         run: npx playwright test --reporter=list,github
 
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-artifacts
+          path: |
+            Portfolio/playwright-report
+            Portfolio/test-results
+          retention-days: 7
+          if-no-files-found: ignore
+
   backend-verify:
     name: Backend (Ruff, Django Check, Pytest)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
@@ -99,5 +135,79 @@ jobs:
           python manage.py check
           python manage.py makemigrations --check --dry-run
 
-      - name: Pytest suite
-        run: pytest -v --cov=apps --cov-report=term-missing
+      - name: Pytest suite with coverage
+        run: pytest -v --cov=apps --cov-report=term-missing --cov-report=xml:coverage.xml
+
+      - name: Upload backend coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage-xml
+          path: backend/coverage.xml
+          retention-days: 7
+          if-no-files-found: ignore
+
+  postman-contract:
+    name: API Contract (Postman / Newman vs Isolated Django)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Bootstrap isolated DB and run Newman API contract tests
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.local
+          DJANGO_DEBUG: "false"
+          SERVE_PORTFOLIO_STATIC: "false"
+          ENABLE_GEMINI_ASSISTANT: "false"
+          WHATSAPP_ALERTS_ENABLED: "false"
+          DATABASE_URL: sqlite:////tmp/ci_postman.sqlite3
+        run: |
+          export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          python manage.py bootstrap_resume --skip-static
+          python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/django-ci.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/healthz/ > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          curl -fsS http://127.0.0.1:8000/healthz/ > /dev/null
+          npx --yes newman@6 run ../Portfolio/public/portfolio.postman_collection.json \
+            --env-var baseUrl=http://127.0.0.1:8000 \
+            --env-var maxLatencyMs=4000 \
+            --reporters cli,junit \
+            --reporter-junit-export ../newman-report.xml
+
+      - name: Upload Newman contract report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: postman-newman-report
+          path: newman-report.xml
+          retention-days: 7
+          if-no-files-found: ignore

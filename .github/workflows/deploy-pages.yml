@@ -2,7 +2,7 @@ name: Deploy to Cloudflare Pages
 
 # The Cloudflare project "pritam-resume" is a direct-upload project (it is not
 # connected to Git), so merging to main does not publish anything by itself.
-# This workflow builds the static export and uploads it.
+# This workflow builds the static export, uploads it, and verifies the live URL.
 #
 # One-time setup in GitHub -> Settings -> Secrets and variables -> Actions:
 #   CLOUDFLARE_API_TOKEN   token with "Cloudflare Pages: Edit"
@@ -16,14 +16,18 @@ on:
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: deploy-pages
   cancel-in-progress: false
 
 jobs:
   deploy:
-    name: Build and upload
+    name: Build, upload, and verify live
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: Portfolio
@@ -61,6 +65,8 @@ jobs:
 
       - name: Build static export
         if: steps.creds.outputs.ready == 'true'
+        env:
+          CF_PAGES_COMMIT_SHA: ${{ github.sha }}
         run: npm run build
 
       # Browsers with the previous HTML still need its hashed files while
@@ -85,6 +91,21 @@ jobs:
           --branch main
           --commit-hash "$GITHUB_SHA"
           --commit-message "Deploy $GITHUB_SHA from GitHub Actions"
+
+      - name: Verify live site assets and commit
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          EXPECT_COMMIT: ${{ github.sha }}
+        run: |
+          for attempt in $(seq 1 6); do
+            if node scripts/check-live.mjs; then
+              exit 0
+            fi
+            echo "Attempt ${attempt}/6 did not match ${EXPECT_COMMIT}; waiting 10s for propagation..."
+            sleep 10
+          done
+          echo "::error::Live site did not serve expected commit ${EXPECT_COMMIT} after 6 attempts."
+          exit 1
 
       - name: Save only this release's public assets
         if: steps.creds.outputs.ready == 'true'
