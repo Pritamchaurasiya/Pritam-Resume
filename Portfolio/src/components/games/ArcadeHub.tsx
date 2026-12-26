@@ -5,6 +5,7 @@ import { useState } from "react";
 import * as m from "motion/react-m";
 import { useMotionPreference } from "@/components/motion/useMotionPreference";
 import { portfolio } from "@/data/portfolio";
+import { LiveLeaderboardPanel } from "@/components/games/LiveLeaderboardPanel";
 import type { GameMetadata } from "@/types/portfolio";
 
 const PiRushGame = dynamic(
@@ -98,6 +99,9 @@ export function ArcadeHub() {
         {activeId === "reaction" && <ReactionTimerGame />}
         {activeId === "memory" && <MemoryMatchGame />}
         {activeId === "orbit" && <OrbitDodgeGame />}
+        {activeId !== "pi-rush" && (
+          <LiveLeaderboardPanel gameId={activeId} title={activeGame.title} />
+        )}
       </section>
     </div>
   );

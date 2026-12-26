@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import mimetypes
+import os
 import time
 from pathlib import Path
 
@@ -17,8 +18,19 @@ from django.views.decorators.http import require_safe
 @never_cache
 @require_safe
 def healthz(request: HttpRequest) -> JsonResponse:
-    """Zero-DB ultra-fast liveness probe."""
-    return JsonResponse({"status": "ok", "service": "pritam-resume-backend"})
+    """Zero-DB ultra-fast liveness probe with deployed commit traceability."""
+    commit = (
+        os.environ.get("RENDER_GIT_COMMIT")
+        or os.environ.get("GIT_COMMIT")
+        or "unknown"
+    )
+    return JsonResponse(
+        {
+            "status": "ok",
+            "service": "pritam-resume-backend",
+            "commit": commit,
+        }
+    )
 
 
 @never_cache

@@ -7,10 +7,12 @@ from apps.resume_profile.models import ProfileConfig, Project, Testimonial
 
 
 @pytest.mark.django_db
-def test_healthz_and_readyz(api_client):
+def test_healthz_and_readyz(api_client, monkeypatch):
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "abc1234deadbeef")
     health = api_client.get("/healthz/")
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
+    assert health.json()["commit"] == "abc1234deadbeef"
     assert "Server-Timing" in health.headers
     assert health.headers["X-Content-Type-Options"] == "nosniff"
     assert api_client.head("/healthz/").status_code == 200
