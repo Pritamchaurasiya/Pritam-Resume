@@ -1,0 +1,114 @@
+name: Live Production Smoke & Contract Monitor
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-smoke
+  cancel-in-progress: false
+
+jobs:
+  live-verify:
+    name: Verify Cloudflare Pages, Render API & WebSocket Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Check Cloudflare Pages assets and /version.json
+        run: node Portfolio/scripts/check-live.mjs
+
+      - name: Warm Render API and run live Newman contract suite
+        run: |
+          for attempt in $(seq 1 6); do
+            if curl -fsS --max-time 15 https://pritam-resume-api.onrender.com/healthz/ > /dev/null; then
+              break
+            fi
+            echo "Render wakeup attempt ${attempt}/6..."
+            sleep 5
+          done
+          npx --yes newman@6 run Portfolio/public/portfolio.postman_collection.json \
+            --env-var baseUrl=https://pritam-resume-api.onrender.com \
+            --env-var maxLatencyMs=8000 \
+            --reporters cli,junit \
+            --reporter-junit-export live-newman-report.xml
+
+      - name: Verify live WebSocket OriginValidator policy
+        run: |
+          node - <<'EOF'
+          const tls = require("node:tls");
+          const crypto = require("node:crypto");
+
+          function probe(label, origin, expected) {
+            return new Promise((resolve, reject) => {
+              const key = crypto.randomBytes(16).toString("base64");
+              const lines = [
+                "GET /ws/arcade/pi-rush/ HTTP/1.1",
+                "Host: pritam-resume-api.onrender.com",
+                "Upgrade: websocket",
+                "Connection: Upgrade",
+                `Sec-WebSocket-Key: ${key}`,
+                "Sec-WebSocket-Version: 13",
+              ];
+              if (origin) lines.push(`Origin: ${origin}`);
+              lines.push("", "");
+
+              const sock = tls.connect(
+                443,
+                "pritam-resume-api.onrender.com",
+                { servername: "pritam-resume-api.onrender.com" },
+                () => sock.write(lines.join("\r\n")),
+              );
+
+              let buf = "";
+              sock.setTimeout(10000, () => {
+                sock.destroy();
+                reject(new Error(`${label}: timeout`));
+              });
+              sock.on("data", (chunk) => {
+                buf += chunk.toString("latin1");
+                if (buf.includes("\r\n\r\n")) {
+                  const statusLine = buf.split("\r\n")[0];
+                  sock.destroy();
+                  console.log(`${label} -> ${statusLine}`);
+                  if (!statusLine.includes(expected)) {
+                    reject(new Error(`${label}: expected ${expected}, got ${statusLine}`));
+                  } else {
+                    resolve();
+                  }
+                }
+              });
+              sock.on("error", (err) => reject(new Error(`${label}: ${err.message}`)));
+            });
+          }
+
+          (async () => {
+            await probe("FrontendOrigin", "https://pritam-resume.pages.dev", "101");
+            await probe("EvilOrigin", "https://evil.example", "403");
+            await probe("MissingOrigin", null, "403");
+          })().catch((err) => {
+            console.error(err.message);
+            process.exit(1);
+          });
+          EOF
+
+      - name: Upload live Newman report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-newman-report
+          path: live-newman-report.xml
+          retention-days: 7
+          if-no-files-found: ignore

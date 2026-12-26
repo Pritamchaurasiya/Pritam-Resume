@@ -1,0 +1,29 @@
+# Pritam Chaurasiya — Portfolio & Online Résumé
+
+> Forward Deployment Engineer building websites, web apps, and full-stack product workflows. Canonical frontend: https://pritam-resume.pages.dev. Companion Django 5 + DRF + Channels API: https://pritam-resume-api.onrender.com.
+
+All personal details, project statuses, and skills follow a strict factual standard: unconfirmed fields (location, education, availability) are explicitly marked editable/unconfirmed rather than fabricated.
+
+## Core Pages
+- [Home](https://pritam-resume.pages.dev/): Overview, interactive studio showcase, and project entry points
+- [Work & Case Studies](https://pritam-resume.pages.dev/work/): Documented systems including LearningHub, LearningHub API & Async Core, this portfolio, and the browser arcade
+- [Interactive Résumé](https://pritam-resume.pages.dev/resume/): Scroll-spy web CV, skill spotlight, A4 print view, ATS text preview, and progressive live verification QR
+- [Engineering Approach](https://pritam-resume.pages.dev/approach/): 4-stage methodology and 19-step Idea-to-Iteration pipeline
+- [Blog](https://pritam-resume.pages.dev/blog/): Engineering articles and [RSS Feed](https://pritam-resume.pages.dev/feed.xml)
+- [Start a Website Request](https://pritam-resume.pages.dev/request/): Guided bilingual (English/Hindi) website quote and brief flow
+- [Contact](https://pritam-resume.pages.dev/contact/): Direct enquiry composer (mailto:pritamgamingxyz@gmail.com) and FAQ
+
+## Machine-Readable Endpoints & Verification
+- [JSON Resume Schema](https://pritam-resume-api.onrender.com/api/v1/resume/json-resume/)
+- [Plain-Text ATS CV](https://pritam-resume-api.onrender.com/api/v1/resume/txt/)
+- [Live Résumé QR (SVG)](https://pritam-resume-api.onrender.com/api/v1/resume/qr/)
+- [Portfolio JSON Payload](https://pritam-resume-api.onrender.com/api/v1/portfolio/)
+- [Projects JSON API](https://pritam-resume-api.onrender.com/api/v1/projects/)
+- [Postman Contract Collection](https://pritam-resume.pages.dev/portfolio.postman_collection.json)
+- [Live Build Commit](https://pritam-resume.pages.dev/version.json)
+- [Backend Liveness](https://pritam-resume-api.onrender.com/healthz/)
+- [Backend Readiness](https://pritam-resume-api.onrender.com/readyz/)
+
+## Links
+- GitHub: https://github.com/Pritamchaurasiya
+- Source Repository: https://github.com/Pritamchaurasiya/Pritam-Resume
