@@ -65,5 +65,7 @@ npm run verify     # Run typecheck, lint, test, and build together
 Configured with `output: "export"` and `trailingSlash: true`, producing a standalone static bundle in `out/` with CI verification in `.github/workflows/ci.yml`:
 1. Keep this `Portfolio/` directory in its own dedicated repository, separate from `Learning_Hub`.
 2. Deploy `out/` via static hosting (e.g., Cloudflare Workers Static Assets or any static host).
-3. Optional environment variable:
+3. Cloudflare Pages build settings: root directory `Portfolio`, build command `npm run build`, output directory `out`, production branch `main`. Node 24 is pinned in `.node-version` / `.nvmrc` (the same version CI uses); Next.js 16 needs Node 20.9 or newer.
+4. After a deploy, open `/version.json` on the live site to see which commit it is serving (`node scripts/check-live.mjs` prints it too; set `EXPECT_COMMIT` to assert a specific commit).
+5. Optional environment variable:
    - `NEXT_PUBLIC_SITE_URL` — canonical production origin for metadata, RSS (`/feed.xml`), `sitemap.xml`, and `robots.txt`.
