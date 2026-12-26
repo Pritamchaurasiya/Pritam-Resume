@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import {
   apiRequest,
   generateIdempotencyKey,
@@ -9,6 +9,50 @@ import {
 } from "@/lib/api";
 
 const SCORE_CHANGE_EVENT = "pritam-score-update";
+export const ARCADE_ALIAS_KEY = "pritam_arcade_alias";
+export const LEADERBOARD_UPDATE_EVENT = "pritam-leaderboard-update";
+
+export type ArcadeGameId = "pi-rush" | "reaction" | "memory" | "orbit";
+
+export interface LeaderboardUpdateDetail {
+  readonly gameId: ArcadeGameId;
+  readonly leaderboard: readonly RemoteLeaderboardEntry[];
+}
+
+export function readArcadeAlias(): string {
+  if (typeof window === "undefined") return "Player";
+  try {
+    const raw = window.localStorage.getItem(ARCADE_ALIAS_KEY);
+    const cleaned = (raw ?? "").trim().slice(0, 32);
+    return cleaned || "Player";
+  } catch {
+    return "Player";
+  }
+}
+
+export function writeArcadeAlias(alias: string): string {
+  const cleaned = alias.trim().slice(0, 32) || "Player";
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(ARCADE_ALIAS_KEY, cleaned);
+    } catch {
+      // Ignore storage failures.
+    }
+  }
+  return cleaned;
+}
+
+export function dispatchLeaderboardUpdate(
+  gameId: ArcadeGameId,
+  leaderboard: readonly RemoteLeaderboardEntry[],
+): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent<LeaderboardUpdateDetail>(LEADERBOARD_UPDATE_EVENT, {
+      detail: { gameId, leaderboard },
+    }),
+  );
+}
 
 export function readHighScore(key: string): number | null {
   if (typeof window === "undefined") return null;
@@ -61,52 +105,37 @@ export function useBestScore(key: string): number | null {
 }
 
 /**
- * Shared hook connecting any arcade game to Django's cached leaderboard API
- * while gracefully remaining silent in offline/static mode.
+ * Shared score-submission hook wired to Django's idempotent score endpoint.
+ * Broadcasts returned top-5 rows locally so LiveLeaderboardPanel updates
+ * immediately even if WebSockets are temporarily unavailable.
  */
-export function useRemoteLeaderboard(gameId: "pi-rush" | "reaction" | "memory" | "orbit") {
+export function useRemoteScoreSubmit(gameId: ArcadeGameId) {
   const apiBase = useApiBaseUrl();
-  const [remoteTop, setRemoteTop] = useState<readonly RemoteLeaderboardEntry[]>([]);
-
-  useEffect(() => {
-    if (!apiBase) return;
-    let active = true;
-    void apiRequest<{ results: RemoteLeaderboardEntry[] }>(
-      `/api/v1/games/${gameId}/leaderboard/?limit=5`,
-      { timeoutMs: 2000 },
-    ).then((res) => {
-      if (active && res.ok && Array.isArray(res.data.results)) {
-        setRemoteTop(res.data.results);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [apiBase, gameId]);
 
   const submitRemoteScore = useCallback(
-    (score: number) => {
+    (score: number, aliasOverride?: string) => {
       if (!apiBase) return;
       const idempotencyKey = generateIdempotencyKey(gameId);
+      const cleanAlias = (aliasOverride ?? readArcadeAlias()).trim().slice(0, 32) || "Player";
       void apiRequest<{ leaderboard: RemoteLeaderboardEntry[] }>("/api/v1/games/scores/", {
         method: "POST",
         timeoutMs: 2500,
         headers: { "X-Idempotency-Key": idempotencyKey },
         body: {
           game_id: gameId,
-          player_alias: "Player",
+          player_alias: cleanAlias,
           score,
           mode: "arcade",
           idempotency_key: idempotencyKey,
         },
       }).then((res) => {
         if (res.ok && Array.isArray(res.data.leaderboard)) {
-          setRemoteTop(res.data.leaderboard);
+          dispatchLeaderboardUpdate(gameId, res.data.leaderboard);
         }
       });
     },
     [apiBase, gameId],
   );
 
-  return { remoteTop, submitRemoteScore };
+  return { submitRemoteScore };
 }

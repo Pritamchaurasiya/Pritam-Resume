@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Flame, Pause, Play, RotateCcw, Trophy, Zap } from "lucide-react";
-import { updateHighScore, useBestScore } from "@/lib/scores";
+import { readArcadeAlias, updateHighScore, useBestScore, writeArcadeAlias } from "@/lib/scores";
 import { usePortfolioUI } from "@/components/providers/PortfolioProviders";
 import {
   apiRequest,
@@ -184,7 +184,7 @@ export function PiRushGame() {
   const [wrongCount, setWrongCount] = useState(0);
   const [reactionSamples, setReactionSamples] = useState<number[]>([]);
   const [savedCurrentRun, setSavedCurrentRun] = useState(false);
-  const [playerAlias, setPlayerAlias] = useState("Player");
+  const [playerAlias, setPlayerAlias] = useState(() => readArcadeAlias());
 
   const [mathQ, setMathQ] = useState<MathQuestion>(() => ({
     a: 7,
@@ -453,7 +453,7 @@ export function PiRushGame() {
 
     if (apiBase) {
       const idempotencyKey = generateIdempotencyKey("pi-rush");
-      const cleanAlias = playerAlias.trim().slice(0, 32) || "Player";
+      const cleanAlias = writeArcadeAlias(playerAlias);
       void apiRequest<{ leaderboard: RemoteLeaderboardEntry[] }>("/api/v1/games/scores/", {
         method: "POST",
         timeoutMs: 2500,

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
-import { updateHighScore, useBestScore, useRemoteLeaderboard } from "@/lib/scores";
+import { updateHighScore, useBestScore, useRemoteScoreSubmit } from "@/lib/scores";
 import { usePortfolioUI } from "@/components/providers/PortfolioProviders";
 
 type Phase = "idle" | "waiting" | "paused" | "ready" | "early" | "result";
@@ -13,7 +13,7 @@ export function ReactionTimerGame() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [lastMs, setLastMs] = useState<number | null>(null);
   const bestMs = useBestScore(STORAGE_KEY);
-  const { remoteTop, submitRemoteScore } = useRemoteLeaderboard("reaction");
+  const { submitRemoteScore } = useRemoteScoreSubmit("reaction");
   const timerRef = useRef<number | null>(null);
   const triggerBtnRef = useRef<HTMLButtonElement>(null);
   const readyAtRef = useRef<number>(0);
@@ -185,17 +185,6 @@ export function ReactionTimerGame() {
           </>
         )}
       </button>
-
-      {remoteTop.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--text-secondary)]">
-          <span className="text-[var(--accent)]">Global Fastest:</span>
-          {remoteTop.slice(0, 3).map((row, idx) => (
-            <span key={row.id} className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-0.5">
-              #{idx + 1} {row.score} ms
-            </span>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
-import { updateHighScore, useBestScore, useRemoteLeaderboard } from "@/lib/scores";
+import { updateHighScore, useBestScore, useRemoteScoreSubmit } from "@/lib/scores";
 import { usePortfolioUI } from "@/components/providers/PortfolioProviders";
 
 interface Card {
@@ -45,7 +45,7 @@ export function MemoryMatchGame() {
   const [locked, setLocked] = useState(false);
   const mismatchTimerRef = useRef<number | null>(null);
   const bestMoves = useBestScore(STORAGE_KEY);
-  const { remoteTop, submitRemoteScore } = useRemoteLeaderboard("memory");
+  const { submitRemoteScore } = useRemoteScoreSubmit("memory");
   const { playSound } = usePortfolioUI();
 
   useEffect(() => {
@@ -173,17 +173,6 @@ export function MemoryMatchGame() {
           );
         })}
       </div>
-
-      {remoteTop.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--text-secondary)]">
-          <span className="text-[var(--accent)]">Global Fewest Moves:</span>
-          {remoteTop.slice(0, 3).map((row, idx) => (
-            <span key={row.id} className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-0.5">
-              #{idx + 1} {row.score} moves
-            </span>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

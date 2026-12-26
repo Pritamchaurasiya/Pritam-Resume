@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { type RemoteLeaderboardEntry, toWebSocketUrl } from "@/lib/api";
+import {
+  LEADERBOARD_UPDATE_EVENT,
+  type LeaderboardUpdateDetail,
+} from "@/lib/scores";
 
 export type LeaderboardLiveStatus = "idle" | "rest" | "live";
 
@@ -96,8 +100,19 @@ export function useArcadeLeaderboard(apiBase: string, gameId: string, limit = 5)
       connect();
     }
 
+    const onLocalUpdate = (event: Event) => {
+      const detail = (event as CustomEvent<LeaderboardUpdateDetail>).detail;
+      if (!active || !detail || detail.gameId !== gameId) return;
+      if (Array.isArray(detail.leaderboard)) {
+        setEntries(detail.leaderboard.slice(0, limit));
+        setLiveStatus((prev) => (prev === "live" ? prev : "rest"));
+      }
+    };
+    window.addEventListener(LEADERBOARD_UPDATE_EVENT, onLocalUpdate);
+
     return () => {
       active = false;
+      window.removeEventListener(LEADERBOARD_UPDATE_EVENT, onLocalUpdate);
       window.clearTimeout(fetchTimer);
       controller.abort();
       if (reconnectTimer !== null) window.clearTimeout(reconnectTimer);

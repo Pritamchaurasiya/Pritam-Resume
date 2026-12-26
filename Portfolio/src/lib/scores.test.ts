@@ -1,9 +1,34 @@
 import { describe, expect, it, vi } from "vitest";
-import { readHighScore, updateHighScore } from "@/lib/scores";
+import {
+  readArcadeAlias,
+  readHighScore,
+  updateHighScore,
+  writeArcadeAlias,
+} from "@/lib/scores";
 
-describe("local high score helpers", () => {
-  it("returns null gracefully when window is undefined (SSR)", () => {
+describe("local high score and alias helpers", () => {
+  it("returns defaults gracefully when window is undefined (SSR)", () => {
     expect(readHighScore("pritam_test_key")).toBeNull();
+    expect(readArcadeAlias()).toBe("Player");
+  });
+
+  it("persists and sanitizes arcade player alias up to 32 characters", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("window", {
+      localStorage: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => store.set(k, v),
+      },
+      dispatchEvent: vi.fn(),
+    });
+    try {
+      expect(writeArcadeAlias("   ")).toBe("Player");
+      expect(writeArcadeAlias("  Pritam Dev  ")).toBe("Pritam Dev");
+      expect(readArcadeAlias()).toBe("Pritam Dev");
+      expect(writeArcadeAlias("A".repeat(48)).length).toBe(32);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("handles updateHighScore safely in SSR environment without throwing", () => {

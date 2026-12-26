@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
-import { updateHighScore, useBestScore, useRemoteLeaderboard } from "@/lib/scores";
+import { updateHighScore, useBestScore, useRemoteScoreSubmit } from "@/lib/scores";
 import { usePortfolioUI } from "@/components/providers/PortfolioProviders";
 
 interface Obstacle {
@@ -19,7 +19,7 @@ export function OrbitDodgeGame() {
   const [status, setStatus] = useState<"idle" | "running" | "paused" | "gameover">("idle");
   const [score, setScore] = useState(0);
   const bestScore = useBestScore(STORAGE_KEY);
-  const { remoteTop, submitRemoteScore } = useRemoteLeaderboard("orbit");
+  const { submitRemoteScore } = useRemoteScoreSubmit("orbit");
   const { playSound, theme } = usePortfolioUI();
 
   const stateRef = useRef<{
@@ -234,7 +234,6 @@ export function OrbitDodgeGame() {
           }
         }}
         className="flex flex-col items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 select-none max-w-full touch-none"
-        touch-action="none"
       >
         <canvas ref={canvasRef} width={280} height={250} className="max-w-full h-auto" />
         <p className="mt-2 text-center font-mono text-xs text-[var(--text-secondary)]">
@@ -244,17 +243,6 @@ export function OrbitDodgeGame() {
           {status === "gameover" && `Final score: ${score} pts — tap or press Space to retry`}
         </p>
       </div>
-
-      {remoteTop.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--text-secondary)]">
-          <span className="text-[var(--accent)]">Global High Scores:</span>
-          {remoteTop.slice(0, 3).map((row, idx) => (
-            <span key={row.id} className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-0.5">
-              #{idx + 1} {row.score} pts
-            </span>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
