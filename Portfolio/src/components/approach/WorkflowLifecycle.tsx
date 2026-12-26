@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import * as m from "motion/react-m";
+import { useMotionPreference } from "@/components/motion/useMotionPreference";
 
 type PhaseFilter = "all" | "discover" | "design" | "build" | "ship";
 
@@ -43,6 +45,7 @@ const FILTERS: Array<{ id: PhaseFilter; label: string }> = [
 
 export function WorkflowLifecycle() {
   const [filter, setFilter] = useState<PhaseFilter>("all");
+  const reduceMotion = useMotionPreference();
   const visible =
     filter === "all" ? WORKFLOW_STAGES : WORKFLOW_STAGES.filter((stage) => stage.phase === filter);
 
@@ -69,13 +72,25 @@ export function WorkflowLifecycle() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(item.id)}
-                className={`rounded-full px-3 py-1.5 font-mono text-xs transition ${
+                className={`relative inline-flex min-h-[44px] items-center justify-center rounded-full px-3 py-1.5 font-mono text-xs transition sm:min-h-0 ${
                   active
-                    ? "bg-[var(--dark-surface)] text-[var(--dark-text)]"
+                    ? "text-[var(--dark-text)]"
                     : "border border-[var(--border)] bg-[var(--bg)] text-[var(--text-secondary)] hover:text-[var(--text)]"
                 }`}
               >
-                {item.label}
+                {active && (
+                  <m.span
+                    layoutId={reduceMotion ? undefined : "workflow-filter-pill"}
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 420, damping: 34 }
+                    }
+                    className="absolute inset-0 rounded-full bg-[var(--dark-surface)]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
               </button>
             );
           })}

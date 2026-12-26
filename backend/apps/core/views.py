@@ -120,7 +120,9 @@ def serve_portfolio_static(request: HttpRequest, path: str = "") -> HttpResponse
         content_type=content_type or "application/octet-stream",
     )
     rel_posix = target.relative_to(out_dir.resolve()).as_posix()
-    if rel_posix.startswith("_next/static/"):
+    if status_code != 200:
+        response["Cache-Control"] = "no-store"
+    elif rel_posix.startswith("_next/static/"):
         response["Cache-Control"] = "public, max-age=31536000, immutable"
     elif target.suffix in {".svg", ".jpg", ".jpeg", ".png", ".webp", ".woff2"}:
         response["Cache-Control"] = "public, max-age=2592000, must-revalidate"

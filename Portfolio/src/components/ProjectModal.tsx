@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { ArrowUpRight, CheckCircle2, Clock, Compass, X } from "lucide-react";
 import type { Project } from "@/types/portfolio";
 import { useDialogFocus } from "./useDialogFocus";
@@ -43,7 +44,7 @@ function ProjectModalBody({
   );
 
   return (
-    <motion.div
+    <m.div
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-modal-title"
@@ -54,8 +55,7 @@ function ProjectModalBody({
       className="case-layer no-print fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6 backdrop-blur-xs"
       onClick={onClose}
     >
-      <motion.div
-        data-lenis-prevent=""
+      <m.div
         ref={dialogRef}
         initial={reduced ? false : { opacity: 0, y: 18, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -130,7 +130,7 @@ function ProjectModalBody({
                 }`}
               >
                 {active && (
-                  <motion.span
+                  <m.span
                     layoutId={reduced ? undefined : "project-modal-tab-pill"}
                     transition={{ type: "spring", stiffness: 400, damping: 32 }}
                     className="absolute inset-0 rounded-full bg-[var(--accent)]"
@@ -148,11 +148,10 @@ function ProjectModalBody({
           id="case-content"
           role="tabpanel"
           aria-labelledby={"case-" + activeTab}
-          data-lenis-prevent=""
           className="flex-1 space-y-6 overflow-y-auto overscroll-contain p-6"
         >
           {activeTab === "overview" && (
-            <motion.div
+            <m.div
               key="overview"
               initial={reduced ? false : { opacity: 0.6, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
@@ -191,11 +190,11 @@ function ProjectModalBody({
                   ))}
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
 
           {activeTab === "architecture" && (
-            <motion.div
+            <m.div
               key="architecture"
               initial={reduced ? false : { opacity: 0.6, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
@@ -213,11 +212,11 @@ function ProjectModalBody({
                   </li>
                 ))}
               </ul>
-            </motion.div>
+            </m.div>
           )}
 
           {activeTab === "status" && (
-            <motion.div
+            <m.div
               key="status"
               initial={reduced ? false : { opacity: 0.6, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
@@ -268,7 +267,7 @@ function ProjectModalBody({
                   ))}
                 </ul>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </div>
 
@@ -317,8 +316,8 @@ function ProjectModalBody({
             Close
           </button>
         </div>
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }
 

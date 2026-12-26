@@ -76,10 +76,12 @@ export function DesignPreview({
   look,
   phone = false,
   hi,
+  eager = false,
 }: {
   look: Look;
   phone?: boolean;
   hi: boolean;
+  eager?: boolean;
 }) {
   return (
     <div
@@ -108,7 +110,7 @@ export function DesignPreview({
           {process.env.NODE_ENV === "production" && (
             <source
               type="image/webp"
-              srcSet="/images/studio-headphones-220.webp 220w, /images/studio-headphones-380.webp 380w, /images/studio-headphones-560.webp 560w, /images/studio-headphones.webp 750w"
+              srcSet="/images/studio-headphones-220.webp 220w, /images/studio-headphones-340.webp 340w, /images/studio-headphones-460.webp 460w, /images/studio-headphones-560.webp 560w, /images/studio-headphones.webp 750w"
               sizes="(max-width:800px) 42vw, (max-width:1150px) 26vw, 315px"
             />
           )}
@@ -117,7 +119,7 @@ export function DesignPreview({
             width={750}
             height={750}
             alt=""
-            loading="lazy"
+            loading={eager ? "eager" : "lazy"}
             draggable={false}
             className={styles.product}
           />

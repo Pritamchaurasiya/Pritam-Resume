@@ -4,13 +4,16 @@ import Image from "next/image";
 import { useHydrated } from "../useHydrated";
 import Link from "@/components/IntentLink";
 import { useMemo, useState } from "react";
+import * as m from "motion/react-m";
 import { ArrowRight, Calendar, Clock, Search, X } from "lucide-react";
+import { useMotionPreference } from "@/components/motion/useMotionPreference";
 import type { BlogPost } from "@/types/blog";
 
 export function BlogFilterGrid({ posts }: { posts: readonly BlogPost[] }) {
   const ready = useHydrated();
   const [query, setQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string>("All");
+  const reduceMotion = useMotionPreference();
 
   const allTags = useMemo(() => {
     const set = new Set<string>();
@@ -34,8 +37,10 @@ export function BlogFilterGrid({ posts }: { posts: readonly BlogPost[] }) {
     });
   }, [posts, query, selectedTag]);
 
+  const hasActiveFilter = query.trim().length > 0 || selectedTag !== "All";
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-sm">
           <Search
@@ -58,7 +63,7 @@ export function BlogFilterGrid({ posts }: { posts: readonly BlogPost[] }) {
               type="button"
               onClick={() => setQuery("")}
               aria-label="Clear search"
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-[var(--text-secondary)] hover:text-[var(--text)]"
+              className="absolute top-1/2 right-1.5 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -76,17 +81,50 @@ export function BlogFilterGrid({ posts }: { posts: readonly BlogPost[] }) {
                 disabled={!ready}
                 aria-selected={active}
                 onClick={() => setSelectedTag(tag)}
-                className={`rounded-full px-3 py-1.5 font-mono text-xs transition ${
+                className={`relative inline-flex min-h-[44px] items-center justify-center rounded-full px-3 py-1.5 font-mono text-xs transition sm:min-h-0 ${
                   active
-                    ? "bg-[var(--accent)] font-medium text-white"
+                    ? "font-medium text-white"
                     : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text)]"
                 }`}
               >
-                {tag}
+                {active && (
+                  <m.span
+                    layoutId={reduceMotion ? undefined : "blog-tag-pill"}
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 420, damping: 34 }
+                    }
+                    className="absolute inset-0 rounded-full bg-[var(--accent)]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{tag}</span>
               </button>
             );
           })}
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+        <p aria-live="polite" className="font-mono">
+          Showing {filtered.length} of {posts.length}{" "}
+          {posts.length === 1 ? "article" : "articles"}
+          {selectedTag !== "All" ? ` · ${selectedTag}` : ""}
+        </p>
+        {hasActiveFilter && (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setSelectedTag("All");
+            }}
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-xs text-[var(--text)] transition hover:border-[var(--accent)] sm:min-h-0"
+          >
+            <X className="h-3 w-3" aria-hidden="true" />
+            <span>Clear filters</span>
+          </button>
+        )}
       </div>
 
       {filtered.length === 0 ? (

@@ -27,7 +27,7 @@ const handwriting = localFont({
   weight: "600",
   variable: "--handwriting",
   display: "swap",
-  preload: false,
+  preload: true,
   fallback: ["Georgia", "serif"],
 });
 

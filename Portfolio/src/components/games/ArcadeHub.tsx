@@ -2,6 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import * as m from "motion/react-m";
+import { useMotionPreference } from "@/components/motion/useMotionPreference";
 import { portfolio } from "@/data/portfolio";
 import type { GameMetadata } from "@/types/portfolio";
 
@@ -35,6 +37,7 @@ function GameSkeleton({ label }: { label: string }) {
 
 export function ArcadeHub() {
   const [activeId, setActiveId] = useState<GameMetadata["id"]>("pi-rush");
+  const reduceMotion = useMotionPreference();
   const activeGame = portfolio.games.find((g) => g.id === activeId) ?? portfolio.games[0]!;
 
   return (
@@ -49,15 +52,29 @@ export function ArcadeHub() {
               role="tab"
               aria-selected={selected}
               onClick={() => setActiveId(game.id)}
-              className={`editorial-card p-5 text-left transition ${
+              className={`editorial-card relative overflow-hidden p-5 text-left transition ${
                 selected
-                  ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                  ? "border-[var(--accent)]"
                   : "hover:border-[var(--text-secondary)]"
               }`}
             >
-              <span className="font-mono text-xs text-[var(--accent)]">{game.number}</span>
-              <h2 className="mt-1 text-lg font-semibold text-[var(--text)]">{game.title}</h2>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">{game.subtitle}</p>
+              {selected && (
+                <m.span
+                  layoutId={reduceMotion ? undefined : "arcade-tab-pill"}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { type: "spring", stiffness: 420, damping: 34 }
+                  }
+                  className="absolute inset-0 bg-[var(--accent-soft)]"
+                  aria-hidden="true"
+                />
+              )}
+              <div className="relative z-10">
+                <span className="font-mono text-xs text-[var(--accent)]">{game.number}</span>
+                <h2 className="mt-1 text-lg font-semibold text-[var(--text)]">{game.title}</h2>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">{game.subtitle}</p>
+              </div>
             </button>
           );
         })}

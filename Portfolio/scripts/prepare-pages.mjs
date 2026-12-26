@@ -49,20 +49,28 @@ await Promise.all([
     .toFile("out/images/profile-224.webp"),
   sharp("public/images/guide-fox.webp")
     .resize(64, 64)
-    .webp({ quality: 82 })
+    .webp({ quality: 80 })
     .toFile("out/images/guide-64.webp"),
+  sharp("public/images/guide-fox.webp")
+    .resize(144, 144)
+    .webp({ quality: 78 })
+    .toFile("out/images/guide-144.webp"),
   sharp("public/images/guide-fox.webp")
     .resize(192, 192)
     .webp({ quality: 82 })
     .toFile("out/images/guide-192.webp"),
+  sharp("public/images/guide-fox.webp")
+    .resize(264, 264)
+    .webp({ quality: 78 })
+    .toFile("out/images/guide-264.webp"),
 ]);
 
 // The design studio is a thumbnail on phones. Preserve transparency at each density.
 await Promise.all(
-  [220, 380, 560].map((width) =>
+  [220, 340, 460, 560].map((width) =>
     sharp("public/images/studio-headphones.webp")
       .resize(width)
-      .webp({ quality: 83 })
+      .webp({ quality: 80 })
       .toFile(`out/images/studio-headphones-${width}.webp`),
   ),
 );

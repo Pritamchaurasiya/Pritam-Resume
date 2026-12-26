@@ -12,6 +12,9 @@ self.addEventListener("activate", (event) => {
         (key) => key.startsWith(prefix) && key !== version,
       );
       await Promise.all(old.map((key) => caches.delete(key)));
+      if (self.registration?.navigationPreload) {
+        await self.registration.navigationPreload.enable();
+      }
       await self.clients.claim();
     })(),
   );
@@ -28,15 +31,21 @@ self.addEventListener("fetch", (event) => {
     );
   } else if (req.mode === "navigate" && !url.pathname.startsWith("/api/")) {
     event.respondWith(
-      fetch(req).catch(async () => {
-        const cache = await caches.open(version);
-        const page = await cache.match("/offline.html");
-        return page
-          ? new Response(page.body, {
-              headers: { "Content-Type": "text/html;charset=utf-8" },
-            })
-          : Response.error();
-      }),
+      (async () => {
+        try {
+          const preloaded = await event.preloadResponse;
+          if (preloaded) return preloaded;
+          return await fetch(req);
+        } catch {
+          const cache = await caches.open(version);
+          const page = await cache.match("/offline.html");
+          return page
+            ? new Response(page.body, {
+                headers: { "Content-Type": "text/html;charset=utf-8" },
+              })
+            : Response.error();
+        }
+      })(),
     );
   }
 });

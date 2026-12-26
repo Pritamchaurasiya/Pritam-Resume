@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
+from typing import Any
+
 from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
+from django.urls import reverse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
@@ -12,15 +16,56 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.cache import get_or_set_versioned
+
 from .models import Project
-from .pdf import render_json_resume, render_resume_a4_pdf, render_resume_plain_text
-from .services import compute_digest, get_portfolio_payload, get_resume_payload
+from .pdf import (
+    render_json_resume,
+    render_resume_a4_pdf,
+    render_resume_plain_text,
+    render_resume_qr_svg,
+)
+from .services import (
+    _serialize_project,
+    compute_digest,
+    get_portfolio_payload,
+    get_resume_payload,
+)
 
 
-def _etag_matches(request: HttpRequest, etag: str) -> bool:
+def etag_matches(request: HttpRequest, etag: str) -> bool:
+    """Check whether If-None-Match matches a strong, weak, or wildcard ETag."""
     quoted = f'"{etag}"'
-    incoming = request.META.get("HTTP_IF_NONE_MATCH", "")
-    return incoming in (quoted, f"W/{quoted}", etag)
+    incoming = request.META.get("HTTP_IF_NONE_MATCH", "").strip()
+    if not incoming:
+        return False
+    if incoming == "*":
+        return True
+    candidates = {part.strip() for part in incoming.split(",") if part.strip()}
+    return bool(candidates & {quoted, f"W/{quoted}", etag})
+
+
+def not_modified_response(etag: str, cache_control: str) -> HttpResponse:
+    """Build a 304 Not Modified response preserving ETag and Cache-Control headers."""
+    resp = HttpResponse(status=status.HTTP_304_NOT_MODIFIED)
+    resp["ETag"] = f'"{etag}"'
+    resp["Cache-Control"] = cache_control
+    return resp
+
+
+def _etag_json_response(
+    request: Request,
+    payload: Any,
+    cache_control: str = "public, max-age=60, stale-while-revalidate=300",
+) -> Response | HttpResponse:
+    etag = compute_digest(payload)
+    if etag_matches(request, etag):
+        return not_modified_response(etag, cache_control)
+
+    response = Response(payload)
+    response["ETag"] = f'"{etag}"'
+    response["Cache-Control"] = cache_control
+    return response
 
 
 class ResumeDetailView(APIView):
@@ -30,17 +75,7 @@ class ResumeDetailView(APIView):
 
     @extend_schema(summary="Get structured résumé payload", responses={200: OpenApiTypes.OBJECT})
     def get(self, request: Request) -> Response | HttpResponse:
-        payload = get_resume_payload()
-        etag = compute_digest(payload)
-        if _etag_matches(request, etag):
-            resp = HttpResponse(status=status.HTTP_304_NOT_MODIFIED)
-            resp["ETag"] = f'"{etag}"'
-            return resp
-
-        response = Response(payload)
-        response["ETag"] = f'"{etag}"'
-        response["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
-        return response
+        return _etag_json_response(request, get_resume_payload())
 
 
 class PortfolioDetailView(APIView):
@@ -50,17 +85,7 @@ class PortfolioDetailView(APIView):
 
     @extend_schema(summary="Get full portfolio CMS payload", responses={200: OpenApiTypes.OBJECT})
     def get(self, request: Request) -> Response | HttpResponse:
-        payload = get_portfolio_payload()
-        etag = compute_digest(payload)
-        if _etag_matches(request, etag):
-            resp = HttpResponse(status=status.HTTP_304_NOT_MODIFIED)
-            resp["ETag"] = f'"{etag}"'
-            return resp
-
-        response = Response(payload)
-        response["ETag"] = f'"{etag}"'
-        response["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
-        return response
+        return _etag_json_response(request, get_portfolio_payload())
 
 
 class ResumePdfView(APIView):
@@ -83,17 +108,37 @@ class ResumePdfView(APIView):
     def get(self, request: Request) -> HttpResponse:
         payload = get_resume_payload()
         pdf_bytes, digest = render_resume_a4_pdf(payload)
-        if _etag_matches(request, digest):
-            resp = HttpResponse(status=status.HTTP_304_NOT_MODIFIED)
-            resp["ETag"] = f'"{digest}"'
-            return resp
+        cache_control = "public, max-age=300, stale-while-revalidate=600"
+        if etag_matches(request, digest):
+            return not_modified_response(digest, cache_control)
 
         disposition = "attachment" if request.query_params.get("download") == "1" else "inline"
         response = HttpResponse(pdf_bytes, content_type="application/pdf")
         response["Content-Disposition"] = f'{disposition}; filename="Pritam-Chaurasiya-Resume.pdf"'
         response["Content-Length"] = str(len(pdf_bytes))
         response["ETag"] = f'"{digest}"'
-        response["Cache-Control"] = "public, max-age=300, stale-while-revalidate=600"
+        response["Cache-Control"] = cache_control
+        return response
+
+
+class ResumeQrView(APIView):
+    """Stream cached vector SVG QR code pointing to the live résumé."""
+
+    throttle_scope = "anon"
+
+    @extend_schema(summary="Get SVG QR code linking to the live résumé", responses={200: OpenApiTypes.STR})
+    def get(self, request: Request) -> HttpResponse:
+        target_url = request.build_absolute_uri(reverse("live-resume"))
+        etag = hashlib.sha256(target_url.encode("utf-8")).hexdigest()[:20]
+        cache_control = "public, max-age=3600, stale-while-revalidate=86400"
+        if etag_matches(request, etag):
+            return not_modified_response(etag, cache_control)
+
+        svg_bytes = render_resume_qr_svg(target_url)
+        response = HttpResponse(svg_bytes, content_type="image/svg+xml")
+        response["Content-Length"] = str(len(svg_bytes))
+        response["ETag"] = f'"{etag}"'
+        response["Cache-Control"] = cache_control
         return response
 
 
@@ -144,52 +189,41 @@ class ProjectListView(APIView):
         ],
     )
     def get(self, request: Request) -> Response:
-        qs = Project.objects.all()
-        category = request.query_params.get("category")
-        proj_status = request.query_params.get("status")
-        featured = request.query_params.get("featured")
+        category = (request.query_params.get("category") or "").strip()
+        proj_status = (request.query_params.get("status") or "").strip()
+        featured = (request.query_params.get("featured") or "").strip()
         query = (request.query_params.get("q") or "").strip()
 
-        if category and category != "all":
-            qs = qs.filter(category=category)
-        if proj_status:
-            qs = qs.filter(status=proj_status)
-        if featured in {"1", "true", "True"}:
-            qs = qs.filter(is_featured=True)
-        if query:
-            qs = qs.filter(
-                Q(title__icontains=query)
-                | Q(tagline__icontains=query)
-                | Q(description__icontains=query)
-            )
-
-        items = [
+        norm_category = "" if not category or category == "all" else category
+        norm_featured = "1" if featured in {"1", "true", "True"} else "0"
+        filter_digest = compute_digest(
             {
-                "id": p.slug,
-                "slug": p.slug,
-                "title": p.title,
-                "tagline": p.tagline,
-                "description": p.description,
-                "longDescription": p.long_description,
-                "category": p.category,
-                "status": p.status,
-                "statusLabel": p.status_label,
-                "technologies": p.technologies,
-                "liveUrl": p.live_url or None,
-                "githubUrl": p.github_url or None,
-                "image": p.image or None,
-                "imageAlt": p.image_alt or None,
-                "isFeatured": p.is_featured,
-                "highlights": {
-                    "implemented": p.implemented,
-                    "inProgress": p.in_progress,
-                    "planned": p.planned,
-                },
-                "architectureNotes": p.architecture_notes,
+                "category": norm_category,
+                "status": proj_status,
+                "featured": norm_featured,
+                "q": query.lower(),
             }
-            for p in qs
-        ]
-        return Response({"count": len(items), "results": items})
+        )
+
+        def _fetch() -> dict[str, Any]:
+            qs = Project.objects.all()
+            if norm_category:
+                qs = qs.filter(category=norm_category)
+            if proj_status:
+                qs = qs.filter(status=proj_status)
+            if norm_featured == "1":
+                qs = qs.filter(is_featured=True)
+            if query:
+                qs = qs.filter(
+                    Q(title__icontains=query)
+                    | Q(tagline__icontains=query)
+                    | Q(description__icontains=query)
+                )
+            items = [_serialize_project(p) for p in qs]
+            return {"count": len(items), "results": items}
+
+        payload = get_or_set_versioned("resume_profile", f"projects:list:{filter_digest}", _fetch, timeout=300)
+        return _etag_json_response(request, payload)
 
 
 class ProjectDetailView(APIView):
@@ -198,32 +232,12 @@ class ProjectDetailView(APIView):
     throttle_scope = "anon"
 
     @extend_schema(summary="Get single project details by slug", responses={200: OpenApiTypes.OBJECT})
-    def get(self, request: Request, slug: str) -> Response:
-        project = Project.objects.filter(slug=slug).first()
-        if project is None:
+    def get(self, request: Request, slug: str) -> Response | HttpResponse:
+        def _fetch() -> dict[str, Any] | None:
+            project = Project.objects.filter(slug=slug).first()
+            return _serialize_project(project) if project is not None else None
+
+        payload = get_or_set_versioned("resume_profile", f"projects:detail:{slug}", _fetch, timeout=300)
+        if payload is None:
             raise NotFound(detail=f"Project '{slug}' not found.")
-        return Response(
-            {
-                "id": project.slug,
-                "slug": project.slug,
-                "title": project.title,
-                "tagline": project.tagline,
-                "description": project.description,
-                "longDescription": project.long_description,
-                "category": project.category,
-                "status": project.status,
-                "statusLabel": project.status_label,
-                "technologies": project.technologies,
-                "liveUrl": project.live_url or None,
-                "githubUrl": project.github_url or None,
-                "image": project.image or None,
-                "imageAlt": project.image_alt or None,
-                "isFeatured": project.is_featured,
-                "highlights": {
-                    "implemented": project.implemented,
-                    "inProgress": project.in_progress,
-                    "planned": project.planned,
-                },
-                "architectureNotes": project.architecture_notes,
-            }
-        )
+        return _etag_json_response(request, payload)

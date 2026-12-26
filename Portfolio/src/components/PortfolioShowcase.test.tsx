@@ -3,7 +3,7 @@ import React from "react";
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig, domMax } from "motion/react";
 import { IntroParallaxScene } from "@/components/IntroParallaxScene";
 import { ReelShowcase } from "@/components/ReelShowcase";
 import { WorkCarousel } from "@/components/WorkCarousel";
@@ -106,9 +106,11 @@ describe("Editorial interactive portfolio components", () => {
 
   it("switches preview tabs in ReelShowcase cleanly", async () => {
     render(
-      <MotionConfig reducedMotion="always">
-        <ReelShowcase />
-      </MotionConfig>,
+      <LazyMotion features={domMax}>
+        <MotionConfig reducedMotion="always">
+          <ReelShowcase />
+        </MotionConfig>
+      </LazyMotion>,
     );
     expect(screen.getByText("Which data structure is first in, first out?")).toBeInTheDocument();
 
@@ -124,9 +126,11 @@ describe("Editorial interactive portfolio components", () => {
 
   it("opens ProjectModal from WorkCarousel + button and closes on Escape", async () => {
     render(
-      <MotionConfig reducedMotion="always">
-        <WorkCarousel projects={portfolio.projects} />
-      </MotionConfig>,
+      <LazyMotion features={domMax}>
+        <MotionConfig reducedMotion="always">
+          <WorkCarousel projects={portfolio.projects} />
+        </MotionConfig>
+      </LazyMotion>,
     );
     expect(screen.getByText("LearningHub")).toBeInTheDocument();
     expect(screen.getByText("LearningHub API & Async Core")).toBeInTheDocument();

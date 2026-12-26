@@ -179,6 +179,7 @@ export function PiRushGame() {
   const [wrongCount, setWrongCount] = useState(0);
   const [reactionSamples, setReactionSamples] = useState<number[]>([]);
   const [savedCurrentRun, setSavedCurrentRun] = useState(false);
+  const [playerAlias, setPlayerAlias] = useState("Player");
 
   const [mathQ, setMathQ] = useState<MathQuestion>(() => ({
     a: 7,
@@ -463,13 +464,14 @@ export function PiRushGame() {
 
     if (apiBase) {
       const idempotencyKey = generateIdempotencyKey("pi-rush");
+      const cleanAlias = playerAlias.trim().slice(0, 32) || "Player";
       void apiRequest<{ leaderboard: RemoteLeaderboardEntry[] }>("/api/v1/games/scores/", {
         method: "POST",
         timeoutMs: 2500,
         headers: { "X-Idempotency-Key": idempotencyKey },
         body: {
           game_id: "pi-rush",
-          player_alias: "Player",
+          player_alias: cleanAlias,
           score,
           accuracy,
           avg_reaction_ms: avgReaction,
@@ -504,6 +506,25 @@ export function PiRushGame() {
               .
             </p>
           </div>
+
+          <div className="w-full sm:w-56">
+            <label
+              htmlFor="pi-rush-alias"
+              className="mb-1 block font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]"
+            >
+              Leaderboard Alias
+            </label>
+            <input
+              id="pi-rush-alias"
+              name="player_alias"
+              type="text"
+              maxLength={32}
+              value={playerAlias}
+              onChange={(e) => setPlayerAlias(e.target.value)}
+              placeholder="Player"
+              className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 font-mono text-xs text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none"
+            />
+          </div>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -517,7 +538,7 @@ export function PiRushGame() {
             <button
               type="button"
               onClick={() => startGame(true)}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white transition hover:bg-[var(--accent-hover)]"
+              className="mt-4 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white transition hover:bg-[var(--accent-hover)]"
             >
               <Play className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Play Today&apos;s Challenge</span>
@@ -536,7 +557,7 @@ export function PiRushGame() {
             <button
               type="button"
               onClick={() => startGame(false)}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
+              className="mt-4 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
             >
               <Play className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
               <span>Play Free Arcade Run</span>
@@ -620,11 +641,30 @@ export function PiRushGame() {
           </span>
         </div>
 
+        <div className="mx-auto w-full max-w-xs space-y-1.5">
+          <label
+            htmlFor="pi-rush-alias"
+            className="block font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]"
+          >
+            Leaderboard Alias
+          </label>
+          <input
+            id="pi-rush-alias"
+            name="player_alias"
+            type="text"
+            maxLength={32}
+            value={playerAlias}
+            onChange={(e) => setPlayerAlias(e.target.value)}
+            placeholder="Player"
+            className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 text-center font-mono text-xs text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none"
+          />
+        </div>
+
         <div className="flex flex-wrap justify-center gap-2.5">
           <button
             type="button"
             onClick={() => startGame(isDaily)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Play Again</span>
@@ -633,14 +673,14 @@ export function PiRushGame() {
             type="button"
             disabled={savedCurrentRun}
             onClick={handleSaveToLeaderboard}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)] disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)] disabled:opacity-60"
           >
             <span>{savedCurrentRun ? "Saved to Leaderboard" : "Save Run to Leaderboard"}</span>
           </button>
           <button
             type="button"
             onClick={() => setPhase("start")}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--text-secondary)] transition hover:text-[var(--text)]"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--text-secondary)] transition hover:text-[var(--text)]"
           >
             <span>Back to overview</span>
           </button>
@@ -671,21 +711,21 @@ export function PiRushGame() {
           </span>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setPaused((p) => !p)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs font-medium text-[var(--text)]"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-xs font-medium text-[var(--text)]"
           >
-            {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+            {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
             <span>{paused ? "Resume" : "Pause"}</span>
           </button>
           <button
             type="button"
             onClick={() => startGame(isDaily)}
-            className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text)]"
+            className="inline-flex min-h-11 items-center justify-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text)]"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Restart</span>
           </button>
           <button
@@ -694,7 +734,7 @@ export function PiRushGame() {
               clearTimers();
               setPhase("start");
             }}
-            className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text)]"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text)]"
           >
             Quit
           </button>

@@ -248,7 +248,6 @@ export function Navbar() {
           />
           <div
             id="mobile-nav-drawer"
-            data-lenis-prevent=""
             className="fixed inset-y-0 right-0 flex w-[380px] max-w-[94vw] flex-col overflow-y-auto overscroll-contain border-l border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl"
           >
             <div>

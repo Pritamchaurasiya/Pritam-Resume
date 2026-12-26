@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { Check, Contact, Copy, Download, FileCode2, FileJson, Printer } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 import { buildMarkdownResume, buildPlainTextResume, buildVCard } from "@/lib/resumeExport";
@@ -58,7 +58,7 @@ export function ResumeActions() {
 
   return (
     <div className="no-print grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2.5">
-      <motion.button
+      <m.button
         type="button"
         whileHover={reduceMotion ? undefined : { y: -1 }}
         whileTap={reduceMotion ? undefined : { scale: 0.97 }}
@@ -67,9 +67,9 @@ export function ResumeActions() {
       >
         <Printer className="h-4 w-4" aria-hidden="true" />
         <span>Print / Save as PDF</span>
-      </motion.button>
+      </m.button>
 
-      <motion.button
+      <m.button
         type="button"
         whileHover={reduceMotion ? undefined : { y: -1 }}
         whileTap={reduceMotion ? undefined : { scale: 0.97 }}
@@ -82,9 +82,9 @@ export function ResumeActions() {
           <Copy className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
         )}
         <span>{copiedText ? "Copied Text CV" : "Copy Text CV"}</span>
-      </motion.button>
+      </m.button>
 
-      <motion.button
+      <m.button
         type="button"
         whileHover={reduceMotion ? undefined : { y: -1 }}
         whileTap={reduceMotion ? undefined : { scale: 0.97 }}
@@ -97,7 +97,7 @@ export function ResumeActions() {
           <FileCode2 className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
         )}
         <span>{copiedMarkdown ? "Copied Markdown CV" : "Copy Markdown CV"}</span>
-      </motion.button>
+      </m.button>
 
       <button type="button" className={extra} onClick={() => save(buildVCard(), "text/vcard;charset=utf-8", "Pritam-Chaurasiya.vcf")}>
         <Contact className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />

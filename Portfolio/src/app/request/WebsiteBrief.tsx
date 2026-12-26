@@ -606,7 +606,7 @@ export function WebsiteBrief({
                           </button>
                         )}
                       </div>
-                      {look && <DesignPreview look={look} hi={hi} />}
+                      {look && <DesignPreview look={look} hi={hi} eager />}
                     </fieldset>
                     {select("pages", t("Approximate pages", "कितने पेज चाहिए?"), [
                       "Not sure",

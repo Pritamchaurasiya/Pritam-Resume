@@ -1,15 +1,29 @@
 {% extends "base.html" %}
 {% block content %}
-<div style="display:grid;gap:1.5rem;">
+<div class="ops-stack">
   <header class="card">
-    <a class="btn" href="/dashboard/">Client inbox</a>
     <p class="eyebrow">Operations &amp; Observability</p>
     <h1 style="margin:0;font-size:clamp(1.5rem,3.5vw,2rem);">Backend Ops Dashboard</h1>
-    <p class="muted" style="margin:0.4rem 0 0;font-size:0.9rem;">
-      Engine: <span class="mono">{{ db_vendor }}</span>
-      {% if journal_mode %} · Journal: <span class="mono">{{ journal_mode|upper }}</span>{% endif %}
-      · Confirmed Subscribers: <span class="mono">{{ subscriber_counts.confirmed }} / {{ subscriber_counts.total }}</span>
+    <p class="muted" style="margin:0.45rem 0 0;font-size:0.9rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.4rem;">
+      <span>Engine: <span class="mono">{{ db_vendor }}</span></span>
+      {% if journal_mode %}<span>· Journal: <span class="mono">{{ journal_mode|upper }}</span></span>{% endif %}
+      <span>· Confirmed Subscribers: <span class="mono">{{ subscriber_counts.confirmed }} / {{ subscriber_counts.total }}</span></span>
+      <span>· Cache:
+        {% if cache_status %}
+        <span class="status-pill status-pill--ok">Online</span>
+        {% else %}
+        <span class="status-pill status-pill--warn">Degraded</span>
+        {% endif %}
+      </span>
     </p>
+    <nav class="ops-actions" aria-label="Quick operations links">
+      <a class="btn btn-primary" href="/dashboard/">Client inbox</a>
+      <a class="btn" href="/api/v1/resume/pdf/?download=1">Download A4 PDF</a>
+      <a class="btn" href="/api/v1/resume/json-resume/">JSON Resume</a>
+      <a class="btn" href="/resume/live/">Live Résumé</a>
+      <a class="btn" href="/api/docs/">API Docs</a>
+      <a class="btn" href="/admin/">Admin</a>
+    </nav>
   </header>
 
   <section class="card">
@@ -27,6 +41,79 @@
     {% else %}
     <p class="muted" style="margin:0;font-size:0.9rem;">No Web Vitals beacons recorded yet.</p>
     {% endif %}
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <p class="eyebrow">Blog Engagement</p>
+      <div class="ops-kpi-grid">
+        <div class="panel">
+          <span class="mono muted" style="font-size:0.75rem;">Published Posts</span>
+          <div style="font-size:1.45rem;font-weight:700;margin-top:0.2rem;">{{ blog_stats.total_posts }}</div>
+        </div>
+        <div class="panel">
+          <span class="mono muted" style="font-size:0.75rem;">Total Views</span>
+          <div style="font-size:1.45rem;font-weight:700;margin-top:0.2rem;">{{ blog_stats.total_views }}</div>
+        </div>
+        <div class="panel">
+          <span class="mono muted" style="font-size:0.75rem;">Total Likes</span>
+          <div style="font-size:1.45rem;font-weight:700;margin-top:0.2rem;">{{ blog_stats.total_likes }}</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Top Posts</th><th>Views</th><th>Likes</th></tr></thead>
+          <tbody>
+            {% for post in blog_stats.top_posts %}
+            <tr>
+              <td>
+                <div style="font-weight:500;">{{ post.title }}</div>
+                <div class="mono muted" style="font-size:0.74rem;">/{{ post.slug }}/</div>
+              </td>
+              <td class="mono"><strong>{{ post.views_count }}</strong></td>
+              <td class="mono">{{ post.likes_count }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="muted">No published blog posts yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Assistant Guide Telemetry</p>
+      <div class="ops-kpi-grid">
+        <div class="panel">
+          <span class="mono muted" style="font-size:0.75rem;">Total Queries</span>
+          <div style="font-size:1.45rem;font-weight:700;margin-top:0.2rem;">{{ assistant_stats.total_queries }}</div>
+        </div>
+        <div class="panel">
+          <span class="mono muted" style="font-size:0.75rem;">EN / HI Split</span>
+          <div style="font-size:1.45rem;font-weight:700;margin-top:0.2rem;">
+            {{ assistant_stats.en_count }} <span class="muted" style="font-size:0.95rem;">/ {{ assistant_stats.hi_count }}</span>
+          </div>
+          <span class="mono muted" style="font-size:0.74rem;">EN vs Hinglish</span>
+        </div>
+        <div class="panel">
+          <span class="mono muted" style="font-size:0.75rem;">Avg Latency</span>
+          <div style="font-size:1.45rem;font-weight:700;margin-top:0.2rem;">{{ assistant_stats.avg_latency_ms }}<span class="mono muted" style="font-size:0.8rem;"> ms</span></div>
+        </div>
+        <div class="panel">
+          <span class="mono muted" style="font-size:0.75rem;">Cache Probe</span>
+          <div style="margin-top:0.4rem;">
+            {% if cache_status %}
+            <span class="status-pill status-pill--ok">Healthy (OK)</span>
+            {% else %}
+            <span class="status-pill status-pill--warn">Probe Failed</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <p class="muted" style="margin:0;font-size:0.86rem;">
+        Tracks grounded English (<span class="mono">en</span>) and Hinglish (<span class="mono">hi</span>) Portfolio Guide queries served from database facts.
+      </p>
+    </div>
   </section>
 
   <section class="grid-2">

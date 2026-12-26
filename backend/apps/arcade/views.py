@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import logging
+
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from django.db import IntegrityError
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
@@ -23,6 +27,8 @@ from .serializers import (
     compute_pi_rush_rank,
 )
 
+logger = logging.getLogger(__name__)
+
 
 def _get_leaderboard_rows(game_id: str, mode: str = "all", limit: int = 10) -> list[dict]:
     limit = max(1, min(limit, 50))
@@ -36,9 +42,26 @@ def _get_leaderboard_rows(game_id: str, mode: str = "all", limit: int = 10) -> l
         elif mode == GameScore.Mode.ARCADE:
             qs = qs.filter(mode=GameScore.Mode.ARCADE)
         entries = list(qs.order_by(order_field, "created_at")[:limit])
-        return GameScoreOutputSerializer(entries, many=True).data
+        return [dict(row) for row in GameScoreOutputSerializer(entries, many=True).data]
 
     return get_or_set_versioned("arcade", f"lb:{game_id}:{mode}:{limit}:{today.isoformat()}", _fetch, timeout=120)
+
+
+def _broadcast_leaderboard_update(game_id: str, top_rows: list[dict]) -> None:
+    """Safely push updated top-5 leaderboard rows to WebSocket group subscribers."""
+    try:
+        channel_layer = get_channel_layer()
+        if channel_layer is not None:
+            async_to_sync(channel_layer.group_send)(
+                f"arcade_{game_id}",
+                {
+                    "type": "leaderboard_update",
+                    "game_id": game_id,
+                    "leaderboard": top_rows,
+                },
+            )
+    except Exception:
+        logger.warning("Failed to broadcast leaderboard update for %s", game_id, exc_info=True)
 
 
 class DailySeedView(APIView):
@@ -154,12 +177,15 @@ class GameScoreSubmitView(APIView):
         else:
             better_count = GameScore.objects.filter(game_id=game_id, score__gt=entry.score).count()
 
+        top_rows = _get_leaderboard_rows(game_id, mode="all", limit=5)
+        _broadcast_leaderboard_update(game_id, top_rows)
+
         return Response(
             {
                 "duplicate": False,
                 "position": better_count + 1,
                 "entry": GameScoreOutputSerializer(entry).data,
-                "leaderboard": _get_leaderboard_rows(game_id, mode="all", limit=5),
+                "leaderboard": top_rows,
             },
             status=status.HTTP_201_CREATED,
         )

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "@/components/IntentLink";
 import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import * as m from "motion/react-m";
 import { ArrowUpRight, LayoutGrid, Plus, Search, Table2, X } from "lucide-react";
 import type { Project, ProjectCategory } from "@/types/portfolio";
 import { ProjectModal } from "@/components/ProjectModal";
@@ -152,7 +152,7 @@ export function WorkCatalog({ projects }: WorkCatalogProps) {
                 }`}
               >
                 {active && (
-                  <motion.span
+                  <m.span
                     layoutId="work-filter-pill"
                     transition={
                       reduceMotion
@@ -253,7 +253,7 @@ export function WorkCatalog({ projects }: WorkCatalogProps) {
               project.liveUrl && /^https?:\/\//i.test(project.liveUrl),
             );
             return (
-              <motion.article
+              <m.article
                 key={project.id}
                 layout={!reduceMotion}
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
@@ -344,7 +344,7 @@ export function WorkCatalog({ projects }: WorkCatalogProps) {
                     <span>Inspect</span>
                   </button>
                 </div>
-              </motion.article>
+              </m.article>
             );
           })}
         </div>

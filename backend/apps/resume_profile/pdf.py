@@ -9,6 +9,9 @@ from typing import Any
 
 import ujson
 from django.core.cache import cache
+from reportlab.graphics import renderSVG
+from reportlab.graphics.barcode.qr import QrCodeWidget
+from reportlab.graphics.shapes import Drawing
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -388,3 +391,30 @@ def render_json_resume(resume_payload: dict[str, Any]) -> dict[str, Any]:
             "truthStandard": "All unconfirmed education/location fields explicitly labeled.",
         },
     }
+
+
+def render_resume_qr_svg(target_url: str) -> bytes:
+    """Render and cache a crisp vector SVG QR code for the given target URL."""
+    digest = hashlib.sha256(target_url.encode("utf-8")).hexdigest()
+    cache_key = f"resume_qr_svg:{digest}"
+    cached = cache.get(cache_key)
+    if isinstance(cached, (bytes, bytearray)):
+        return bytes(cached)
+
+    size = 180.0
+    qr_widget = QrCodeWidget(target_url)
+    x0, y0, x1, y1 = qr_widget.getBounds()
+    width = max(float(x1 - x0), 1.0)
+    height = max(float(y1 - y0), 1.0)
+    scale_x = size / width
+    scale_y = size / height
+    drawing = Drawing(
+        size,
+        size,
+        transform=[scale_x, 0, 0, scale_y, -float(x0) * scale_x, -float(y0) * scale_y],
+    )
+    drawing.add(qr_widget)
+    svg_text = renderSVG.drawToString(drawing)
+    svg_bytes = svg_text.encode("utf-8") if isinstance(svg_text, str) else bytes(svg_text)
+    cache.set(cache_key, svg_bytes, timeout=86400)
+    return svg_bytes

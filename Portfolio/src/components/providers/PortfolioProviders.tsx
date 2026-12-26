@@ -9,7 +9,7 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import { useRouter } from "next/navigation";
-import { MotionConfig } from "motion/react";
+import { LazyMotion, MotionConfig } from "motion/react";
 import { soundEngine, type SoundEffect } from "@/lib/sound";
 import {
   DEFAULT_PREFERENCES,
@@ -20,6 +20,9 @@ import {
 import { hexToRgba, normalizeHex, shadeHex } from "@/lib/color";
 import { runThemeChange } from "@/lib/themeTransition";
 import { PREFS_STORAGE_KEY, THEME_STORAGE_KEY } from "@/lib/themeBootstrap";
+
+const loadMotionFeatures = () =>
+  import("@/lib/motionFeatures").then((mod) => mod.default);
 
 export type PortfolioTheme = "editorial" | "charcoal";
 
@@ -425,31 +428,33 @@ export function PortfolioProviders({ children }: { children: React.ReactNode }) 
   ]);
 
   return (
-    <MotionConfig reducedMotion={preferences.reduceMotion ? "always" : "user"}>
-      <PortfolioUIContext.Provider
-        value={{
-          theme,
-          toggleTheme,
-          preferences,
-          updatePreferences,
-          applyPreset,
-          resetPreferences,
-          soundEnabled,
-          toggleSound,
-          playSound,
-          paletteOpen,
-          setPaletteOpen,
-          assistantOpen,
-          setAssistantOpen,
-          shortcutsOpen,
-          setShortcutsOpen,
-          themeStudioOpen,
-          setThemeStudioOpen,
-        }}
-      >
-        {children}
-      </PortfolioUIContext.Provider>
-    </MotionConfig>
+    <LazyMotion features={loadMotionFeatures}>
+      <MotionConfig reducedMotion={preferences.reduceMotion ? "always" : "user"}>
+        <PortfolioUIContext.Provider
+          value={{
+            theme,
+            toggleTheme,
+            preferences,
+            updatePreferences,
+            applyPreset,
+            resetPreferences,
+            soundEnabled,
+            toggleSound,
+            playSound,
+            paletteOpen,
+            setPaletteOpen,
+            assistantOpen,
+            setAssistantOpen,
+            shortcutsOpen,
+            setShortcutsOpen,
+            themeStudioOpen,
+            setThemeStudioOpen,
+          }}
+        >
+          {children}
+        </PortfolioUIContext.Provider>
+      </MotionConfig>
+    </LazyMotion>
   );
 }
 

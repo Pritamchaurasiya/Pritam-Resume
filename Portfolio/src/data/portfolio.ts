@@ -336,7 +336,7 @@ export const portfolio: PortfolioConfig = {
       id: "pritam-portfolio",
       slug: "pritam-portfolio",
       title: "Editorial Portfolio & Résumé",
-      tagline: "Next.js 16 App Router, Canvas + Lenis, Theme Studio & Interactive CV",
+      tagline: "Next.js 16 App Router, Motion, Theme Studio & Interactive CV",
       description:
         "Story-driven developer portfolio combining an interactive knot sculpture, cmdk palette, Theme Studio, Playground utilities, Pi Rush arcade, and interactive A4 résumé.",
       longDescription:
@@ -348,8 +348,8 @@ export const portfolio: PortfolioConfig = {
         "Next.js 16",
         "React 19",
         "TypeScript",
-        "GSAP + Lenis",
-        "Framer Motion",
+        "Motion",
+        "CSS Scroll-Driven Animations",
         "cmdk",
         "Tailwind CSS v4",
         "Vitest",
@@ -372,7 +372,7 @@ export const portfolio: PortfolioConfig = {
         ],
       },
       architectureNotes: [
-        "Server Components render core text into HTML; interactive islands isolate GSAP/Lenis and overlays cleanly.",
+        "Server Components render core text into HTML; interactive islands isolate Motion, Web Animations, and overlays cleanly.",
         "Strict CSP headers and zero third-party trackers configured via public/_headers.",
       ],
     },
@@ -553,7 +553,7 @@ export const portfolio: PortfolioConfig = {
       name: "Next.js, TypeScript & Tailwind CSS",
       category: "Workflow",
       detail:
-        "Powering this portfolio with static export output, centralized typed config, GSAP parallax, Lenis scrolling, and Lucide icons.",
+        "Powering this portfolio with static export output, centralized typed config, Motion micro-interactions, CSS Scroll-Driven Animations, and Lucide icons.",
     },
     {
       name: "Vitest & ESLint",
@@ -615,7 +615,7 @@ export const portfolio: PortfolioConfig = {
     {
       question: "Which technologies are actively used vs. documented in LearningHub?",
       answer:
-        "This site is built and verified with TypeScript, React 19, Next.js 16, Tailwind CSS, GSAP, Lenis, Framer Motion, and Vitest. LearningHub's repository documents Flutter/Dart, Django REST Framework, PostgreSQL, Redis, Celery, Django Channels, Docker, and GitHub Actions.",
+        "This site is built and verified with TypeScript, React 19, Next.js 16, Tailwind CSS v4, Motion, CSS Scroll-Driven Animations, Web Animations API, Vitest, and Playwright, paired with a Django 5 + DRF backend. LearningHub's repository documents Flutter/Dart, Django REST Framework, PostgreSQL, Redis, Celery, Django Channels, Docker, and GitHub Actions.",
     },
     {
       question: "Are the 'Upcoming / Planned' project cards real shipped projects?",
@@ -652,8 +652,8 @@ export const portfolio: PortfolioConfig = {
       },
       {
         layer: "Interaction",
-        choice: "GSAP ScrollTrigger, Lenis, Framer Motion, cmdk",
-        rationale: "Choreographed interactive sculpture parallax, smooth wheel ticker sync, cmdk palette, and optional Web Audio ticks.",
+        choice: "Motion (LazyMotion), CSS Scroll-Driven Animations, Web Animations API, cmdk",
+        rationale: "Async-loaded Motion primitives for shared-element transitions, native CSS/WAAPI motion respecting reduced-motion preferences, cmdk palette, and optional Web Audio ticks.",
       },
     ],
     palette: [

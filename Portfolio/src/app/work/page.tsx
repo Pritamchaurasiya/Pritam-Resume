@@ -17,7 +17,7 @@ export default function WorkPage() {
   const uniqueTechCount = new Set(portfolio.projects.flatMap((p) => p.technologies)).size;
 
   return (
-    <div className="py-12 sm:py-16">
+    <div className="pt-12 sm:pt-16">
       <div className="editorial-container space-y-16">
         <header className="space-y-8 border-b border-[var(--border)] pb-8">
           <div className="max-w-3xl">
@@ -91,7 +91,9 @@ export default function WorkPage() {
           </section>
         </Reveal>
       </div>
-      <StartProject />
+      <div className="mt-16 border-t border-[var(--border)]">
+        <StartProject />
+      </div>
     </div>
   );
 }

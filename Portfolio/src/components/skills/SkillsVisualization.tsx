@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import * as m from "motion/react-m";
 import { Code2, Paintbrush, Database, Wrench, TrendingUp } from "lucide-react";
+import { useOptionalPortfolioUI } from "@/components/providers/PortfolioProviders";
 
 interface SkillCategory {
   id: string;
@@ -23,6 +25,8 @@ interface SkillsVisualizationProps {
 
 export function SkillsVisualization({ skills }: SkillsVisualizationProps) {
   const [activeCategory, setActiveCategory] = useState<string>("languages");
+  const ui = useOptionalPortfolioUI();
+  const reduceMotion = ui?.preferences?.reduceMotion ?? false;
 
   const categories: SkillCategory[] = [
     {
@@ -76,20 +80,40 @@ export function SkillsVisualization({ skills }: SkillsVisualizationProps) {
               role="tab"
               aria-selected={selected}
               onClick={() => setActiveCategory(category.id)}
-              className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+              className={`relative inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                 selected
-                  ? "bg-[var(--dark-surface)] text-[var(--dark-text)]"
+                  ? "text-[var(--dark-text)]"
                   : "border border-[var(--border)] bg-[var(--bg)] text-[var(--text-secondary)] hover:text-[var(--text)]"
               }`}
             >
-              {category.icon}
-              <span>{category.title}</span>
+              {selected && (
+                <m.span
+                  layoutId="skills-tab-pill"
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { type: "spring", stiffness: 390, damping: 32 }
+                  }
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full bg-[var(--dark-surface)]"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-2">
+                {category.icon}
+                <span>{category.title}</span>
+              </span>
             </button>
           );
         })}
       </div>
 
-      <div className="mt-5">
+      <m.div
+        key={current.id}
+        initial={reduceMotion ? false : { opacity: 0.55, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+        className="mt-5"
+      >
         <p className="text-sm text-[var(--text-secondary)]">{current.note}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {current.items.map((item) => (
@@ -101,7 +125,7 @@ export function SkillsVisualization({ skills }: SkillsVisualizationProps) {
             </span>
           ))}
         </div>
-      </div>
+      </m.div>
     </div>
   );
 }

@@ -104,17 +104,26 @@ function Quiz({
             ))}
           </div>
         </div>
-        <Image
-          className="study-fox"
-          alt=""
-          width={120}
-          height={120}
-          src={
-            process.env.NODE_ENV === "production"
-              ? "/images/guide-192.webp"
-              : "/images/guide-fox.webp"
-          }
-        />
+        <picture>
+          {process.env.NODE_ENV === "production" && (
+            <source
+              type="image/webp"
+              srcSet="/images/guide-144.webp 144w, /images/guide-264.webp 264w"
+              sizes="(max-width: 800px) 114px, 132px"
+            />
+          )}
+          <Image
+            className="study-fox"
+            alt=""
+            width={120}
+            height={120}
+            src={
+              process.env.NODE_ENV === "production"
+                ? "/images/guide-192.webp"
+                : "/images/guide-fox.webp"
+            }
+          />
+        </picture>
       </div>
       <h3 tabIndex={-1} ref={heading} key={index}>
         {q.ask}
@@ -427,9 +436,15 @@ export function ReelShowcase() {
               <button onClick={() => setOpen(true)}>
                 Case study <ArrowRight size={16} />
               </button>
-              <a href={item.url}>
-                {item.action} <ArrowUpRight size={16} />
-              </a>
+              {item.url.startsWith("http") ? (
+                <a href={item.url} target="_blank" rel="noopener noreferrer">
+                  {item.action} <ArrowUpRight size={16} />
+                </a>
+              ) : (
+                <Link href={item.url}>
+                  {item.action} <ArrowUpRight size={16} />
+                </Link>
+              )}
             </div>
             <Link className="plan-similar" href={"/request/?type=" + item.type}>
               {item.brief}

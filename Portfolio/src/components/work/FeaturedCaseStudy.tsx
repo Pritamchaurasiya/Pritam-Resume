@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -157,7 +157,7 @@ export function FeaturedCaseStudy({ project }: { project: Project }) {
                         }`}
                       >
                         {selected && (
-                          <motion.span
+                          <m.span
                             layoutId="lh-arch-node-pill"
                             transition={
                               reduceMotion
@@ -182,7 +182,7 @@ export function FeaturedCaseStudy({ project }: { project: Project }) {
                   })}
                 </div>
 
-                <motion.div
+                <m.div
                   key={activeNode.id}
                   initial={reduceMotion ? false : { opacity: 0.01, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -206,7 +206,7 @@ export function FeaturedCaseStudy({ project }: { project: Project }) {
                       </span>
                     ))}
                   </div>
-                </motion.div>
+                </m.div>
               </div>
             </div>
 

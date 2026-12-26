@@ -4,7 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { useMotionPreference } from "./motion/useMotionPreference";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import {
   ArrowUpRight,
   Mic,
@@ -175,7 +176,7 @@ function AssistantDrawerPanel() {
   }));
 
   return (
-    <motion.div
+    <m.div
       role="dialog"
       aria-modal="true"
       ref={dialogRef}
@@ -190,7 +191,7 @@ function AssistantDrawerPanel() {
         setAssistantOpen(false);
       }}
     >
-      <motion.div
+      <m.div
         initial={reduceMotion ? false : { x: "100%" }}
         animate={{ x: 0 }}
         exit={{ x: reduceMotion ? 0 : "100%" }}
@@ -209,7 +210,7 @@ function AssistantDrawerPanel() {
                 alt=""
                 width={28}
                 height={28}
-                src="/images/guide-fox.webp"
+                src={process.env.NODE_ENV === "production" ? "/images/guide-64.webp" : "/images/guide-fox.webp"}
               />
               <h2 className="text-sm font-semibold text-[var(--text)]">
                 Portfolio Guide
@@ -324,7 +325,6 @@ function AssistantDrawerPanel() {
           </button>
         </div>
         <div
-          data-lenis-prevent=""
           className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4"
         >
           <div role="log" aria-live="polite" className="space-y-3">
@@ -498,8 +498,8 @@ function AssistantDrawerPanel() {
             <Send className="h-4 w-4" aria-hidden="true" />
           </button>
         </form>
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }
 

@@ -128,6 +128,48 @@
   </section>
 </article>
 
+<section class="card no-print resume-export-card" aria-label="Verification and Export">
+  <div>
+    <p class="eyebrow">Verification &amp; Export</p>
+    <p class="muted" style="margin:0;font-size:0.86rem;">
+      Scan the verification QR code or inspect the plain-text ATS version below.
+    </p>
+  </div>
+
+  <div class="resume-verify-row">
+    <div class="qr-frame">
+      <img
+        src="/api/v1/resume/qr/"
+        alt="QR code linking to {{ resume_data.identity.fullName|default:'Pritam Chaurasiya' }} live résumé"
+        class="resume-qr-img"
+        width="136"
+        height="136"
+        loading="lazy"
+      />
+    </div>
+    <div class="resume-verify-copy">
+      <strong style="font-size:0.96rem;">Live Résumé QR &amp; Machine-Readable Exports</strong>
+      <p class="muted" style="margin:0;font-size:0.85rem;">
+        Points to the live server-rendered résumé so recruiters and reviewers always get the latest verified copy.
+      </p>
+      <div class="resume-verify-actions">
+        <a class="btn" href="/api/v1/resume/txt/">Plain-Text ATS CV (.txt)</a>
+        <a class="btn" href="/api/v1/resume/txt/?download=1">Download .txt</a>
+        <a class="btn" href="/api/v1/resume/json-resume/">JSON Resume</a>
+      </div>
+    </div>
+  </div>
+
+  <details class="ats-details">
+    <summary class="ats-summary">
+      <span>Plain-Text ATS CV Preview</span>
+    </summary>
+    <div class="ats-preview-body">
+      <pre class="ats-preview-pre mono">{{ plain_text }}</pre>
+    </div>
+  </details>
+</section>
+
 <pre id="plain-cv-source" hidden>{{ plain_text }}</pre>
 {% endblock %}
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from typing import Any
 from xml.sax.saxutils import escape
 
 from django.core.cache import cache
@@ -16,9 +17,10 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.core.cache import get_or_set_versioned
+from apps.core.cache import get_namespace_version, get_or_set_versioned
 from apps.core.privacy import hash_visitor
-from apps.resume_profile.services import get_resume_payload
+from apps.resume_profile.services import compute_digest, get_resume_payload
+from apps.resume_profile.views import etag_matches, not_modified_response
 
 from .models import BlogPost, PostComment, PostReaction
 from .serializers import (
@@ -68,18 +70,30 @@ class BlogPostDetailView(APIView):
     throttle_scope = "anon"
 
     @extend_schema(summary="Get blog post details, stats, and approved comments", responses={200: OpenApiTypes.OBJECT})
-    def get(self, request: Request, slug: str) -> Response:
-        post = BlogPost.objects.filter(slug=slug, published=True).first()
-        if post is None:
+    def get(self, request: Request, slug: str) -> Response | HttpResponse:
+        def _fetch() -> dict[str, Any] | None:
+            post = BlogPost.objects.filter(slug=slug, published=True).first()
+            if post is None:
+                return None
+            approved_comments = post.comments.filter(is_approved=True)[:50]
+            return {
+                **BlogPostSummarySerializer(post).data,
+                "comments": [dict(c) for c in PostCommentSerializer(approved_comments, many=True).data],
+            }
+
+        payload = get_or_set_versioned("blog", f"detail:{slug}", _fetch, timeout=180)
+        if payload is None:
             raise NotFound(detail=f"Blog post '{slug}' not found.")
 
-        approved_comments = post.comments.filter(is_approved=True)[:50]
-        return Response(
-            {
-                **BlogPostSummarySerializer(post).data,
-                "comments": PostCommentSerializer(approved_comments, many=True).data,
-            }
-        )
+        etag = compute_digest(payload)
+        cache_control = "public, max-age=60, stale-while-revalidate=300"
+        if etag_matches(request, etag):
+            return not_modified_response(etag, cache_control)
+
+        response = Response(payload)
+        response["ETag"] = f'"{etag}"'
+        response["Cache-Control"] = cache_control
+        return response
 
 
 class BlogPostViewCountView(APIView):
@@ -198,31 +212,44 @@ class BlogRssFeedView(APIView):
 
     @extend_schema(summary="RSS 2.0 XML feed", responses={200: OpenApiTypes.STR})
     def get(self, request: Request) -> HttpResponse:
-        resume = get_resume_payload()
-        site_url = "https://pritam-portfolio.pages.dev"
-        full_name = resume.get("identity", {}).get("fullName", "Pritam Chaurasiya")
-        posts = BlogPost.objects.filter(published=True)[:25]
+        resume_ver = get_namespace_version("resume_profile")
 
-        items_xml = []
-        for post in posts:
-            link = f"{site_url}/blog/{escape(post.slug)}/"
-            items_xml.append(
-                "<item>"
-                f"<title>{escape(post.title)}</title>"
-                f"<link>{link}</link>"
-                f"<guid>{link}</guid>"
-                f"<description>{escape(post.description)}</description>"
-                f"<pubDate>{post.published_at.strftime('%a, %d %b %Y 00:00:00 GMT')}</pubDate>"
-                "</item>"
+        def _build_xml() -> str:
+            resume = get_resume_payload()
+            site_url = "https://pritam-resume.pages.dev"
+            full_name = resume.get("identity", {}).get("fullName", "Pritam Chaurasiya")
+            posts = BlogPost.objects.filter(published=True)[:25]
+
+            items_xml = []
+            for post in posts:
+                link = f"{site_url}/blog/{escape(post.slug)}/"
+                items_xml.append(
+                    "<item>"
+                    f"<title>{escape(post.title)}</title>"
+                    f"<link>{link}</link>"
+                    f"<guid>{link}</guid>"
+                    f"<description>{escape(post.description)}</description>"
+                    f"<pubDate>{post.published_at.strftime('%a, %d %b %Y 00:00:00 GMT')}</pubDate>"
+                    "</item>"
+                )
+
+            return (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<rss version="2.0"><channel>'
+                f"<title>{escape(full_name)} — Engineering Blog</title>"
+                f"<link>{site_url}/blog/</link>"
+                "<description>Notes and articles on software development, Next.js, and Django.</description>"
+                + "".join(items_xml)
+                + "</channel></rss>"
             )
 
-        xml = (
-            '<?xml version="1.0" encoding="UTF-8"?>'
-            '<rss version="2.0"><channel>'
-            f"<title>{escape(full_name)} — Engineering Blog</title>"
-            f"<link>{site_url}/blog/</link>"
-            "<description>Notes and articles on software development, Next.js, and Django.</description>"
-            + "".join(items_xml)
-            + "</channel></rss>"
-        )
-        return HttpResponse(xml, content_type="application/rss+xml; charset=utf-8")
+        xml = get_or_set_versioned("blog", f"rss:rv{resume_ver}", _build_xml, timeout=300)
+        etag = compute_digest(xml)
+        cache_control = "public, max-age=180, stale-while-revalidate=600"
+        if etag_matches(request, etag):
+            return not_modified_response(etag, cache_control)
+
+        response = HttpResponse(xml, content_type="application/rss+xml; charset=utf-8")
+        response["ETag"] = f'"{etag}"'
+        response["Cache-Control"] = cache_control
+        return response

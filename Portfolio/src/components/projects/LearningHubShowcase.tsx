@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { ArrowRight, ArrowUpRight, CheckCircle2, Clock, Compass, Plus } from "lucide-react";
 import type { Project } from "@/types/portfolio";
 import { ProjectDrawer } from "@/components/projects/ProjectDrawer";
@@ -119,7 +120,7 @@ export function LearningHubShowcase({ project }: LearningHubShowcaseProps) {
               </div>
 
               <AnimatePresence initial={false} mode="wait">
-                <motion.div
+                <m.div
                   key={currentTab.id}
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -133,7 +134,7 @@ export function LearningHubShowcase({ project }: LearningHubShowcaseProps) {
                   <p className="text-xs leading-relaxed text-[var(--text)] sm:text-sm">
                     {currentTab.summary}
                   </p>
-                </motion.div>
+                </m.div>
               </AnimatePresence>
             </div>
           </div>

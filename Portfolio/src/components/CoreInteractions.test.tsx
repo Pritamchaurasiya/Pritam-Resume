@@ -3,7 +3,7 @@ import React from "react";
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig, domMax } from "motion/react";
 import { Navbar } from "@/components/Navbar";
 import { WorkCatalog } from "@/components/WorkCatalog";
 import { ContactForm } from "@/components/contact/ContactForm";
@@ -52,9 +52,11 @@ describe("Core interactive flows", () => {
   it("filters WorkCatalog by category and opens ProjectModal", async () => {
     render(
       <PortfolioProviders>
-        <MotionConfig reducedMotion="always">
-          <WorkCatalog projects={portfolio.projects} />
-        </MotionConfig>
+        <LazyMotion features={domMax}>
+          <MotionConfig reducedMotion="always">
+            <WorkCatalog projects={portfolio.projects} />
+          </MotionConfig>
+        </LazyMotion>
       </PortfolioProviders>,
     );
 

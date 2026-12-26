@@ -3,7 +3,7 @@ import React from "react";
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig, domMax } from "motion/react";
 import { PortfolioProviders } from "@/components/providers/PortfolioProviders";
 import { FeaturedCaseStudy } from "@/components/work/FeaturedCaseStudy";
 import { WorkCatalog } from "@/components/WorkCatalog";
@@ -69,9 +69,11 @@ describe("Next-level /work/ showcase components", () => {
   it("supports search filtering, empty state reset, and Spec Matrix table mode in WorkCatalog", () => {
     render(
       <PortfolioProviders>
-        <MotionConfig reducedMotion="always">
-          <WorkCatalog projects={portfolio.projects} />
-        </MotionConfig>
+        <LazyMotion features={domMax}>
+          <MotionConfig reducedMotion="always">
+            <WorkCatalog projects={portfolio.projects} />
+          </MotionConfig>
+        </LazyMotion>
       </PortfolioProviders>,
     );
 

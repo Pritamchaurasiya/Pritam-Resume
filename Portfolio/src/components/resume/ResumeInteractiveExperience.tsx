@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "@/components/IntentLink";
-import { useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as m from "motion/react-m";
 import { ArrowUpRight, Eye, FileText, Sparkles, X } from "lucide-react";
 import { getFeaturedProject, portfolio } from "@/data/portfolio";
 import { useOptionalPortfolioUI } from "@/components/providers/PortfolioProviders";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { Reveal } from "@/components/motion/Reveal";
-import { INDEPENDENT_STUDY } from "@/lib/resumeExport";
+import { buildPlainTextResume, INDEPENDENT_STUDY } from "@/lib/resumeExport";
 
 type ResumeViewMode = "interactive" | "a4-preview";
 
@@ -26,6 +26,19 @@ type SectionId = (typeof SECTIONS)[number]["id"];
 function normalizeSkillToken(token: string): string {
   return token.trim().toLowerCase();
 }
+
+const SKILL_TRACKS = [
+  { label: "Languages", items: portfolio.resume.skills.languages },
+  { label: "Frontend", items: portfolio.resume.skills.frontend },
+  { label: "Backend & Data", items: portfolio.resume.skills.backendAndData },
+  {
+    label: "Tooling & Deepening",
+    items: [
+      ...portfolio.resume.skills.toolingAndDevops,
+      ...portfolio.resume.skills.currentlyDeepening,
+    ],
+  },
+] as const;
 
 export function ResumeInteractiveExperience() {
   const featured = getFeaturedProject();
@@ -87,6 +100,18 @@ export function ResumeInteractiveExperience() {
     );
   };
 
+  // Allow clearing the active skill spotlight with Escape.
+  useEffect(() => {
+    if (!selectedSkill) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSelectedSkill(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedSkill]);
+
   const matchesSelectedSkill = (candidate: string): boolean => {
     if (!selectedSkill) return true;
     const target = normalizeSkillToken(selectedSkill);
@@ -94,18 +119,19 @@ export function ResumeInteractiveExperience() {
     return current.includes(target) || target.includes(current);
   };
 
-  const skillTracks = [
-    { label: "Languages", items: portfolio.resume.skills.languages },
-    { label: "Frontend", items: portfolio.resume.skills.frontend },
-    { label: "Backend & Data", items: portfolio.resume.skills.backendAndData },
-    {
-      label: "Tooling & Deepening",
-      items: [
-        ...portfolio.resume.skills.toolingAndDevops,
-        ...portfolio.resume.skills.currentlyDeepening,
-      ],
-    },
-  ] as const;
+  const atsPreview = useMemo(() => buildPlainTextResume(), []);
+
+  const matchedCount = useMemo(() => {
+    if (!selectedSkill) return 0;
+    const target = normalizeSkillToken(selectedSkill);
+    const isMatch = (candidate: string) => {
+      const current = normalizeSkillToken(candidate);
+      return current.includes(target) || target.includes(current);
+    };
+    const skillHits = SKILL_TRACKS.flatMap((t) => t.items).filter(isMatch).length;
+    const techHits = featured.technologies.filter(isMatch).length;
+    return skillHits + techHits;
+  }, [featured.technologies, selectedSkill]);
 
   const isA4Preview = viewMode === "a4-preview";
 
@@ -134,7 +160,7 @@ export function ResumeInteractiveExperience() {
                   }`}
                 >
                   {active && (
-                    <motion.span
+                    <m.span
                       layoutId="resume-spy-pill"
                       transition={
                         reduceMotion
@@ -192,15 +218,16 @@ export function ResumeInteractiveExperience() {
       {selectedSkill && (
         <div
           role="status"
+          aria-live="polite"
           className="no-print mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-4 py-2.5 text-xs"
         >
           <span className="font-mono text-[var(--text)]">
-            Highlighting skill: <strong>{selectedSkill}</strong> across Skills &amp; Project Stack
+            Highlighting skill: <strong>{selectedSkill}</strong> ({matchedCount} {matchedCount === 1 ? "match" : "matches"} across Skills &amp; Project Stack)
           </span>
           <button
             type="button"
             onClick={() => setSelectedSkill(null)}
-            className="inline-flex items-center gap-1 rounded-full bg-[var(--surface)] px-2.5 py-1 font-mono text-[11px] text-[var(--text)] transition hover:text-[var(--accent)]"
+            className="inline-flex min-h-8 items-center gap-1 rounded-full bg-[var(--surface)] px-2.5 py-1 font-mono text-[11px] text-[var(--text)] transition hover:text-[var(--accent)]"
           >
             <X className="h-3 w-3" aria-hidden="true" />
             <span>Clear filter</span>
@@ -208,8 +235,15 @@ export function ResumeInteractiveExperience() {
         </div>
       )}
 
+      {isA4Preview && (
+        <div className="no-print mx-auto flex max-w-[794px] items-center justify-between px-1 font-mono text-[11px] text-[var(--text-secondary)]">
+          <span>A4 Print Sheet Preview · 210 × 297 mm</span>
+          <span>Use Print / Save as PDF for exact margins</span>
+        </div>
+      )}
+
       {/* Printable A4 Sheet / Interactive Document */}
-      <motion.article
+      <m.article
         layout={!reduceMotion}
         transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         style={
@@ -319,7 +353,7 @@ export function ResumeInteractiveExperience() {
               </span>
             </div>
             <dl className="grid gap-3 text-xs sm:grid-cols-2">
-              {skillTracks.map((track) => (
+              {SKILL_TRACKS.map((track) => (
                 <div
                   key={track.label}
                   className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 transition hover:border-[var(--accent)]/40"
@@ -464,6 +498,16 @@ export function ResumeInteractiveExperience() {
               </p>
             </section>
 
+            <details className="no-print rounded-xl border border-[var(--border)] bg-[var(--bg)]">
+              <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 px-4 py-2 font-mono text-xs font-medium text-[var(--text)] select-none hover:bg-[var(--surface-muted)]">
+                <span>Plain-Text ATS CV Preview</span>
+                <span className="text-[var(--accent)]" aria-hidden="true">View</span>
+              </summary>
+              <pre className="max-h-72 overflow-auto border-t border-[var(--border)] bg-[var(--surface)] p-4 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words text-[var(--text-secondary)]">
+                {atsPreview}
+              </pre>
+            </details>
+
             <div className="no-print flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5 text-xs">
               <span className="flex items-center gap-1.5 font-mono text-[var(--text-secondary)]">
                 <FileText className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
@@ -486,7 +530,7 @@ export function ResumeInteractiveExperience() {
             </div>
           </div>
         </Reveal>
-      </motion.article>
+      </m.article>
     </div>
   );
 }
