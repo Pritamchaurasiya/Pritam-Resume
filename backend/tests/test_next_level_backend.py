@@ -172,7 +172,13 @@ def test_blog_rss_and_detail_caching_etag_304_and_fresh_comments(
 async def test_arcade_leaderboard_websocket_snapshot_and_live_broadcast(api_client):
     allowed_headers = [(b"origin", b"http://testserver")]
 
-    # Reject disallowed Origin before accepting (AllowedHostsOriginValidator)
+    # Reject missing Origin header
+    no_origin_comm = WebsocketCommunicator(application, "/ws/arcade/pi-rush/")
+    no_origin_connected, _ = await no_origin_comm.connect()
+    assert no_origin_connected is False
+    await no_origin_comm.disconnect()
+
+    # Reject disallowed Origin before accepting (OriginValidator)
     evil_comm = WebsocketCommunicator(
         application,
         "/ws/arcade/pi-rush/",
@@ -181,6 +187,18 @@ async def test_arcade_leaderboard_websocket_snapshot_and_live_broadcast(api_clie
     evil_connected, _ = await evil_comm.connect()
     assert evil_connected is False
     await evil_comm.disconnect()
+
+    # Allow cross-origin frontend declared in CORS_ALLOWED_ORIGINS (not just ALLOWED_HOSTS)
+    cors_comm = WebsocketCommunicator(
+        application,
+        "/ws/arcade/pi-rush/",
+        headers=[(b"origin", b"http://localhost:3000")],
+    )
+    cors_connected, _ = await cors_comm.connect()
+    assert cors_connected is True
+    cors_snapshot = await cors_comm.receive_json_from(timeout=5)
+    assert cors_snapshot["type"] == "leaderboard_snapshot"
+    await cors_comm.disconnect()
 
     # Reject unknown game_id before accepting
     bad_comm = WebsocketCommunicator(
