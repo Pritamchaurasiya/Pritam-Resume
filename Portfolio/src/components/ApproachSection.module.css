@@ -224,66 +224,6 @@
 .visual[data-stage="3"] .window {
   transform: scale(1.06) translateY(-3%);
 }
-.stack {
-  padding-bottom: clamp(32px, 4vw, 65px);
-  border-bottom: 1px solid var(--border);
-}
-.stack h2 {
-  font-size: 1.42rem;
-  letter-spacing: -0.035em;
-  font-weight: 650;
-  margin-bottom: 14px;
-}
-.tools {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
-}
-.tools details {
-  border-top: 1px solid var(--border);
-}
-.tools summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  min-height: 60px;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.3;
-}
-.tools summary::-webkit-details-marker {
-  display: none;
-}
-.tools summary svg:first-child {
-  color: var(--accent);
-  flex: none;
-}
-.tools summary svg:last-child {
-  margin-left: auto;
-  flex: none;
-}
-.tools details[open] summary svg:last-child {
-  transform: rotate(45deg);
-}
-.tools p {
-  font-size: 0.93rem;
-  color: var(--text-secondary);
-  line-height: 1.6;
-}
-.tools ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-block: 14px;
-}
-.tools li {
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 4px 10px;
-  font-size: 0.8rem;
-}
 @media (max-width: 800px) {
   .spread {
     grid-template-columns: minmax(0, 1fr);
@@ -300,13 +240,6 @@
   }
   .note {
     min-height: 0;
-  }
-  .tools {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-  .tools summary {
-    min-height: 54px;
   }
   .selector button {
     font-size: 0.86rem;
@@ -332,9 +265,6 @@
     & .selector button:after {
       transition: transform 0.26s var(--glide);
     }
-  }
-  :global(html:not([data-reduce-motion="true"])) .tools summary svg:last-child {
-    transition: transform 0.25s ease;
   }
 }
 @keyframes float-up {

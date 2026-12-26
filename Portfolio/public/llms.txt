@@ -2,7 +2,9 @@
 
 > Forward Deployment Engineer building websites, web apps, and full-stack product workflows. Canonical frontend: https://pritam-resume.pages.dev. Companion Django 5 + DRF + Channels API: https://pritam-resume-api.onrender.com.
 
-All personal details, project statuses, and skills follow a strict factual standard: unconfirmed fields (location, education, availability) are explicitly marked editable/unconfirmed rather than fabricated.
+Full Stack Developer based in Varanasi, India. Software Developer at Shubham Infotech since July 2025. BCA (pursuing, 2025–26). NIELIT O-Level (Grade C). Open to opportunities.
+
+Personal details are supplied by the owner; project statuses are checked against public repositories.
 
 ## Core Pages
 - [Home](https://pritam-resume.pages.dev/): Overview, interactive studio showcase, and project entry points

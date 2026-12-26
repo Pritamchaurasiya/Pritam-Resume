@@ -13,8 +13,8 @@ export const portfolio: PortfolioConfig = {
    */
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://pritam-resume.pages.dev",
   /**
-   * Site identity and editorial copy. Fields wrapped in EditableField entries
-   * are intentionally unconfirmed until the owner fills in real values.
+   * Site identity and editorial copy. EditableField entries are only shown as
+   * facts when `confirmed` is true, i.e. the owner has supplied the value.
    */
   identity: {
     fullName: "Pritam Chaurasiya",
@@ -26,22 +26,20 @@ export const portfolio: PortfolioConfig = {
     heroSupporting:
       "I work with you to map out a customer journey, build a working preview and put it online.",
     aboutSupporting:
-      "I’m Pritam Chaurasiya, a Forward Deployment Engineer. I work directly with you to understand how you handle enquiries, bookings or orders. Then I build the website, connect it to your tools and test the whole journey with you before launch.",
+      "I’m Pritam Chaurasiya, a Full Stack Developer in Varanasi, India. I build production web applications for small teams and growing businesses, and work with you from first requirement to deployment.",
     portraitSrc: "/images/pritam-portrait.jpg",
     portraitAlt: "Portrait of Pritam Chaurasiya",
     availabilityLabel: {
       label: "Availability",
-      value: "Open to student collaborations & entry-level learning opportunities (editable)",
-      confirmed: false,
-      placeholderNote:
-        "Confirm your availability status in src/data/portfolio.ts before publishing a recruiting badge.",
+      value: "Open to opportunities",
+      confirmed: true,
+      placeholderNote: "Update in src/data/portfolio.ts when your availability changes.",
     },
     location: {
       label: "Location",
-      value: "To be confirmed (editable)",
-      confirmed: false,
-      placeholderNote:
-        "Add your confirmed city or region in src/data/portfolio.ts when ready to publish.",
+      value: "Varanasi, UP, India",
+      confirmed: true,
+      placeholderNote: "Update in src/data/portfolio.ts if you move.",
     },
     currentFocus: "Web engineering, full-stack product architecture & practical software design",
     interests: [
@@ -50,6 +48,19 @@ export const portfolio: PortfolioConfig = {
       "Educational technology",
       "Clean user interfaces",
       "Backend systems & APIs",
+    ],
+    work: {
+      title: "Full Stack Developer",
+      company: "Shubham Infotech",
+      experience: "1+ year production",
+      speciality: "Python + PostgreSQL stacks",
+    },
+  },
+  about: {
+    headline: "I build production web applications for small teams and growing businesses.",
+    paragraphs: [
+      "I’m a Full Stack Developer based in Varanasi, India, working at Shubham Infotech as a Software Developer since July 2025. Over the past year I’ve led the development and deployment of 7+ dynamic web applications: MLM platforms, e-commerce stores, NGO portals and student management systems, built on Laravel, MySQL, Python, PostgreSQL and modern frontend stacks.",
+      "From API and full-stack development all the way to production deployment on cPanel or Vercel, I work directly with clients, translate business needs into technical features and ship work that real people use.",
     ],
   },
   /**
@@ -66,32 +77,42 @@ export const portfolio: PortfolioConfig = {
       "For a website quote, share your requirements and budget. For a quick question or a collaboration, send me a message.",
   },
   /**
-   * Education entries. `confirmed` is false until a real institution is added;
-   * entries contain placeholder text and must not be displayed as verified.
+   * Education entries supplied by the owner. `institution` stays empty until
+   * the college name is added; empty fields are not rendered.
    */
   education: {
-    confirmed: false,
+    confirmed: true,
     placeholderNotice:
-      "Editable education section — add your confirmed institution, program, and academic dates in src/data/portfolio.ts.",
+      "Add your institution, program, and academic dates in src/data/portfolio.ts.",
     entries: [
       {
-        institution: "[Institution name — editable]",
-        program: "[Degree / academic program — editable]",
-        period: "[Session dates — editable]",
-        status: "Placeholder pending confirmation",
-        notes:
-          "Focusing independently on software engineering fundamentals, web development, data structures, and full-stack product building.",
+        institution: "",
+        program: "BCA",
+        period: "2025–26",
+        status: "Pursuing",
+        notes: "",
       },
     ],
   },
   /**
-   * Project and learning experience. All entries are self-directed or
-   * repository-verified work — no invented employment or contracts.
+   * Employment as supplied by the owner, then project and learning work that
+   * can be inspected in public repositories.
    */
   experience: {
     summaryNote:
-      "Verified project work and self-directed engineering practice — no invented employment, client contracts, or inflated timelines.",
+      "Client work at Shubham Infotech, alongside independent projects you can inspect on GitHub.",
     items: [
+      {
+        role: "Software Developer — Shubham Infotech",
+        context: "Client web applications",
+        period: "July 2025 – Present",
+        type: "employment",
+        points: [
+          "Led the development and deployment of 7+ dynamic web applications: MLM platforms, e-commerce stores, NGO portals and student management systems.",
+          "Built with Laravel, MySQL, Python, PostgreSQL and modern frontend stacks.",
+          "Work directly with clients, turn business needs into technical features and deploy to production on cPanel or Vercel.",
+        ],
+      },
       {
         role: "Creator & Developer — LearningHub",
         context: "Independent Project (github.com/Pritamchaurasiya/Learning_Hub)",
@@ -123,24 +144,29 @@ export const portfolio: PortfolioConfig = {
     pdfNote:
       "Download the one-page PDF or print the detailed résumé.",
     professionalSummary:
-      "I turn day-to-day workflows into websites and web apps. I work directly with users, build accessible interfaces with React and Next.js, connect Django APIs to PostgreSQL and test the complete experience before deployment.",
+      "Full Stack Developer in Varanasi, working as a Software Developer at Shubham Infotech since July 2025. I build and deploy web applications with Laravel, MySQL, Python and PostgreSQL, work directly with clients and turn business needs into features people use.",
     skills: {
-      languages: ["TypeScript", "JavaScript", "Python", "Dart", "HTML5 & CSS3", "SQL"],
-      frontend: ["Next.js (App Router)", "React", "Tailwind CSS", "Flutter", "Responsive & Accessible UI"],
+      languages: ["TypeScript", "JavaScript ES6+", "Python", "Dart", "HTML5 & CSS3", "SQL"],
+      frontend: ["Next.js (App Router)", "React", "Tailwind CSS", "Bootstrap", "GSAP", "AOS", "Flutter", "Responsive & Accessible UI"],
       backendAndData: [
-        "Django & Django REST Framework (project stack)",
-        "Django Channels (project stack)",
-        "PostgreSQL (project stack)",
-        "Redis & Celery (project stack)",
+        "Django & Django REST Framework",
+        "Laravel",
+        "Flask",
+        "PostgreSQL",
+        "MySQL",
+        "Django Channels",
+        "Redis & Celery",
+        "REST APIs",
+        "MVC architecture",
       ],
-      toolingAndDevops: ["Git & GitHub", "Docker (project config)", "GitHub Actions (CI config)", "Cloudflare Pages"],
+      toolingAndDevops: ["Git & GitHub", "GitHub Actions", "Docker", "Cloudflare", "Vercel", "Render", "Neon", "AWS S3", "cPanel", "Postman", "XAMPP", "HeidiSQL"],
       currentlyDeepening: [
         "Strict TypeScript patterns",
         "WCAG 2.2 AA accessibility",
         "Automated testing & Core Web Vitals",
       ],
     },
-    certificationsNote: "No unverified certifications listed. Add confirmed certificates in src/data/portfolio.ts.",
+    certifications: ["NIELIT O-Level (Grade C)"],
     achievementsNote: "No fabricated awards or metrics listed. Add confirmed milestones in src/data/portfolio.ts.",
   },
   /**
@@ -169,34 +195,103 @@ export const portfolio: PortfolioConfig = {
     },
   ],
   /**
-   * Capability areas with the project stack behind each.
+   * The three practice areas shown on the home page.
    */
+  capabilitiesIntro: {
+    title: "Three practice areas, each treated as an engineering discipline.",
+    intro: "From data integrity to polished UI to repeatable shipping — every product I build touches all three.",
+  },
   capabilities: [
     {
       number: "01",
-      title: "Backend & Data",
+      title: "Backend & Database",
       summary:
-        "Structured APIs, relational schemas, and asynchronous workflows explored through LearningHub and backend coursework.",
-      projectStack: ["Python", "Django REST Framework", "PostgreSQL", "Redis", "Celery", "Django Channels"],
+        "Production-grade server logic with clean architecture, optimized queries, and rock-solid data integrity. Built for real user load, not just demos.",
+      projectStack: ["Python", "Django", "Laravel", "Flask", "PostgreSQL", "MySQL", "Redis", "Celery", "Django Channels", "REST APIs", "MVC Architecture"],
       personalFocus: ["REST API design", "Auth & session modeling", "Data validation"],
     },
     {
       number: "02",
-      title: "Frontend & Interface",
+      title: "Frontend & UI",
       summary:
-        "Calm editorial layouts, interactive flows, and cross-platform UI experiments built with strong typography and keyboard support.",
-      projectStack: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Flutter / Dart"],
+        "Responsive, accessible interfaces with calm typography and considered motion. Tailwind-first workflows with hand-tuned CSS where it matters.",
+      projectStack: ["HTML5", "CSS3", "JavaScript ES6+", "TypeScript", "React", "Next.js", "Tailwind CSS", "Bootstrap", "GSAP", "AOS Animation", "Flutter"],
       personalFocus: ["Semantic HTML", "Accessible components", "Responsive CSS"],
     },
     {
       number: "03",
-      title: "Development & Deployment",
+      title: "DevOps & Deployment",
       summary:
-        "Version-controlled workflows, containerized environment setup, and static/edge hosting with real verification.",
-      projectStack: ["Docker", "GitHub Actions", "Cloudflare Pages"],
-      personalFocus: ["Git & GitHub", "Browser DevTools", "Automated checks"],
+        "Version control, hosting, and shipping pipelines that don’t get in the way. From local development to production, every step is reproducible.",
+      projectStack: ["Git & GitHub", "GitHub Actions", "Docker", "Vercel", "Cloudflare", "Render", "Neon", "cPanel", "AWS S3", "XAMPP", "HeidiSQL", "Postman"],
+      personalFocus: ["Version control", "Browser DevTools", "Automated checks"],
     },
   ],
+  /**
+   * The full toolbox shown on the About page.
+   */
+  stack: {
+    title: "Tools chosen for durability, not fashion.",
+    intro: "What I reach for across client work and my own projects.",
+    groups: [
+      {
+        file: "backend.config",
+        title: "Backend",
+        items: [
+          { name: "Python", tag: "language" },
+          { name: "Django / DRF", tag: "framework" },
+          { name: "PostgreSQL", tag: "database" },
+          { name: "Laravel", tag: "framework" },
+          { name: "Flask / MySQL", tag: "secondary-stack" },
+          { name: "Celery / Redis", tag: "background-jobs" },
+          { name: "Django Channels", tag: "realtime" },
+          { name: "pytest / JWT", tag: "testing-&-auth" },
+          { name: "SQL / Indexing", tag: "db-performance" },
+          { name: "Migrations / Pooling", tag: "db-ops" },
+        ],
+      },
+      {
+        file: "frontend.config",
+        title: "Frontend",
+        items: [
+          { name: "HTML5 / CSS3", tag: "core" },
+          { name: "JavaScript ES6+", tag: "language" },
+          { name: "TypeScript", tag: "language" },
+          { name: "React / Next.js", tag: "framework" },
+          { name: "Tailwind CSS", tag: "styling" },
+          { name: "Bootstrap", tag: "ui-kit" },
+          { name: "GSAP / AOS", tag: "animation" },
+          { name: "Flutter / Dart", tag: "mobile" },
+        ],
+      },
+      {
+        file: "tools-&-workflow.config",
+        title: "Tools & workflow",
+        items: [
+          { name: "Git / GitHub", tag: "version-control" },
+          { name: "VS Code", tag: "editor" },
+          { name: "Postman", tag: "api-testing" },
+          { name: "Docker", tag: "containerization" },
+          { name: "pip-audit", tag: "security-check" },
+          { name: "Vitest / Playwright", tag: "testing" },
+          { name: "XAMPP / HeidiSQL", tag: "local-dev" },
+        ],
+      },
+      {
+        file: "deployment.config",
+        title: "Deployment",
+        items: [
+          { name: "Vercel", tag: "frontend-host" },
+          { name: "Cloudflare", tag: "edge-host" },
+          { name: "Render", tag: "backend-host" },
+          { name: "Neon", tag: "serverless-db" },
+          { name: "AWS S3", tag: "storage" },
+          { name: "GitHub Actions", tag: "ci-cd" },
+          { name: "cPanel", tag: "shared-hosting" },
+        ],
+      },
+    ],
+  },
   /**
    * Four-step development approach used across projects.
    */
@@ -531,7 +626,7 @@ export const portfolio: PortfolioConfig = {
     },
     {
       label: "Open To",
-      title: "Internships & thoughtful collaborations",
+      title: "New opportunities & collaborations",
       detail:
         "Website projects, workflow tools, open-source contributions and engineering collaborations.",
     },

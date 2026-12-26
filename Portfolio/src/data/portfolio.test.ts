@@ -19,10 +19,20 @@ describe("portfolio centralized configuration", () => {
     );
   });
 
-  it("keeps unconfirmed location, education, and resume PDF honest and editable", () => {
-    expect(portfolio.identity.location.confirmed).toBe(false);
-    expect(portfolio.education.confirmed).toBe(false);
+  it("publishes the owner-supplied profile facts and leaves the PDF URL to the build", () => {
+    expect(portfolio.identity.location).toMatchObject({ confirmed: true, value: "Varanasi, UP, India" });
+    expect(portfolio.identity.work.company).toBe("Shubham Infotech");
+    expect(portfolio.education.confirmed).toBe(true);
+    expect(portfolio.experience.items[0]?.type).toBe("employment");
+    expect(portfolio.resume.certifications).toContain("NIELIT O-Level (Grade C)");
     expect(portfolio.resume.pdfUrl).toBeNull();
+  });
+
+  it("lists every stack tool and capability chip only once", () => {
+    const unique = (values: string[]) => expect(new Set(values).size).toBe(values.length);
+    unique(portfolio.stack.groups.flatMap((group) => group.items.map((item) => item.name)));
+    unique(portfolio.capabilities.flatMap((capability) => capability.projectStack));
+    unique(Object.values(portfolio.resume.skills).flat());
   });
 
   it("includes LearningHub as featured project with demo, repo, and honest status", () => {
