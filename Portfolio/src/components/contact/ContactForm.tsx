@@ -1,6 +1,7 @@
 "use client";
 
 import { notifyOwner } from "@/lib/notifyOwner";
+import { useHydrated } from "../useHydrated";
 import { usePrepareIntake } from "./usePrepareIntake";
 import { Receipt } from "./Receipt";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -100,6 +101,7 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
   const [copied, setCopied] = useState(false);
   const { playSound } = usePortfolioUI();
   const apiBase = useApiBaseUrl();
+  const ready = useHydrated();
 
   const savedDrafts = useSyncExternalStore<readonly SavedDraft[]>(
     (onStoreChange) => {
@@ -274,7 +276,14 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
           }}>Write another message</button>
         </div>
       ) : (
-      <fieldset className="min-w-0 space-y-5" disabled={submitting}>
+      <>
+      <noscript>
+        <p>
+          The form needs JavaScript.{" "}
+          <a className="underline" href={`mailto:${portfolio.contact.email}`}>Email Pritam directly</a>
+        </p>
+      </noscript>
+      <fieldset className="min-w-0 space-y-5" disabled={!ready || submitting} aria-busy={!ready || submitting}>
       <input
         type="text"
         name="website"
@@ -579,6 +588,7 @@ export function ContactForm({ showScopeControls = false }: { showScopeControls?:
         </div>
       )}
       </fieldset>
+      </>
       )}
     </form>
   );

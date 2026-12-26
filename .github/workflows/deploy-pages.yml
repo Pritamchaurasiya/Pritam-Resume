@@ -63,6 +63,20 @@ jobs:
         if: steps.creds.outputs.ready == 'true'
         run: npm run build
 
+      # Browsers with the previous HTML still need its hashed files while
+      # the new release propagates. Never restore old HTML, app data or headers.
+      - name: Restore previous public assets
+        if: steps.creds.outputs.ready == 'true'
+        uses: actions/cache/restore@v5
+        with:
+          path: Portfolio/.next/pages-assets
+          key: pages-assets-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: pages-assets-v1-
+
+      - name: Keep the last release's immutable files available
+        if: steps.creds.outputs.ready == 'true'
+        run: node scripts/retain-assets.mjs
+
       - name: Upload to Cloudflare Pages
         if: steps.creds.outputs.ready == 'true'
         run: >
@@ -71,3 +85,10 @@ jobs:
           --branch main
           --commit-hash "$GITHUB_SHA"
           --commit-message "Deploy $GITHUB_SHA from GitHub Actions"
+
+      - name: Save only this release's public assets
+        if: steps.creds.outputs.ready == 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: Portfolio/.next/pages-assets
+          key: pages-assets-v1-${{ github.run_id }}-${{ github.run_attempt }}

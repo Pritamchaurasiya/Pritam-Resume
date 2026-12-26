@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
+import { useHydrated } from "../useHydrated";
 import Link from "@/components/IntentLink";
 import { useMemo, useState } from "react";
 import { ArrowRight, Calendar, Clock, Search, X } from "lucide-react";
 import type { BlogPost } from "@/types/blog";
 
 export function BlogFilterGrid({ posts }: { posts: readonly BlogPost[] }) {
+  const ready = useHydrated();
   const [query, setQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string>("All");
 
@@ -44,6 +46,7 @@ export function BlogFilterGrid({ posts }: { posts: readonly BlogPost[] }) {
             id="blog-search"
             name="q"
             type="search"
+            disabled={!ready}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search articles or topics..."
@@ -70,6 +73,7 @@ export function BlogFilterGrid({ posts }: { posts: readonly BlogPost[] }) {
                 key={tag}
                 type="button"
                 role="tab"
+                disabled={!ready}
                 aria-selected={active}
                 onClick={() => setSelectedTag(tag)}
                 className={`rounded-full px-3 py-1.5 font-mono text-xs transition ${
