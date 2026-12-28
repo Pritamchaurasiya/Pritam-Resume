@@ -52,11 +52,14 @@
           <strong style="font-size:0.95rem;">{{ entry.program }}</strong>
           <span class="mono muted" style="font-size:0.8rem;">{{ entry.period }}</span>
         </div>
-        <p class="muted" style="margin:0.25rem 0 0;font-size:0.82rem;">{{ entry.institution }} — {{ entry.status }}</p>
-        <p class="muted" style="margin:0.45rem 0 0;font-size:0.85rem;">{{ entry.notes }}</p>
+        <p class="muted" style="margin:0.25rem 0 0;font-size:0.82rem;">{% if entry.institution %}{{ entry.institution }} — {% endif %}{{ entry.status }}</p>
+        {% if entry.notes %}<p class="muted" style="margin:0.45rem 0 0;font-size:0.85rem;">{{ entry.notes }}</p>{% endif %}
       </div>
       {% endfor %}
     </div>
+    {% if resume_data.resume.certificationsNote %}
+    <p class="muted" style="margin:0.6rem 0 0;font-size:0.85rem;">Certification: {{ resume_data.resume.certificationsNote }}</p>
+    {% endif %}
   </section>
 
   <section>
@@ -107,10 +110,11 @@
   {% endif %}
 
   <section>
-    <h2 class="eyebrow">05 · Project Experience &amp; Learning Activities</h2>
+    <h2 class="eyebrow">05 · Experience &amp; Projects</h2>
     <p class="muted" style="margin:0 0 0.75rem;font-size:0.82rem;">{{ resume_data.experience.summaryNote }}</p>
     <div style="display:grid;gap:0.75rem;">
       {% for item in resume_data.experience.items %}
+      {% if not resume_data.featuredProject or resume_data.featuredProject.title not in item.role %}
       <div class="panel">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;">
           <strong style="font-size:0.95rem;">{{ item.role }}</strong>
@@ -123,6 +127,7 @@
           {% endfor %}
         </ul>
       </div>
+      {% endif %}
       {% endfor %}
     </div>
   </section>

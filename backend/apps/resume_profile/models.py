@@ -69,7 +69,7 @@ class ProfileConfig(models.Model):
 
 class EducationEntry(models.Model):
     profile = models.ForeignKey(ProfileConfig, on_delete=models.CASCADE, related_name="education_entries")
-    institution = models.CharField(max_length=200)
+    institution = models.CharField(max_length=200, blank=True)
     program = models.CharField(max_length=200)
     period = models.CharField(max_length=120)
     status = models.CharField(max_length=120)
@@ -90,6 +90,7 @@ class ExperienceItem(models.Model):
     class EntryType(models.TextChoices):
         PROJECT = "project-experience", "Project Experience"
         LEARNING = "learning-activity", "Learning Activity"
+        EMPLOYMENT = "employment", "Employment"
 
     profile = models.ForeignKey(ProfileConfig, on_delete=models.CASCADE, related_name="experience_items")
     role = models.CharField(max_length=200)

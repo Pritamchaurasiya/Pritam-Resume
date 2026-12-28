@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import pytest
+from django.core.cache import cache
 from django.test import override_settings
 
 from apps.analytics.models import TelemetryEvent, WebVitalMetric
 from apps.arcade.models import GameScore
+from apps.resume_profile.models import ProfileConfig
 
 
 @pytest.mark.django_db
@@ -81,7 +83,21 @@ def test_bilingual_assistant_and_truth_guard(api_client, seeded_db):
     )
     assert edu_res.status_code == 200
     assert edu_res.json()["detected_lang"] == "en"
-    assert "editable" in edu_res.json()["text"].lower()
+    assert "Varanasi" in edu_res.json()["text"]
+    assert "BCA (2025–26, Pursuing)" in edu_res.json()["text"]
+
+
+@pytest.mark.django_db
+def test_assistant_marks_unconfirmed_education_as_editable(api_client, seeded_db):
+    ProfileConfig.objects.update(education_confirmed=False, location_confirmed=False)
+    cache.clear()
+    reply = api_client.post(
+        "/api/v1/assistant/ask/",
+        data={"query": "Which college?", "preferred_lang": "en"},
+        format="json",
+    ).json()
+    assert "editable" in reply["text"].lower()
+    assert "BCA" not in reply["text"]
 
 
 @pytest.mark.django_db

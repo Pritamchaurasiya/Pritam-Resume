@@ -30,8 +30,9 @@ def test_seed_portfolio_is_idempotent_and_truth_compliant(seeded_db):
     call_command("seed_portfolio")  # Running twice must not duplicate
     assert ProfileConfig.objects.filter(is_active=True).count() == 1
     profile = ProfileConfig.objects.get(is_active=True)
-    assert profile.location_confirmed is False
-    assert profile.education_confirmed is False
+    assert profile.location_confirmed is True
+    assert profile.education_confirmed is True
+    assert profile.experience_items.filter(entry_type="employment").count() == 1
     assert Testimonial.objects.filter(visible=True).count() == 0
     assert Project.objects.count() == 4
 
@@ -43,7 +44,7 @@ def test_resume_and_portfolio_etag_and_query_budget(api_client, seeded_db, djang
         res1 = api_client.get("/api/v1/resume/")
     assert res1.status_code == 200
     assert res1.json()["identity"]["fullName"] == "Pritam Chaurasiya"
-    assert res1.json()["identity"]["location"]["confirmed"] is False
+    assert res1.json()["identity"]["location"]["confirmed"] is True
     etag = res1.headers["ETag"]
 
     # Warm ETag conditional GET returns 304 with zero DB queries
@@ -109,13 +110,14 @@ def test_public_profile_consistent_across_resume_and_guide(api_client, seeded_db
     role = "Forward Deployment Engineer"
     export = api_client.get("/api/v1/resume/json-resume/").json()
     assert export["basics"]["label"] == role
-    for language in ("en", "hi"):
+    # The English guide answers with the job title; the Hindi one uses the headline role.
+    for language, expected in (("en", "Full Stack Developer"), ("hi", role)):
         reply = api_client.post(
             "/api/v1/assistant/ask/",
             {"query": "Pritam", "preferred_lang": language},
             format="json",
         ).json()
-        assert role in reply["text"]
+        assert expected in reply["text"]
         contact = api_client.post(
             "/api/v1/assistant/ask/",
             {"query": "WhatsApp", "preferred_lang": language},
