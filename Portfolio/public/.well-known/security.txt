@@ -1,0 +1,5 @@
+Contact: mailto:pritamgamingxyz@gmail.com
+Expires: 2027-12-29T00:00:00.000Z
+Preferred-Languages: en, hi
+Canonical: https://pritam-resume.pages.dev/.well-known/security.txt
+Policy: https://github.com/Pritamchaurasiya/Pritam-Resume/blob/main/SECURITY.md

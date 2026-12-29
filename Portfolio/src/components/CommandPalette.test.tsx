@@ -45,10 +45,10 @@ describe("CommandPalette", () => {
     const dialog = screen.getByRole("dialog", { name: "Command palette" });
     expect(dialog).toBeInTheDocument();
     expect(dialog).toHaveAttribute("aria-modal", "true");
-    // The palette ships 22 commands across Navigate, Connect, Actions, Preferences.
+    // The palette ships 24 commands across Navigate, Connect, Actions, Preferences.
     // Note: each option's accessible name appends its hint (e.g. "Go to Home /").
     const labels = options().map((o) => o.textContent ?? "");
-    expect(labels).toHaveLength(23);
+    expect(labels).toHaveLength(24);
     expect(labels).toEqual(
       expect.arrayContaining([
         expect.stringContaining("Go to Home"),
@@ -61,6 +61,7 @@ describe("CommandPalette", () => {
         expect.stringContaining("Open Playground"),
         expect.stringContaining("Open About"),
         expect.stringContaining("Open Résumé"),
+        expect.stringContaining("Open QR & Share Studio"),
         expect.stringContaining("Open Contact"),
         expect.stringContaining("Request a WhatsApp reply"),
         expect.stringContaining("Open Games Arcade"),
@@ -79,7 +80,7 @@ describe("CommandPalette", () => {
   it("filters commands by label, keywords, and group", () => {
     render(<PortfolioProviders><CommandPalette /></PortfolioProviders>);
     openPalette();
-    expect(options()).toHaveLength(23);
+    expect(options()).toHaveLength(24);
 
     const input = screen.getByLabelText("Search commands");
     act(() => {
@@ -91,7 +92,7 @@ describe("CommandPalette", () => {
     act(() => {
       fireEvent.change(input, { target: { value: "navigate" } });
     });
-    expect(options()).toHaveLength(14);
+    expect(options()).toHaveLength(15);
 
     act(() => {
       fireEvent.change(input, { target: { value: "preferences" } });
@@ -108,7 +109,7 @@ describe("CommandPalette", () => {
   it("navigates with ArrowDown and ArrowUp with wrapping", () => {
     render(<PortfolioProviders><CommandPalette /></PortfolioProviders>);
     openPalette();
-    expect(options()).toHaveLength(23);
+    expect(options()).toHaveLength(24);
     expect(selectedIdx()).toBe(0);
     const input = screen.getByLabelText("Search commands");
 

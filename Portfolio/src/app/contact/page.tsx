@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/pageMetadata";
+import Link from "@/components/IntentLink";
 import { RequestLink } from "@/components/RequestLink";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
@@ -74,6 +75,33 @@ export default function ContactPage() {
                   <strong>3. Keep your reference.</strong> After submission, I’ll review the details and reply using your chosen contact method.
                 </li>
               </ol>
+            </div>
+
+            <div className="editorial-card flex flex-wrap items-center gap-4 p-5">
+              <div className="inline-flex shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-white p-1.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/qr/pritam-qr-vcard.svg"
+                  alt="vCard QR code to save Pritam Chaurasiya contact details"
+                  width={84}
+                  height={84}
+                  loading="lazy"
+                  className="h-[84px] w-[84px]"
+                />
+              </div>
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="section-eyebrow">Save Contact QR</p>
+                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                  Scan to add Pritam straight to phone contacts (vCard 3.0), or explore all branded QR designs.
+                </p>
+                <Link
+                  href="/qr/"
+                  className="inline-flex items-center gap-1 pt-1 font-mono text-xs font-medium text-[var(--accent)] hover:underline"
+                >
+                  <span>Open QR &amp; Share Studio</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
 

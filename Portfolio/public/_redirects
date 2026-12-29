@@ -1,0 +1,14 @@
+# Friendly short links for easy sharing & search discovery on Cloudflare Pages
+/share /qr/ 301
+/share/ /qr/ 301
+/card /qr/ 301
+/card/ /qr/ 301
+/qr-code /qr/ 301
+/qr-code/ /qr/ 301
+/cv /resume/ 301
+/cv/ /resume/ 301
+/projects /work/ 301
+/projects/ /work/ 301
+/portfolio /work/ 301
+/portfolio/ /work/ 301
+/resume.pdf /pritam-resume.pdf 301

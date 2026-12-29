@@ -1,0 +1,13 @@
+/* TEAM */
+Creator & Engineer: Pritam Chaurasiya
+Role: Forward Deployment Engineer
+Site: https://pritam-resume.pages.dev/
+Email: pritamgamingxyz@gmail.com
+GitHub: https://github.com/Pritamchaurasiya
+LinkedIn: https://www.linkedin.com/in/pritam-chaurasiya-261a13367
+
+/* SITE */
+Languages: English, Hindi
+Standards: HTML5, CSS3, TypeScript, WCAG 2.2 AA
+Stack: Next.js (App Router static export), React, Tailwind CSS, Cloudflare Pages
+Source: https://github.com/Pritamchaurasiya/Pritam-Resume

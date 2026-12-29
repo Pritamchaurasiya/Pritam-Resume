@@ -1,16 +1,24 @@
 import type { PortfolioConfig } from "@/types/portfolio";
 
+function normalizeBase(siteUrl: string): string {
+  return siteUrl.replace(/\/$/, "");
+}
+
 export function generatePersonSchema(portfolio: PortfolioConfig) {
+  const base = normalizeBase(portfolio.siteUrl);
   return {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": `${base}/#person`,
     name: portfolio.identity.fullName,
-    url: portfolio.siteUrl,
+    alternateName: portfolio.identity.wordmark.replace(/\.$/, ""),
+    url: `${base}/`,
     email: `mailto:${portfolio.contact.email}`,
-    image: `${portfolio.siteUrl}${portfolio.identity.portraitSrc}`,
+    image: `${base}${portfolio.identity.portraitSrc}`,
     jobTitle: portfolio.identity.positioning,
     description: portfolio.identity.aboutSupporting,
     sameAs: [portfolio.contact.githubUrl, portfolio.contact.linkedinUrl],
+    knowsLanguage: ["en", "hi"],
     alumniOf: portfolio.education.confirmed
       ? {
           "@type": "EducationalOrganization",
@@ -22,16 +30,44 @@ export function generatePersonSchema(portfolio: PortfolioConfig) {
 }
 
 export function generateWebSiteSchema(portfolio: PortfolioConfig) {
+  const base = normalizeBase(portfolio.siteUrl);
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${base}/#website`,
     name: `${portfolio.identity.fullName} Portfolio`,
-    url: portfolio.siteUrl,
+    url: `${base}/`,
     description: portfolio.identity.heroHeadline,
-    author: {
-      "@type": "Person",
-      name: portfolio.identity.fullName,
-    },
+    inLanguage: "en",
+    author: { "@id": `${base}/#person` },
+    publisher: { "@id": `${base}/#person` },
+  };
+}
+
+/**
+ * Connected site-wide Schema.org @graph using only verified portfolio facts
+ * and stable @id references so entities stay linked across pages.
+ */
+export function generateSiteGraphSchema(portfolio: PortfolioConfig) {
+  const base = normalizeBase(portfolio.siteUrl);
+  const person = { ...generatePersonSchema(portfolio) };
+  const website = { ...generateWebSiteSchema(portfolio) };
+  delete (person as { "@context"?: string })["@context"];
+  delete (website as { "@context"?: string })["@context"];
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      person,
+      website,
+      {
+        "@type": "ProfilePage",
+        "@id": `${base}/#profilepage`,
+        url: `${base}/`,
+        name: `${portfolio.identity.fullName} — ${portfolio.identity.positioning}`,
+        isPartOf: { "@id": `${base}/#website` },
+        mainEntity: { "@id": `${base}/#person` },
+      },
+    ],
   };
 }
 
@@ -59,6 +95,7 @@ export function generateProjectSchema(
   },
   siteUrl: string
 ) {
+  const base = normalizeBase(siteUrl);
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -66,12 +103,13 @@ export function generateProjectSchema(
     description: project.description,
     applicationCategory: "WebApplication",
     operatingSystem: "Web",
+    author: { "@id": `${base}/#person` },
     offers: {
       "@type": "Offer",
       price: "0",
       priceCurrency: "USD",
     },
-    screenshot: project.image ? `${siteUrl}${project.image}` : undefined,
+    screenshot: project.image ? `${base}${project.image}` : undefined,
     url: project.liveUrl,
     codeRepository: project.githubUrl,
     programmingLanguage: project.technologies,
@@ -100,19 +138,19 @@ export function generateArticleSchema(article: {
     dateModified: article.dateModified || article.datePublished,
     image: article.image,
     url: article.url,
+    mainEntityOfPage: article.url,
   };
 }
 
 export function generateOrganizationSchema(portfolio: PortfolioConfig) {
+  const base = normalizeBase(portfolio.siteUrl);
   return {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
+    url: `${base}/about/`,
+    isPartOf: { "@id": `${base}/#website` },
     mainEntity: {
-      "@type": "Person",
-      name: portfolio.identity.fullName,
-      url: portfolio.siteUrl,
-      image: `${portfolio.siteUrl}${portfolio.identity.portraitSrc}`,
-      sameAs: [portfolio.contact.githubUrl, portfolio.contact.linkedinUrl],
+      "@id": `${base}/#person`,
     },
   };
 }

@@ -32,6 +32,7 @@ export const footerMoreNav: NavItem[] = [
   { label: "Uses", href: "/uses/" },
   { label: "Games", href: "/games/" },
   { label: "Résumé", href: "/resume/" },
+  { label: "QR & Share", href: "/qr/" },
   { label: "Colophon", href: "/colophon/" },
   { label: "Contact", href: "/contact/" },
 ];

@@ -22,6 +22,34 @@
 /intro/*
   Cache-Control: public, max-age=2592000, must-revalidate
 
+# QR assets - Cache for 1 week and allow cross-origin embedding (GitHub README, email, docs)
+/qr/*
+  Cache-Control: public, max-age=604800, must-revalidate
+  Cross-Origin-Resource-Policy: cross-origin
+
+# Search, crawler & discovery files
+/robots.txt
+  Cache-Control: public, max-age=3600, must-revalidate
+  Content-Type: text/plain; charset=utf-8
+
+/sitemap.xml
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/llms.txt
+  Cache-Control: public, max-age=3600, must-revalidate
+  Content-Type: text/plain; charset=utf-8
+
+/humans.txt
+  Cache-Control: public, max-age=86400, must-revalidate
+  Content-Type: text/plain; charset=utf-8
+
+/.well-known/security.txt
+  Cache-Control: public, max-age=86400, must-revalidate
+  Content-Type: text/plain; charset=utf-8
+
+/pritam-resume.pdf
+  Cache-Control: public, max-age=3600, must-revalidate
+
 # Revalidate app metadata
 /app.webmanifest
   Cache-Control: no-cache

@@ -135,3 +135,28 @@ for (const file of assets) {
   if (file.startsWith("/images/")) await sharp("out" + file).metadata();
 }
 console.log("Verified", assets.size, "linked assets across the site");
+
+// Verify static QR pack and crawler/discovery files are present in export output.
+const requiredStatic = [
+  "out/llms.txt",
+  "out/humans.txt",
+  "out/.well-known/security.txt",
+  "out/_headers",
+  "out/_redirects",
+  "out/qr/pritam-qr-editorial.svg",
+  "out/qr/pritam-qr-editorial.png",
+  "out/qr/pritam-qr-obsidian.svg",
+  "out/qr/pritam-qr-obsidian.png",
+  "out/qr/pritam-qr-coral.svg",
+  "out/qr/pritam-qr-coral.png",
+  "out/qr/pritam-qr-resume.svg",
+  "out/qr/pritam-qr-resume.png",
+  "out/qr/pritam-qr-vcard.svg",
+  "out/qr/pritam-qr-vcard.png",
+  "out/qr/pritam-business-card.svg",
+  "out/qr/pritam-business-card.png",
+  "out/qr/pritam-qr-poster.svg",
+  "out/qr/pritam-qr-poster.png",
+];
+for (const file of requiredStatic) await access(file);
+console.log("Verified", requiredStatic.length, "QR & discovery static files");

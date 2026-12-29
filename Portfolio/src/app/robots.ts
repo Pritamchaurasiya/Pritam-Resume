@@ -4,6 +4,7 @@ import { portfolio } from "@/data/portfolio";
 export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
+  const base = portfolio.siteUrl.replace(/\/$/, "");
   return {
     rules: [
       {
@@ -12,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin/", "/internal/", "/private/", "/api/"],
       },
     ],
-    sitemap: `${portfolio.siteUrl}/sitemap.xml`,
+    sitemap: `${base}/sitemap.xml`,
+    host: base,
   };
 }
