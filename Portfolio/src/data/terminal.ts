@@ -123,6 +123,7 @@ export function runTerminalCommand(rawInput: string): TerminalEntry {
           "/about/      Bio, interests & independent study",
           "/approach/   4-stage model & 19-step workflow lifecycle",
           "/resume/     Online printable A4 résumé",
+          "/qr/         Branded QR codes, vCard QR, business card & share poster",
           "/contact/    Project inquiry builder, mailto composer & FAQ",
           "/colophon/   Architecture rules, tokens & this CLI",
           "/games/      4-game arcade (Pi Rush, Reaction, Memory, Orbit)",

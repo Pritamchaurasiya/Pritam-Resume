@@ -7,6 +7,7 @@ import { portfolio, getFeaturedProject } from "@/data/portfolio";
 import { FeaturedCaseStudy } from "@/components/work/FeaturedCaseStudy";
 import { WorkCatalog } from "@/components/WorkCatalog";
 import { Reveal } from "@/components/motion/Reveal";
+import { generateBreadcrumbSchema } from "@/lib/seo";
 
 export const metadata = pageMetadata("/work/", "Web Development Projects", "Explore LearningHub, Django APIs, browser games and the design of this Next.js portfolio. View demos, project architecture and source code.");
 
@@ -16,9 +17,17 @@ export default function WorkPage() {
   const verifiedCount = portfolio.projects.filter((p) => p.status === "verified").length;
   const inProgressCount = portfolio.projects.filter((p) => p.status === "in-progress").length;
   const uniqueTechCount = new Set(portfolio.projects.flatMap((p) => p.technologies)).size;
+  const breadcrumb = generateBreadcrumbSchema([
+    { name: "Home", url: `${portfolio.siteUrl}/` },
+    { name: "Work", url: `${portfolio.siteUrl}/work/` },
+  ]);
 
   return (
     <MotionFeatures>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+      />
       <div className="pt-12 sm:pt-16">
         <div className="editorial-container space-y-16">
           <header className="space-y-8 border-b border-[var(--border)] pb-8">

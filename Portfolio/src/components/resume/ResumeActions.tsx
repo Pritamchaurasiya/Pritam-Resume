@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import * as m from "motion/react-m";
-import { Check, Contact, Copy, Download, FileCode2, FileJson, Printer } from "lucide-react";
+import { Check, Contact, Copy, Download, FileCode2, FileJson, Printer, QrCode } from "lucide-react";
+import Link from "@/components/IntentLink";
 import { portfolio } from "@/data/portfolio";
 import { buildMarkdownResume, buildPlainTextResume, buildVCard } from "@/lib/resumeExport";
 import { useOptionalPortfolioUI, usePortfolioUI } from "@/components/providers/PortfolioProviders";
@@ -103,6 +104,11 @@ export function ResumeActions() {
         <Contact className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
         <span>Save contact</span>
       </button>
+
+      <Link href="/qr/" className={extra}>
+        <QrCode className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+        <span>QR &amp; Share</span>
+      </Link>
 
       <button type="button" className={extra} onClick={() => save(buildMarkdownResume(), "text/markdown;charset=utf-8", "Pritam-Chaurasiya-Resume.md")}>
         <FileCode2 className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />

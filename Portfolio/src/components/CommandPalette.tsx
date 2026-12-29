@@ -18,6 +18,7 @@ import {
   Mail,
   MessageSquare,
   Palette,
+  QrCode,
   Search,
   Sparkles,
   SunMoon,
@@ -144,6 +145,18 @@ function CommandPaletteDialog() {
         perform: () => {
           setPaletteOpen(false);
           router.push("/resume/");
+        },
+      },
+      {
+        id: "qr",
+        label: "Open QR & Share Studio",
+        hint: "/qr",
+        group: "Navigate",
+        keywords: "qr code scan share card vcard poster business card download print",
+        icon: QrCode,
+        perform: () => {
+          setPaletteOpen(false);
+          router.push("/qr/");
         },
       },
       {

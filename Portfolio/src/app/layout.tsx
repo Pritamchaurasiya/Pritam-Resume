@@ -12,6 +12,7 @@ import { CardSpotlight } from "@/components/layout/CardSpotlight";
 import { MagneticActions } from "@/components/layout/MagneticActions";
 import { PerformanceMonitor } from "@/lib/performance";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/themeBootstrap";
+import { generateSiteGraphSchema } from "@/lib/seo";
 
 const plusJakartaSans = localFont({
   src: "../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
@@ -62,27 +63,7 @@ export const metadata: Metadata = {
   },
 };
 
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Person",
-      name: portfolio.identity.fullName,
-      url: portfolio.siteUrl,
-      email: `mailto:${portfolio.contact.email}`,
-      image: portfolio.siteUrl + portfolio.identity.portraitSrc,
-      jobTitle: portfolio.identity.positioning,
-      sameAs: [portfolio.contact.githubUrl, portfolio.contact.linkedinUrl],
-      description: portfolio.identity.aboutSupporting,
-    },
-    {
-      "@type": "WebSite",
-      name: `${portfolio.identity.fullName} Portfolio`,
-      url: portfolio.siteUrl,
-      description: portfolio.identity.heroHeadline,
-    },
-  ],
-};
+const structuredData = generateSiteGraphSchema(portfolio);
 
 export default function RootLayout({
   children,
