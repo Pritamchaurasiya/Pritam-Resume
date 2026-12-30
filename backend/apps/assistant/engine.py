@@ -124,16 +124,21 @@ def answer_from_database(raw_query: str, preferred_lang: str = "en") -> dict[str
         }
 
     if any(k in q for k in ("education", "college", "degree", "location", "city", "study")):
-        loc_confirmed = identity.get("location", {}).get("confirmed", False)
-        edu_confirmed = education.get("confirmed", False)
+        location = identity.get("location", {})
+        loc_confirmed = location.get("confirmed", False)
+        studies = "; ".join(
+            f"{entry['program']} ({entry['period']}, {entry['status']})"
+            for entry in education.get("entries", [])
+            if entry.get("confirmed")
+        )
+        edu_confirmed = education.get("confirmed", False) and bool(studies)
         if lang == "hi":
-            loc_msg = identity["location"]["value"] if loc_confirmed else "Location abhi editable/pending confirmation hai"
-            edu_msg = "Education details verified hain" if edu_confirmed else "Education section abhi editable placeholder hai (unconfirmed details fabricate nahi ki gayi hain)"
-            text = f"Truth & Attribution Rule ke mutabik: {loc_msg}, aur {edu_msg}."
+            loc_msg = f"Pritam {location['value']} se hain" if loc_confirmed else "Location abhi editable/pending confirmation hai"
+            edu_msg = f"Education: {studies}" if edu_confirmed else "Education section abhi editable placeholder hai (unconfirmed details fabricate nahi ki gayi hain)"
         else:
-            loc_msg = identity["location"]["value"] if loc_confirmed else "Location is editable (pending confirmation)"
-            edu_msg = "Education details are verified" if edu_confirmed else "Education remains an editable placeholder until confirmed"
-            text = f"Following strict factual honesty: {loc_msg}; {edu_msg}."
+            loc_msg = f"Pritam is based in {location['value']}" if loc_confirmed else "Location is editable (pending confirmation)"
+            edu_msg = f"Education: {studies}" if edu_confirmed else "Education remains an editable placeholder until confirmed"
+        text = f"{loc_msg}. {edu_msg}."
         return {
             "text": text,
             "detected_lang": lang,

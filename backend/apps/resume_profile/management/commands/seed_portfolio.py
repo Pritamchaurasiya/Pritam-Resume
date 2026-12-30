@@ -5,6 +5,7 @@ from __future__ import annotations
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from apps.resume_profile import facts_2026_12 as facts
 from apps.resume_profile.models import (
     ApproachStep,
     Capability,
@@ -42,9 +43,7 @@ class Command(BaseCommand):
                 "hero_supporting": (
                     "I work with you to map out a customer journey, build a working preview and put it online."
                 ),
-                "about_supporting": (
-                    "I’m Pritam Chaurasiya, a Forward Deployment Engineer. I work directly with you to understand how you handle enquiries, bookings or orders. Then I build the website, connect it to your tools and test the whole journey with you before launch."
-                ),
+                "about_supporting": facts.PROFILE_TEXT["about_supporting"][1],
                 "portrait_src": "/images/pritam-portrait.jpg",
                 "portrait_alt": "Portrait of Pritam Chaurasiya",
                 "current_focus": "Web engineering, full-stack product architecture & practical software design",
@@ -55,14 +54,8 @@ class Command(BaseCommand):
                     "Clean user interfaces",
                     "Backend systems & APIs",
                 ],
-                "availability_value": "Open to student collaborations & entry-level learning opportunities (editable)",
-                "availability_confirmed": False,
-                "availability_note": (
-                    "Confirm your availability status before publishing a recruiting badge."
-                ),
-                "location_value": "To be confirmed (editable)",
-                "location_confirmed": False,
-                "location_note": "Add your confirmed city or region when ready to publish.",
+                **facts.AVAILABILITY,
+                **facts.LOCATION,
                 "email": "pritamgamingxyz@gmail.com",
                 "github_url": "https://github.com/Pritamchaurasiya",
                 "github_handle": "github.com/Pritamchaurasiya",
@@ -72,21 +65,15 @@ class Command(BaseCommand):
                 "contact_subtext": (
                     "Reach out via the inquiry form, email directly, or connect via GitHub and LinkedIn."
                 ),
-                "education_confirmed": False,
-                "education_notice": (
-                    "Editable education section — add confirmed institution, program, and academic dates in Django Admin or config."
-                ),
-                "experience_summary_note": (
-                    "Verified project work and self-directed engineering practice — no invented employment, client contracts, or inflated timelines."
-                ),
-                "professional_summary": (
-                    "I turn day-to-day workflows into websites and web apps. I work directly with users, build accessible interfaces with React and Next.js, connect Django APIs to PostgreSQL and test the complete experience before deployment."
-                ),
+                "education_confirmed": True,
+                "education_notice": facts.PROFILE_TEXT["education_notice"][1],
+                "experience_summary_note": facts.PROFILE_TEXT["experience_summary_note"][1],
+                "professional_summary": facts.PROFILE_TEXT["professional_summary"][1],
                 "pdf_note": (
                     "Download a dynamically generated A4 PDF résumé or use Print / Save as PDF."
                 ),
-                "certifications_note": "No unverified certifications listed. Add confirmed certificates when available.",
-                "achievements_note": "No fabricated awards or metrics listed. Add confirmed milestones when available.",
+                "certifications_note": facts.PROFILE_TEXT["certifications_note"][1],
+                "achievements_note": facts.PROFILE_TEXT["achievements_note"][1],
                 "colophon_summary": (
                     "Designed and engineered as a warm, light-first editorial portfolio in Next.js 16 App Router "
                     "paired with an ultra-fast Python Django 5 + DRF backend."
@@ -102,23 +89,12 @@ class Command(BaseCommand):
 
         # Replace child collections cleanly for idempotent re-seeding
         profile.education_entries.all().delete()
-        EducationEntry.objects.create(
-            profile=profile,
-            institution="[Institution name — editable]",
-            program="[Degree / academic program — editable]",
-            period="[Session dates — editable]",
-            status="Placeholder pending confirmation",
-            notes=(
-                "Focusing independently on software engineering fundamentals, web development, "
-                "data structures, and full-stack product building."
-            ),
-            confirmed=False,
-            sort_order=1,
-        )
+        EducationEntry.objects.create(profile=profile, sort_order=1, **facts.EDUCATION)
 
         profile.experience_items.all().delete()
         ExperienceItem.objects.bulk_create(
             [
+                ExperienceItem(profile=profile, sort_order=1, **facts.EMPLOYMENT),
                 ExperienceItem(
                     profile=profile,
                     role="Creator & Developer — LearningHub",
@@ -130,7 +106,7 @@ class Command(BaseCommand):
                         "Working across a Django REST Framework backend (modular domain apps for users, courses, ebooks, tests, and AI tutor) and Flutter / React web interfaces.",
                         "Deployed a public web preview on Cloudflare Pages (learninghub-385.pages.dev) with container and CI configuration in the repository.",
                     ],
-                    sort_order=1,
+                    sort_order=2,
                 ),
                 ExperienceItem(
                     profile=profile,
@@ -142,7 +118,7 @@ class Command(BaseCommand):
                         "Building accessible, responsive web interfaces using Next.js App Router, React, TypeScript, and Tailwind CSS.",
                         "Practicing API design, relational data modeling with PostgreSQL/SQLite WAL, background task queues with Celery/Redis, and automated verification.",
                     ],
-                    sort_order=2,
+                    sort_order=3,
                 ),
             ]
         )
@@ -152,48 +128,12 @@ class Command(BaseCommand):
             [
                 SkillGroup(
                     profile=profile,
-                    key=SkillGroup.CategoryKey.LANGUAGES,
-                    label="Languages",
-                    items=["TypeScript", "JavaScript", "Python", "Dart", "HTML5 & CSS3", "SQL"],
-                    sort_order=1,
-                ),
-                SkillGroup(
-                    profile=profile,
-                    key=SkillGroup.CategoryKey.FRONTEND,
-                    label="Frontend",
-                    items=["Next.js (App Router)", "React", "Tailwind CSS", "Flutter", "Responsive & Accessible UI"],
-                    sort_order=2,
-                ),
-                SkillGroup(
-                    profile=profile,
-                    key=SkillGroup.CategoryKey.BACKEND_DATA,
-                    label="Backend & Data",
-                    items=[
-                        "Django & Django REST Framework (project stack)",
-                        "Django Channels (project stack)",
-                        "PostgreSQL & SQLite WAL (project stack)",
-                        "Redis & Celery (project stack)",
-                    ],
-                    sort_order=3,
-                ),
-                SkillGroup(
-                    profile=profile,
-                    key=SkillGroup.CategoryKey.TOOLING,
-                    label="Tooling & DevOps",
-                    items=["Git & GitHub", "Docker (project config)", "GitHub Actions (CI config)", "Cloudflare Pages"],
-                    sort_order=4,
-                ),
-                SkillGroup(
-                    profile=profile,
-                    key=SkillGroup.CategoryKey.DEEPENING,
-                    label="Currently Deepening",
-                    items=[
-                        "Strict TypeScript & Python typing",
-                        "WCAG 2.2 AA accessibility",
-                        "Automated testing & Core Web Vitals",
-                    ],
-                    sort_order=5,
-                ),
+                    key=key,
+                    label=key.label,
+                    items=facts.SKILLS[key.value][1],
+                    sort_order=position,
+                )
+                for position, key in enumerate(SkillGroup.CategoryKey, start=1)
             ]
         )
 
@@ -376,33 +316,10 @@ class Command(BaseCommand):
         profile.capabilities.all().delete()
         Capability.objects.bulk_create(
             [
-                Capability(
-                    profile=profile,
-                    number="01",
-                    title="Backend & Data",
-                    summary="Structured APIs, relational schemas, and asynchronous workflows explored through LearningHub and backend coursework.",
-                    project_stack=["Python", "Django REST Framework", "PostgreSQL", "Redis", "Celery", "Django Channels"],
-                    personal_focus=["REST API design", "Auth & session modeling", "Data validation"],
-                    sort_order=1,
-                ),
-                Capability(
-                    profile=profile,
-                    number="02",
-                    title="Frontend & Interface",
-                    summary="Calm editorial layouts, interactive flows, and cross-platform UI experiments built with strong typography and keyboard support.",
-                    project_stack=["React", "Next.js", "TypeScript", "Tailwind CSS", "Flutter / Dart"],
-                    personal_focus=["Semantic HTML", "Accessible components", "Responsive CSS"],
-                    sort_order=2,
-                ),
-                Capability(
-                    profile=profile,
-                    number="03",
-                    title="Development & Deployment",
-                    summary="Version-controlled workflows, containerized environment setup, and static/edge hosting with real verification.",
-                    project_stack=["Docker", "GitHub Actions", "Cloudflare Pages"],
-                    personal_focus=["Git & GitHub", "Browser DevTools", "Automated checks"],
-                    sort_order=3,
-                ),
+                Capability(profile=profile, number=number, sort_order=position, **current)
+                for position, (number, (_, current)) in enumerate(
+                    facts.CAPABILITIES.items(), start=1
+                )
             ]
         )
 
@@ -423,7 +340,7 @@ class Command(BaseCommand):
                 NowItem(profile=profile, label="Building", title="LearningHub (In Progress)", detail="Refining structured lesson flows, AI-assisted tutoring interactions, and backend reliability.", sort_order=2),
                 NowItem(profile=profile, label="Engineering Discipline", title="Testing, accessibility & performance", detail="Practicing strict types, automated test suites, keyboard navigation, and sub-15ms API responses.", sort_order=3),
                 NowItem(profile=profile, label="Exploring", title="Django REST Framework · PostgreSQL · Docker", detail="Studying backend request lifecycles, Redis caching, Celery workers, and reproducible containers.", sort_order=4),
-                NowItem(profile=profile, label="Open To", title="Internships & thoughtful collaborations", detail="Student developer internships, engineering mentorship, and open-source learning.", sort_order=5),
+                NowItem(profile=profile, label="Open To", sort_order=5, **facts.OPEN_TO),
             ]
         )
 
@@ -452,7 +369,7 @@ class Command(BaseCommand):
         FaqItem.objects.bulk_create(
             [
                 FaqItem(profile=profile, question="How does sending a message from this site work?", answer="Submissions store safely in the Django inquiry API with idempotency protection and spam checks, with an instant mailto: composer fallback when running offline.", sort_order=1),
-                FaqItem(profile=profile, question="What kind of opportunities or projects is Pritam looking for?", answer="Student developer internships, learning-oriented software engineering collaborations, web application prototypes, and constructive feedback.", sort_order=2),
+                FaqItem(profile=profile, question="What kind of opportunities or projects is Pritam looking for?", answer=facts.FAQ_ANSWER, sort_order=2),
                 FaqItem(profile=profile, question="Which technologies are actively used vs. documented in LearningHub?", answer="This portfolio combines Next.js 16, React 19, TypeScript, Tailwind CSS, and a Django 5 + DRF backend. LearningHub documents Flutter/Dart, Django REST Framework, PostgreSQL, Redis, Celery, Django Channels, Docker, and GitHub Actions.", sort_order=3),
             ]
         )

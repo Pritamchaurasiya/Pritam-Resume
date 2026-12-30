@@ -37,6 +37,20 @@ def _safe(text: Any) -> str:
     return escape(str(text or ""))
 
 
+def _institution_line(entry: dict[str, Any]) -> str:
+    return " — ".join(filter(None, [entry.get("institution"), entry.get("status")]))
+
+
+def _experience_items(resume_payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """Experience entries, minus the one that repeats the featured project section."""
+    title = (resume_payload.get("featuredProject") or {}).get("title")
+    return [
+        item
+        for item in resume_payload.get("experience", {}).get("items", [])
+        if not title or title not in item.get("role", "")
+    ]
+
+
 def _build_pdf_bytes_uncached(resume_payload: dict[str, Any]) -> bytes:
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(
@@ -201,10 +215,29 @@ def _build_pdf_bytes_uncached(resume_payload: dict[str, Any]) -> bytes:
     story.append(skill_table)
     story.append(Spacer(1, 5))
 
-    # 03 Featured Project
+    # 03 Experience
+    story.append(Paragraph("03 · EXPERIENCE &amp; PROJECTS", eyebrow_style))
+    if experience.get("summaryNote"):
+        story.append(Paragraph(_safe(experience["summaryNote"]), muted_style))
+        story.append(Spacer(1, 3))
+    for item in _experience_items(resume_payload):
+        exp_block: list[Any] = [
+            Paragraph(
+                f"{_safe(item.get('role'))} <font name='Courier' size='8' color='#68635C'>({ _safe(item.get('period')) })</font>",
+                item_title_style,
+            ),
+            Paragraph(f"<font name='Courier' size='8' color='#D94E34'>{_safe(item.get('context'))}</font>", muted_style),
+        ]
+        for pt in item.get("points", []):
+            exp_block.append(Paragraph(f"• {_safe(pt)}", muted_style))
+        exp_block.append(Spacer(1, 4))
+        story.append(KeepTogether(exp_block))
+    story.append(Spacer(1, 2))
+
+    # 04 Featured Project
     if featured:
         proj_block: list[Any] = [
-            Paragraph("03 · FEATURED PROJECT", eyebrow_style),
+            Paragraph("04 · FEATURED PROJECT", eyebrow_style),
             Paragraph(
                 f"{_safe(featured.get('title'))} <font name='Courier' size='8' color='#D94E34'>[{_safe(featured.get('statusLabel'))}]</font>",
                 item_title_style,
@@ -227,24 +260,6 @@ def _build_pdf_bytes_uncached(resume_payload: dict[str, Any]) -> bytes:
         story.append(KeepTogether(proj_block))
         story.append(Spacer(1, 5))
 
-    # 04 Experience
-    story.append(Paragraph("04 · PROJECT EXPERIENCE &amp; LEARNING ACTIVITIES", eyebrow_style))
-    if experience.get("summaryNote"):
-        story.append(Paragraph(_safe(experience["summaryNote"]), muted_style))
-        story.append(Spacer(1, 3))
-    for item in experience.get("items", []):
-        exp_block: list[Any] = [
-            Paragraph(
-                f"{_safe(item.get('role'))} <font name='Courier' size='8' color='#68635C'>({ _safe(item.get('period')) })</font>",
-                item_title_style,
-            ),
-            Paragraph(f"<font name='Courier' size='8' color='#D94E34'>{_safe(item.get('context'))}</font>", muted_style),
-        ]
-        for pt in item.get("points", []):
-            exp_block.append(Paragraph(f"• {_safe(pt)}", muted_style))
-        exp_block.append(Spacer(1, 4))
-        story.append(KeepTogether(exp_block))
-
     # 05 Education
     story.append(Paragraph("05 · EDUCATION", eyebrow_style))
     for entry in education.get("entries", []):
@@ -253,19 +268,21 @@ def _build_pdf_bytes_uncached(resume_payload: dict[str, Any]) -> bytes:
                 f"{_safe(entry.get('program'))} <font name='Courier' size='8' color='#68635C'>({ _safe(entry.get('period')) })</font>",
                 item_title_style,
             ),
-            Paragraph(f"{_safe(entry.get('institution'))} — {_safe(entry.get('status'))}", muted_style),
-            Paragraph(_safe(entry.get("notes", "")), muted_style),
+            Paragraph(_safe(_institution_line(entry)), muted_style),
         ]
+        if entry.get("notes"):
+            edu_block.append(Paragraph(_safe(entry["notes"]), muted_style))
         story.append(KeepTogether(edu_block))
 
-    # Honesty notes footer
-    story.append(Spacer(1, 6))
-    story.append(HRFlowable(width="100%", thickness=0.5, color=HAIRLINE, spaceAfter=4))
-    footer_notes = " | ".join(
-        filter(None, [resume.get("certificationsNote"), resume.get("achievementsNote")])
-    )
-    if footer_notes:
-        story.append(Paragraph(_safe(footer_notes), muted_style))
+    if resume.get("certificationsNote"):
+        story.append(
+            Paragraph(f"Certification: {_safe(resume['certificationsNote'])}", muted_style)
+        )
+
+    if resume.get("achievementsNote"):
+        story.append(Spacer(1, 6))
+        story.append(HRFlowable(width="100%", thickness=0.5, color=HAIRLINE, spaceAfter=4))
+        story.append(Paragraph(_safe(resume["achievementsNote"]), muted_style))
 
     doc.build(story)
     return buffer.getvalue()
@@ -315,12 +332,17 @@ def render_resume_plain_text(resume_payload: dict[str, Any]) -> str:
         featured.get("longDescription", ""),
         f"Demo: {featured.get('liveUrl') or 'N/A'} | Source: {featured.get('githubUrl') or 'N/A'}",
         "",
-        "PROJECT & LEARNING ACTIVITIES",
+        "EXPERIENCE & PROJECTS",
     ]
-    for item in resume_payload.get("experience", {}).get("items", []):
+    for item in _experience_items(resume_payload):
         lines.append(f"{item.get('role')} — {item.get('context')} ({item.get('period')})")
         for pt in item.get("points", []):
             lines.append(f"- {pt}")
+    lines += ["", "EDUCATION"]
+    for entry in resume_payload.get("education", {}).get("entries", []):
+        lines.append(f"{entry.get('program')} ({entry.get('period')}) — {_institution_line(entry)}")
+    if resume.get("certificationsNote"):
+        lines.append(f"Certification: {resume['certificationsNote']}")
     return "\n".join(lines)
 
 
@@ -362,7 +384,7 @@ def render_json_resume(resume_payload: dict[str, Any]) -> dict[str, Any]:
                 "startDate": item.get("period", ""),
                 "highlights": item.get("points", []),
             }
-            for item in resume_payload.get("experience", {}).get("items", [])
+            for item in _experience_items(resume_payload)
         ],
         "education": [
             {
@@ -375,6 +397,7 @@ def render_json_resume(resume_payload: dict[str, Any]) -> dict[str, Any]:
             for entry in resume_payload.get("education", {}).get("entries", [])
         ],
         "skills": [{"name": name, "keywords": items} for name, items in skill_labels if items],
+        "certificates": [{"name": note} for note in [resume.get("certificationsNote")] if note],
         "projects": [
             {
                 "name": proj.get("title", ""),
