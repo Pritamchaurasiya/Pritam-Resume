@@ -163,6 +163,16 @@ export function Timeline({ events }: TimelineProps) {
 // Verified project and learning milestones without fabricated historical dates.
 export const defaultTimelineEvents: TimelineEvent[] = [
   {
+    id: "timeline-work",
+    date: "Jul 2025",
+    title: "Software Developer at Shubham Infotech",
+    description:
+      "Building and deploying client web applications: MLM platforms, e-commerce stores, NGO portals and student management systems.",
+    type: "milestone",
+    status: "ongoing",
+    tags: ["Laravel", "MySQL", "Python", "PostgreSQL"],
+  },
+  {
     id: "timeline-1",
     date: "Active",
     title: "LearningHub Platform Exploration",

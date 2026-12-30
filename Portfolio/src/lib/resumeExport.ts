@@ -6,7 +6,7 @@ export const INDEPENDENT_STUDY =
 function educationSummary(): string {
   if (!portfolio.education.confirmed || !portfolio.education.entries.length) return INDEPENDENT_STUDY;
   return portfolio.education.entries
-    .map((e) => `${e.program}, ${e.institution} (${e.period})`)
+    .map((e) => `${[e.program, e.institution].filter(Boolean).join(", ")} (${e.status} ${e.period})`)
     .join("; ");
 }
 
@@ -35,6 +35,9 @@ export function buildPlainTextResume(): string {
     "EDUCATION",
     educationSummary(),
     "",
+    "CERTIFICATIONS",
+    ...portfolio.resume.certifications,
+    "",
     "FEATURED PROJECT",
     `${featured.title} (${featured.statusLabel})`,
     featured.longDescription,
@@ -42,7 +45,7 @@ export function buildPlainTextResume(): string {
     ...featured.highlights.implemented.map((item) => `- Implemented: ${item}`),
     `Demo: ${featured.liveUrl ?? "N/A"} | Source: ${featured.githubUrl ?? "N/A"}`,
     "",
-    "PROJECT & LEARNING ACTIVITIES",
+    "EXPERIENCE",
     ...portfolio.experience.items.flatMap((item) => [
       `${item.role} — ${item.context} (${item.period})`,
       ...item.points.map((pt) => `- ${pt}`),
@@ -77,6 +80,9 @@ export function buildMarkdownResume(): string {
     "## Education",
     educationSummary(),
     "",
+    "## Certifications",
+    ...portfolio.resume.certifications.map((item) => `- ${item}`),
+    "",
     "## Featured Project",
     `### ${featured.title} (${featured.statusLabel})`,
     featured.longDescription,
@@ -84,7 +90,7 @@ export function buildMarkdownResume(): string {
     ...featured.highlights.implemented.map((item) => `- Implemented: ${item}`),
     `- Demo: ${featured.liveUrl ?? "N/A"} | Source: ${featured.githubUrl ?? "N/A"}`,
     "",
-    "## Project Experience & Learning Activities",
+    "## Experience",
     ...portfolio.experience.items.flatMap((item) => [
       `### ${item.role} — ${item.context} (${item.period})`,
       ...item.points.map((pt) => `- ${pt}`),

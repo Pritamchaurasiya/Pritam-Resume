@@ -1,0 +1,369 @@
+/* Shared by the About facts card, the stack windows and the home capability cards. */
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.eyebrow::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.eyebrow::after {
+  content: "";
+  width: 3.5rem;
+  height: 1px;
+  background: color-mix(in srgb, var(--text-secondary) 45%, transparent);
+}
+
+.title {
+  margin-top: 0.9rem;
+  max-width: 25ch;
+  font-size: clamp(2rem, 4.2vw, 3.15rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+/* The About headline sits in a narrow column, so it runs a size down. */
+.statement {
+  font-size: clamp(1.95rem, 3.4vw, 2.7rem);
+}
+
+.lead {
+  margin-top: 1.1rem;
+  max-width: 62ch;
+  color: var(--text-secondary);
+}
+.lead::after {
+  content: "";
+  display: block;
+  width: 7rem;
+  height: 2px;
+  margin-top: 1rem;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+/* ---------- Facts card ---------- */
+
+.facts {
+  container-type: inline-size;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-card) + 4px);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: linear-gradient(135deg, var(--accent-soft), var(--surface) 75%);
+}
+.who img {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+.who h2 {
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.who p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+.row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.1rem 1rem;
+  min-height: 3.6rem;
+  padding: 0.6rem 1.25rem 0.6rem 4.35rem;
+  border-top: 1px solid var(--border);
+}
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 22% auto 22% 0;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0.3;
+}
+.row:hover::before {
+  inset-block: 0;
+  opacity: 1;
+}
+.row dt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.row dt span {
+  position: absolute;
+  top: calc(50% - 1.125rem);
+  left: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-panel);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.row dd {
+  margin-left: auto;
+  text-align: right;
+  font-size: 0.93rem;
+  font-weight: 500;
+}
+/* A narrow card stacks every row the same way, label over value. */
+@container (max-width: 25rem) {
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .row dd {
+    margin-left: 0;
+    text-align: left;
+  }
+}
+
+/* ---------- Stack windows ---------- */
+
+/* Two independent columns, so a short window does not leave a gap under it. */
+.windows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.25rem;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.window {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-card) + 4px);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.15rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+.bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text-secondary) 28%, transparent);
+}
+.window:hover .bar i:nth-child(1) {
+  background: var(--accent);
+}
+.window:hover .bar i:nth-child(2) {
+  background: color-mix(in srgb, var(--accent) 60%, var(--surface));
+}
+.window:hover .bar i:nth-child(3) {
+  background: color-mix(in srgb, var(--accent) 30%, var(--surface));
+}
+.bar span {
+  margin-left: 0.5rem;
+  min-width: 0;
+}
+.body {
+  padding: 1.1rem 1.15rem 0.7rem;
+}
+.body h3 {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+.body li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.7rem;
+  padding: 0.6rem 0.4rem 0.6rem 0.95rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+}
+.body li:last-child {
+  border-bottom: 0;
+}
+.body li::before {
+  content: "";
+  position: absolute;
+  inset: 0.5rem auto 0.5rem 0;
+  width: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.body li:hover {
+  background: var(--accent-soft);
+}
+.body li b {
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.body li em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* ---------- Capability cards ---------- */
+
+.capabilities {
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+  border-bottom: 1px solid var(--border);
+  background: radial-gradient(70% 55% at 30% 0%, var(--accent-soft), transparent 75%);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.25rem, 2.6vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-card) + 8px);
+  background: linear-gradient(150deg, var(--accent-soft), var(--surface) 55%);
+}
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.cardTop b {
+  font-family: var(--font-mono);
+  font-size: 2.5rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-secondary);
+}
+.cardTop svg {
+  width: 3.25rem;
+  height: 3.25rem;
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1.3;
+}
+.card h3 {
+  margin-top: 2rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.card p {
+  margin-top: 0.75rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+.chips li {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: 0.82rem;
+}
+/* The middle card is lit until another card is hovered. */
+.card:nth-child(2),
+.card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+.card:nth-child(2) .cardTop b,
+.card:hover .cardTop b {
+  color: var(--accent);
+}
+.cards:has(.card:hover) .card:nth-child(2):not(:hover) {
+  border-color: var(--border);
+  box-shadow: none;
+}
+.cards:has(.card:hover) .card:nth-child(2):not(:hover) .cardTop b {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 900px) {
+  .windows,
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* One column: drop the wrappers so `order` restores the written sequence. */
+  .column {
+    display: contents;
+  }
+  .card h3 {
+    margin-top: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-reduce-motion="true"])) .row::before {
+    transition:
+      inset 0.25s ease,
+      opacity 0.25s ease;
+  }
+  :global(html:not([data-reduce-motion="true"])) .body li,
+  :global(html:not([data-reduce-motion="true"])) .bar i {
+    transition: background-color 0.2s ease;
+  }
+  :global(html:not([data-reduce-motion="true"])) .card {
+    transition:
+      transform 0.28s ease,
+      border-color 0.28s ease,
+      box-shadow 0.28s ease;
+  }
+  :global(html:not([data-reduce-motion="true"])) .card:hover {
+    transform: translateY(-4px);
+  }
+}

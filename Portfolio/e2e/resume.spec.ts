@@ -102,7 +102,7 @@ test.describe("Resume", () => {
     // Retried because typing can land before the dev server finishes hydrating.
     await expect(async () => {
       await box.fill("");
-      await box.fill("We need React and AWS.");
+      await box.fill("We need React and Kubernetes.");
       await expect(page.getByText("1 of 2")).toBeVisible({ timeout: 1000 });
     }).toPass();
   });

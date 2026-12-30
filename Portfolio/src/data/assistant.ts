@@ -245,7 +245,7 @@ export function getAssistantReply(rawQuery: string, preferredLang: AssistantLang
     return {
       text:
         lang === "hi"
-          ? `प्रीतम चौरसिया एक फ़ॉरवर्ड डिप्लॉयमेंट इंजीनियर हैं। वे आपके साथ मिलकर बुकिंग और ऑर्डर जैसी ज़रूरतों के लिए वेबसाइट बनाते हैं। आप नीचे उनका रिज़्यूमे देख सकते हैं।`
+          ? `प्रीतम चौरसिया वाराणसी के फ़ुल स्टैक डेवलपर हैं और जुलाई 2025 से Shubham Infotech में सॉफ़्टवेयर डेवलपर हैं। वे आपके साथ मिलकर बुकिंग और ऑर्डर जैसी ज़रूरतों के लिए वेबसाइट बनाते हैं। आप नीचे उनका रिज़्यूमे देख सकते हैं।`
           : `${portfolio.identity.aboutSupporting} Explore my projects or open my printable résumé.`,
       links: [
         { label: "About Page", href: "/about/" },

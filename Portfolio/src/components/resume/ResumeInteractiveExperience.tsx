@@ -336,13 +336,18 @@ export function ResumeInteractiveExperience() {
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                  {entry.institution} — {entry.status}
+                  {[entry.institution, entry.status].filter(Boolean).join(" — ")}
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {entry.notes}
-                </p>
+                {entry.notes && (
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {entry.notes}
+                  </p>
+                )}
               </div>
             ))}
+            <p className="mt-3 text-sm text-[var(--text)]">
+              <span className="font-semibold">Certification:</span> {portfolio.resume.certifications.join(", ")}
+            </p>
           </section>
         </Reveal>
 
@@ -455,11 +460,11 @@ export function ResumeInteractiveExperience() {
           </section>
         </Reveal>
 
-        {/* 7. Experience (Verified Project & Learning Activities) */}
+        {/* 7. Experience */}
         <Reveal delay={0.1}>
           <section id="resume-experience" className="scroll-mt-36">
             <h2 className="section-eyebrow mb-2">
-              05 · Project Experience &amp; Learning Activities
+              05 · Experience
             </h2>
             <p className="mb-3 text-xs text-[var(--text-secondary)]">
               {portfolio.experience.summaryNote}

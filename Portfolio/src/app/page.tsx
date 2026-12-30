@@ -7,12 +7,11 @@ import { ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
 import { portfolio, getVisibleTestimonials } from "@/data/portfolio";
 import { HeroSection } from "@/components/HeroSection";
 import { ReelShowcase } from "@/components/ReelShowcase";
-import { MetricsStrip } from "@/components/MetricsStrip";
+import { Capabilities } from "@/components/profile/Capabilities";
 import { ApproachSection } from "@/components/ApproachSection";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { Reveal } from "@/components/motion/Reveal";
 import { TestimonialsGrid } from "@/components/testimonials/TestimonialsGrid";
-import { SkillsVisualization } from "@/components/skills/SkillsVisualization";
 import { Timeline, defaultTimelineEvents } from "@/components/timeline/Timeline";
 import { NewsletterSubscribe } from "@/components/newsletter/NewsletterSubscribe";
 import { getAllPosts } from "@/lib/blog";
@@ -35,7 +34,7 @@ export default function HomePage() {
       <ClientPlanner />
 
       <ApproachSection />
-      <MetricsStrip />
+      <Capabilities />
 
       {/* 7. Latest Blog & RSS Preview */}
       <section className="border-b border-[var(--border)] py-16 sm:py-20">
@@ -101,24 +100,6 @@ export default function HomePage() {
                 </p>
               </div>
             )}
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 8. Skills & Focus */}
-      <section className="border-b border-[var(--border)] bg-[var(--surface)] py-16 sm:py-20">
-        <div className="editorial-container">
-          <Reveal>
-            <div className="mb-8">
-              <p className="section-eyebrow">Skills &amp; Technologies</p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-                Technical stack &amp; focus areas
-              </h2>
-              <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                Organized by project stack and active learning areas — without arbitrary percentage ratings.
-              </p>
-            </div>
-            <SkillsVisualization skills={portfolio.resume.skills} />
           </Reveal>
         </div>
       </section>

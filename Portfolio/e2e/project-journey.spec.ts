@@ -52,20 +52,19 @@ test("the cover works without a canvas rendering context", async ({ page }) => {
   await expect(hero.getByRole("link", { name: "Get a quote" })).toBeVisible();
 });
 
-test("skills support tab and arrow navigation with an associated panel", async ({
+test("the about page lists profile facts and the grouped stack", async ({
   page,
 }) => {
   await page.goto("/about/");
-  const skills = page.getByRole("tablist", { name: "Skill categories" });
-  const first = skills.getByRole("tab").first();
-  await first.focus();
-  await page.keyboard.press("ArrowRight");
-  const frontend = skills.getByRole("tab", { name: "Frontend" });
-  await expect(frontend).toBeFocused();
-  await expect(frontend).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("tabpanel", { name: "Frontend" })).toBeVisible();
-  await page.keyboard.press("Home");
-  await expect(first).toBeFocused();
-  await page.keyboard.press("ArrowLeft");
-  await expect(skills.getByRole("tab").last()).toBeFocused();
+  const facts = page.getByRole("complementary", { name: "Profile facts" });
+  await expect(facts.getByText("Varanasi, UP, India")).toBeVisible();
+  await expect(facts.getByText("Shubham Infotech")).toBeVisible();
+  const stack = page.getByRole("region", {
+    name: "Tools chosen for durability, not fashion.",
+  });
+  for (const group of ["Backend", "Frontend", "Tools & workflow", "Deployment"]) {
+    await expect(
+      stack.getByRole("heading", { name: group, exact: true }),
+    ).toBeVisible();
+  }
 });

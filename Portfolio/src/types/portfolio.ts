@@ -64,6 +64,13 @@ export interface Capability {
   personalFocus: string[];
 }
 
+/** One "config window" of the About page stack. */
+export interface StackGroup {
+  file: string;
+  title: string;
+  items: Array<{ name: string; tag: string }>;
+}
+
 export interface ApproachStep {
   number: string;
   title: string;
@@ -164,6 +171,25 @@ export interface PortfolioConfig {
     location: EditableField;
     currentFocus: string;
     interests: string[];
+    work: {
+      title: string;
+      company: string;
+      experience: string;
+      speciality: string;
+    };
+  };
+  about: {
+    headline: string;
+    paragraphs: string[];
+  };
+  capabilitiesIntro: {
+    title: string;
+    intro: string;
+  };
+  stack: {
+    title: string;
+    intro: string;
+    groups: StackGroup[];
   };
   contact: {
     email: string;
@@ -191,7 +217,7 @@ export interface PortfolioConfig {
       role: string;
       context: string;
       period: string;
-      type: "project-experience" | "learning-activity";
+      type: "employment" | "project-experience" | "learning-activity";
       points: string[];
     }>;
   };
@@ -206,7 +232,7 @@ export interface PortfolioConfig {
       toolingAndDevops: string[];
       currentlyDeepening: string[];
     };
-    certificationsNote: string;
+    certifications: string[];
     achievementsNote: string;
   };
   principles: Array<{

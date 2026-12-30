@@ -4,7 +4,7 @@ Personal developer portfolio and printable A4 online résumé for **Pritam Chaur
 
 ## Routes
 
-- `/` — 2.5D scroll-choreographed intro (`IntroParallaxScene`), Hero, System Reels (`ReelShowcase`), Engineering Proof (`MetricsStrip`), Draggable Work Rail (`WorkCarousel` + `ProjectModal`), Production Approach (`ApproachSection`), Blog, Skills, Journey & Contact
+- `/` — 2.5D scroll-choreographed intro (`IntroParallaxScene`), Hero, System Reels (`ReelShowcase`), practice areas (`Capabilities`), Draggable Work Rail (`WorkCarousel` + `ProjectModal`), Production Approach (`ApproachSection`), Blog, Journey & Contact
 - `/work/` — Interactive **FeaturedCaseStudy** topology & domain explorer, searchable **WorkCatalog** with Cards/Spec Matrix toggle, and animated `ProjectModal`
 - `/letter/` — Personal editorial manifesto ("A letter, not a pitch.") and 3 core principles
 - `/now/` — Live priorities across product engineering, LearningHub, and open collaborations

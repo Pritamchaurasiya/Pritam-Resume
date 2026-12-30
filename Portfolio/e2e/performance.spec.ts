@@ -40,10 +40,9 @@ test("the process example and technical details are keyboard accessible", async 
     process.getByRole("link", { name: "See all 19 steps" }),
   ).toHaveAttribute("href", "/approach/");
   const tools = page.getByRole("region", { name: "Technical skills by area" });
-  await tools
-    .locator("summary")
-    .filter({ hasText: "Backend & Data" })
-    .press("Enter");
+  await expect(
+    tools.getByRole("heading", { name: "Backend & Database" }),
+  ).toBeVisible();
   await expect(tools.getByText("PostgreSQL", { exact: true })).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
